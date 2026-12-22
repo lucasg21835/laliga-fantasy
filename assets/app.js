@@ -2004,7 +2004,7 @@
     if (state.radarHistoryLoading && !state.radarHistoryData) {
       return `
         <tr class="radar-history-row">
-          <td colspan="6">
+          <td colspan="5">
             <div class="radar-history-panel">
               <div class="loading-cell" style="padding:14px !important;">Cargando historial diario de ${escapeHtml(player.nombre)}...</div>
             </div>
@@ -2020,7 +2020,7 @@
     if (!rawSeries.length) {
       return `
         <tr class="radar-history-row">
-          <td colspan="6">
+          <td colspan="5">
             <div class="radar-history-panel">
               <div class="radar-history-header">
                 <span class="radar-history-title">📊 Historial de ${escapeHtml(player.nombre)}</span>
@@ -2073,7 +2073,7 @@
 
     return `
       <tr class="radar-history-row">
-        <td colspan="6">
+        <td colspan="5">
           <div class="radar-history-panel">
             <div class="radar-history-header">
               <div class="radar-history-title">
@@ -2178,7 +2178,7 @@
     }
 
     if (!shown.length) {
-      tbody.innerHTML = `<tr><td colspan="6" class="loading-cell">No se encontraron jugadores con esa búsqueda.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" class="loading-cell">No se encontraron jugadores con esa búsqueda.</td></tr>`;
       return;
     }
 
@@ -2249,30 +2249,37 @@
     tbody.innerHTML = shown
       .map((p, idx) => {
         const rankNum = startIdx + idx + 1;
+        const rankCls = rankNum === 1 ? "rank-1" : rankNum === 2 ? "rank-2" : rankNum === 3 ? "rank-3" : "";
         const isExpanded = String(state.radarExpandedPlayerId) === String(p.id);
         const thumb = p.img
-          ? `<img class="player-thumb player-thumb-sm" src="${escapeHtml(p.img)}" alt="${escapeHtml(p.nombre)}" loading="lazy" />`
-          : `<span class="player-thumb player-thumb-sm" style="display:inline-flex;align-items:center;justify-content:center;font-size:0.85rem;">⚽</span>`;
+          ? `<img class="radar-player-img" src="${escapeHtml(p.img)}" alt="${escapeHtml(p.nombre)}" loading="lazy" />`
+          : `<span class="radar-player-img radar-player-fallback">⚽</span>`;
+        const ownBadgeUrl = badgesMap[String(p.clubId)] || "";
+        const ownBadgeHtml = ownBadgeUrl
+          ? `<img class="radar-club-crest" src="${escapeHtml(ownBadgeUrl)}" alt="${escapeHtml(p.club)}" loading="lazy" />`
+          : "";
         const ownerPill = p.owner
           ? `<span class="radar-owner-pill radar-owner-owned">${escapeHtml(p.owner)}</span>`
           : `<span class="radar-owner-pill radar-owner-free">Libre</span>`;
 
         const mainRow = `
           <tr>
-            <td class="col-pos"><span class="pos-badge">${rankNum}</span></td>
-            <td>
+            <td class="col-radar-player">
               <div class="radar-player-cell">
-                ${thumb}
+                <div class="radar-avatar-wrap">
+                  <span class="radar-rank-num ${rankCls}">${rankNum}</span>
+                  ${thumb}
+                  ${ownBadgeHtml}
+                </div>
                 <div class="manager-info">
-                  <span class="manager-name">
-                    <span class="pos-chip pos-${escapeHtml(p.pos)}">${escapeHtml(p.pos)}</span>${escapeHtml(p.nombre)}${statusBadge(p.estado)}
+                  <span class="manager-name">${escapeHtml(p.nombre)}${statusBadge(p.estado)}</span>
+                  <span class="manager-gap">
+                    <span class="pos-chip pos-${escapeHtml(p.pos)}">${escapeHtml(p.pos)}</span>${escapeHtml(p.club)}${ownerPill}
                   </span>
-                  <span class="manager-gap">${escapeHtml(p.club)}${ownerPill}</span>
                 </div>
               </div>
             </td>
-            <td class="col-num"><span class="value-amount">${fmtMillones(p.valor)}</span></td>
-            <td class="col-num">
+            <td class="col-num col-radar-delta">
               <button
                 type="button"
                 class="delta-toggle-btn ${isExpanded ? "expanded" : ""}"
@@ -2284,13 +2291,14 @@
                 <span class="delta-caret" aria-hidden="true">▾</span>
               </button>
             </td>
+            <td class="col-num"><span class="value-amount">${fmtMillones(p.valor)}</span></td>
+            <td class="col-next">${renderNextMatchCell(p.clubId)}</td>
             <td class="col-num">
               <div class="delta-pill">
                 <span class="pts-total" style="font-size:0.96rem;">${fmtInt(p.puntos)}</span>
                 <span class="delta-pct" style="color:var(--text-muted);">${fmtDec(p.media, 1)}/J</span>
               </div>
             </td>
-            <td class="col-next">${renderNextMatchCell(p.clubId)}</td>
           </tr>
         `;
 
