@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>LaLiga Fantasy — Clasificación y Estadísticas</title>
   <meta name="description" content="Panel autónomo de clasificación, plantillas, 11 titular, logros, mercado, bote y Casa de Apuestas de nuestra liga privada de LaLiga Fantasy." />
   <meta name="theme-color" content="#080c16" />
@@ -61,22 +61,26 @@
       </div>
     </header>
 
-    <!-- Navegación principal por secciones -->
+    <!-- Navegación principal por secciones (arriba en PC, barra inferior fija en móvil) -->
     <nav class="main-nav" aria-label="Secciones principales">
       <button type="button" class="nav-tab active" data-page="clasificacion" aria-selected="true">
-        <span>🏆</span><span>Clasificación</span>
+        <span class="nav-ico">🏆</span><span class="nav-lbl"><span class="lbl-desktop">Clasificación</span><span class="lbl-mobile">Liga</span></span>
       </button>
       <button type="button" class="nav-tab" data-page="analisis" aria-selected="false">
-        <span>📊</span><span>Análisis</span>
+        <span class="nav-ico">📊</span><span class="nav-lbl">Análisis</span>
       </button>
       <button type="button" class="nav-tab" data-page="mercado" aria-selected="false">
-        <span>🔄</span><span>Mercado</span>
+        <span class="nav-ico">🔄</span><span class="nav-lbl">Mercado</span>
       </button>
       <button type="button" class="nav-tab" data-page="bote" aria-selected="false">
-        <span>💸</span><span>Bote</span>
+        <span class="nav-ico">💸</span><span class="nav-lbl">Bote</span>
       </button>
       <button type="button" class="nav-tab nav-tab-betting" data-page="apuestas" aria-selected="false" id="nav-tab-apuestas">
-        <span>🎰</span><span>Apuestas</span>
+        <span class="nav-ico-wrap">
+          <span class="nav-ico">🎰</span>
+          <span id="bet-nav-dot" class="nav-dot hidden" aria-hidden="true"></span>
+        </span>
+        <span class="nav-lbl">Apuestas</span>
       </button>
     </nav>
 
@@ -449,17 +453,23 @@
           </div>
           <div id="bet-auth-bar" class="bet-auth-bar">
             <div id="bet-login-form" class="bet-login-form">
-              <select id="bet-login-manager" aria-label="Elegir tu mánager"></select>
-              <input
-                id="bet-login-pin"
-                type="password"
-                inputmode="numeric"
-                maxlength="4"
-                placeholder="PIN 4 dígitos"
-                autocomplete="off"
-                aria-label="PIN de 4 dígitos"
-              />
-              <button type="button" id="btn-bet-login" class="bet-primary-btn">🔓 Entrar</button>
+              <div class="bet-login-row">
+                <select id="bet-login-manager" aria-label="Elegir tu mánager"></select>
+                <input
+                  id="bet-login-pin"
+                  type="password"
+                  inputmode="numeric"
+                  maxlength="4"
+                  placeholder="PIN 4 dígitos"
+                  autocomplete="off"
+                  aria-label="PIN de 4 dígitos"
+                />
+                <button type="button" id="btn-bet-login" class="bet-primary-btn">🔓 Entrar</button>
+              </div>
+              <label class="remember-pin-label">
+                <input type="checkbox" id="bet-remember-pin" checked />
+                <span>Recordar mi PIN en este dispositivo</span>
+              </label>
             </div>
             <div id="bet-user-bar" class="bet-user-bar hidden">
               <div class="bet-user-info">

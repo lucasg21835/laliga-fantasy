@@ -239,6 +239,36 @@ body.modal-open {
   box-shadow: 0 6px 20px rgba(147, 51, 234, 0.42);
 }
 
+.nav-ico-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lbl-mobile {
+  display: none;
+}
+
+.nav-dot {
+  position: absolute;
+  top: -3px;
+  right: -6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ff4b44;
+  border: 2px solid #0b1222;
+  box-shadow: 0 0 0 0 rgba(255, 75, 68, 0.7);
+  animation: pulseDot 1.9s infinite;
+}
+
+@keyframes pulseDot {
+  0% { box-shadow: 0 0 0 0 rgba(255, 75, 68, 0.7); }
+  70% { box-shadow: 0 0 0 6px rgba(255, 75, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 75, 68, 0); }
+}
+
 .page-view {
   animation: fadeSlideIn 0.18s ease-out;
 }
@@ -1945,9 +1975,34 @@ body.modal-open {
 
 .bet-login-form {
   display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.bet-login-row {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+.remember-pin-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.remember-pin-label input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: #a855f7;
+  cursor: pointer;
+  padding: 0;
 }
 
 .bet-login-form select,
@@ -2550,9 +2605,66 @@ body.modal-open {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 680px) {
   .container {
-    padding: 18px 12px 36px;
+    padding: 18px 12px calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Barra de navegación inferior fija estilo App nativa en móvil */
+  .main-nav {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    margin-bottom: 0;
+    border-radius: 18px 18px 0 0;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    border-top: 1px solid rgba(148, 163, 184, 0.24);
+    background: rgba(9, 13, 24, 0.96);
+    padding: 7px 6px calc(9px + env(safe-area-inset-bottom, 0px));
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    overflow: visible;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55);
+    z-index: 60;
+  }
+
+  .nav-tab {
+    flex-direction: column;
+    gap: 3px;
+    padding: 6px 2px;
+    border-radius: 10px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  .nav-ico {
+    font-size: 1.2rem;
+    line-height: 1;
+  }
+
+  .nav-lbl {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lbl-desktop {
+    display: none;
+  }
+
+  .lbl-mobile {
+    display: inline;
+  }
+
+  .bet-login-form {
+    align-items: flex-start;
+    width: 100%;
   }
 
   .hero-actions {
@@ -2681,11 +2793,6 @@ body.modal-open {
   .odds-grid,
   .odds-grid.cols-3 {
     grid-template-columns: 1fr;
-  }
-
-  .nav-tab {
-    padding: 9px 12px;
-    font-size: 0.82rem;
   }
 
   .bet-row {

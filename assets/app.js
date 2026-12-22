@@ -2188,6 +2188,11 @@
       history.replaceState(null, "", `#${page}`);
     }
 
+    // En móvil, al cambiar de pestaña en la barra inferior, subir al inicio suavemente
+    if (updateHash && window.innerWidth <= 680 && window.scrollY > 140) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
     // Asegurar que las gráficas visibles en la pestaña elegida se ajustan al ancho exacto
     requestAnimationFrame(() => {
       if (page === "clasificacion") {
@@ -2281,6 +2286,46 @@
     }
   }
 
+  function updateBettingNavBadge() {
+    const dot = document.getElementById("bet-nav-dot");
+    const navBtn = document.getElementById("nav-tab-apuestas");
+    if (!dot) return;
+
+    const now = Date.now();
+    const openMarkets = state.betting.markets.filter(
+      (m) => m.status === "open" && new Date(m.closes_at).getTime() > now
+    );
+    if (!openMarkets.length) {
+      dot.classList.add("hidden");
+      if (navBtn) navBtn.removeAttribute("title");
+      return;
+    }
+
+    const latestWeek = Math.max(...openMarkets.map((m) => Number(m.jornada) || 0));
+    const auth = state.betting.auth;
+
+    if (auth) {
+      const hasAnySingle = state.betting.bets.some(
+        (b) => Number(b.jornada) === latestWeek && String(b.equipo_id) === String(auth.equipo_id) && b.status === "pending"
+      );
+      const hasAnyCombo = state.betting.comboBets.some(
+        (c) => Number(c.jornada) === latestWeek && String(c.equipo_id) === String(auth.equipo_id) && c.status === "pending"
+      );
+      const showDot = !hasAnySingle && !hasAnyCombo;
+      dot.classList.toggle("hidden", !showDot);
+      if (navBtn) {
+        navBtn.title = showDot
+          ? `Tienes mercados abiertos de la Jornada ${latestWeek} sin apostar`
+          : `Apuestas de la Jornada ${latestWeek} registradas`;
+      }
+    } else {
+      dot.classList.remove("hidden");
+      if (navBtn) {
+        navBtn.title = `Mercados abiertos para la Jornada ${latestWeek}`;
+      }
+    }
+  }
+
   async function loadBettingData() {
     const [wallets, markets, bets, comboBets] = await Promise.all([
       sbGet("betting_wallets?select=*&order=balance.desc"),
@@ -2295,6 +2340,7 @@
     state.betting.comboBets = Array.isArray(comboBets) ? comboBets : [];
 
     syncBetAuthUi();
+    updateBettingNavBadge();
     renderTipstersTable();
     renderBettingMarkets();
     renderComboSlip();
@@ -2971,13 +3017,34 @@
       .map((t) => `<option value="${escapeHtml(t.equipo_id)}">${escapeHtml(t.manager)}</option>`)
       .join("");
 
-    // Restaurar sesión si el usuario ya metió su PIN en esta pestaña
+    // Restaurar sesión (primero sesión actual, luego PIN recordado en este dispositivo)
     try {
-      const saved = sessionStorage.getItem("laliga_bet_auth");
-      if (saved) {
-        const parsed = JSON.parse(saved);
+      const savedSession = sessionStorage.getItem("laliga_bet_auth");
+      const savedLocal = localStorage.getItem("laliga_bet_auth_saved");
+      const raw = savedSession || savedLocal;
+      if (raw) {
+        const parsed = JSON.parse(raw);
         if (parsed && parsed.equipo_id && parsed.pin) {
           state.betting.auth = parsed;
+          // Verificar silenciosamente en segundo plano que el PIN sigue siendo válido
+          sbRpc("verify_manager_pin", { p_equipo_id: parsed.equipo_id, p_pin: parsed.pin })
+            .then((res) => {
+              if (!res || !res.ok) {
+                state.betting.auth = null;
+                try {
+                  sessionStorage.removeItem("laliga_bet_auth");
+                  localStorage.removeItem("laliga_bet_auth_saved");
+                } catch {}
+                syncBetAuthUi();
+                updateBettingNavBadge();
+                renderBettingMarkets();
+              } else {
+                state.betting.auth.balance = Number(res.balance);
+                syncBetAuthUi();
+                updateBettingNavBadge();
+              }
+            })
+            .catch(() => {});
         }
       }
     } catch {}
@@ -2985,6 +3052,7 @@
     const doLogin = async () => {
       const equipoId = sel.value;
       const pinInput = document.getElementById("bet-login-pin");
+      const rememberCheck = document.getElementById("bet-remember-pin");
       const pin = pinInput.value.trim();
       if (!/^\d{4}$/.test(pin)) {
         showBetFeedback("Introduce un PIN válido de 4 números.", "err");
@@ -3007,11 +3075,18 @@
           pin,
         };
         try {
-          sessionStorage.setItem("laliga_bet_auth", JSON.stringify(state.betting.auth));
+          const serialized = JSON.stringify(state.betting.auth);
+          sessionStorage.setItem("laliga_bet_auth", serialized);
+          if (rememberCheck && rememberCheck.checked) {
+            localStorage.setItem("laliga_bet_auth_saved", serialized);
+          } else {
+            localStorage.removeItem("laliga_bet_auth_saved");
+          }
         } catch {}
         pinInput.value = "";
         showBetFeedback(`✅ Bienvenido, ${res.manager_name}. Tienes ${fmtInt(res.balance)} monedas listas para apostar.`, "ok");
         syncBetAuthUi();
+        updateBettingNavBadge();
         renderBettingMarkets();
         renderComboSlip();
         renderBetsFeed();
@@ -3034,8 +3109,10 @@
       state.betting.comboSelections = {};
       try {
         sessionStorage.removeItem("laliga_bet_auth");
+        localStorage.removeItem("laliga_bet_auth_saved");
       } catch {}
       syncBetAuthUi();
+      updateBettingNavBadge();
       renderBettingMarkets();
       renderComboSlip();
       renderBetsFeed();
