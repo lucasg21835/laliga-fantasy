@@ -24,3 +24,6 @@ No crees todo de golpe. Vamos paso a paso y no avances a la siguiente fase hasta
 - **Fase 1:** Crea la estructura de carpetas, `.gitignore`, `.env.example` y `fetch_league.py`, y guíame para obtener mi `LEAGUE_ID` y mi token de sesión y probar que se genera `datos.json` con datos reales.
 - **Fase 2:** Con el `datos.json` real ya creado, construye `index.html` y ábrelo para comprobar que se ve bien.
 - **Fase 3:** Prepara el archivo de GitHub Actions y guíame paso a paso para subirlo a GitHub, configurar los Secrets y activar GitHub Pages.
+
+### Regla de publicación (SIEMPRE obligatoria)
+- **NUNCA hagas `git push` a la web pública automáticamente.** Cualquier cambio o idea nueva debe lanzarse SIEMPRE primero en local (`http://localhost:8000`) para que el usuario lo pruebe, y solo se subirá a GitHub Pages cuando el usuario dé explícitamente el OK («súbelo» / «publícalo»).

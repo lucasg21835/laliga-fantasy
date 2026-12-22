@@ -354,9 +354,9 @@
                 <th class="col-pos">#</th>
                 <th class="col-manager">Jugador</th>
                 <th class="col-num">Valor actual</th>
-                <th class="col-num">Hoy (24h)</th>
-                <th class="col-num hide-sm">7 días</th>
+                <th class="col-num" title="Pulsa en cualquier casilla de esta columna para desplegar su historial diario">Hoy (24h) ▾</th>
                 <th class="col-num">Puntos</th>
+                <th class="col-next">Próximo</th>
               </tr>
             </thead>
             <tbody id="tabla-radar-jugadores">
@@ -365,6 +365,18 @@
               </tr>
             </tbody>
           </table>
+        </div>
+
+        <div id="radar-pagination" class="radar-pagination" aria-label="Paginación de jugadores">
+          <div class="radar-page-btns">
+            <button type="button" id="btn-radar-first" class="page-nav-btn" title="Ir a los primeros jugadores" aria-label="Primera página">&laquo;</button>
+            <button type="button" id="btn-radar-prev" class="page-nav-btn" title="10 jugadores anteriores" aria-label="Página anterior">&lsaquo;</button>
+          </div>
+          <span id="radar-page-info" class="radar-page-info">Página 1 de 1</span>
+          <div class="radar-page-btns">
+            <button type="button" id="btn-radar-next" class="page-nav-btn" title="Siguientes 10 jugadores" aria-label="Página siguiente">&rsaquo;</button>
+            <button type="button" id="btn-radar-last" class="page-nav-btn" title="Ir a los últimos jugadores" aria-label="Última página">&raquo;</button>
+          </div>
         </div>
       </section>
 

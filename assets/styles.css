@@ -1594,6 +1594,248 @@ body.modal-open {
 .delta-down { color: #fb7185; }
 .delta-flat { color: var(--text-dim); }
 
+/* Botón clicable en la casilla de variación diaria (Hoy 24h) */
+.delta-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(15, 23, 42, 0.6);
+  cursor: pointer;
+  font: inherit;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.delta-toggle-btn:hover {
+  border-color: var(--accent-blue);
+  background: rgba(56, 189, 248, 0.12);
+  transform: translateY(-1px);
+}
+
+.delta-toggle-btn.expanded {
+  border-color: var(--accent-blue);
+  background: rgba(56, 189, 248, 0.18);
+}
+
+.delta-caret {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  transition: transform 0.15s ease;
+}
+
+.delta-toggle-btn.expanded .delta-caret {
+  transform: rotate(180deg);
+  color: var(--accent-blue);
+}
+
+/* Columna Próximo partido (escudo rival + nombre + icono casa/avión + jornada) */
+.col-next {
+  text-align: left !important;
+  white-space: nowrap;
+  min-width: 128px;
+}
+
+.next-match-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.rival-badge {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+}
+
+.rival-badge-fallback {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+}
+
+.next-match-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.15;
+}
+
+.next-match-rival {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #f1f5f9;
+  letter-spacing: -0.005em;
+}
+
+.next-match-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.match-loc-ico {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.loc-away {
+  color: #38bdf8;
+}
+
+.loc-home {
+  color: #22c55e;
+}
+
+/* Fila desplegable con el historial diario del jugador */
+.radar-history-row td {
+  padding: 0 !important;
+  border-bottom: 1px solid var(--border-strong);
+  background: rgba(8, 13, 25, 0.78);
+}
+
+.radar-history-panel {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.radar-history-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.radar-history-title {
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.radar-history-controls {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.radar-history-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.radar-history-pills .badge-pill {
+  gap: 5px;
+}
+
+.radar-history-list-wrap {
+  max-height: 290px;
+  overflow-y: auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: rgba(15, 23, 42, 0.72);
+}
+
+.radar-history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.radar-history-table th {
+  position: sticky;
+  top: 0;
+  background: #0d1629;
+  z-index: 2;
+  padding: 8px 12px;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.radar-history-table td {
+  padding: 7px 12px !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.07);
+  font-variant-numeric: tabular-nums;
+}
+
+.radar-history-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* Paginación debajo del 10.º jugador (<< < Página X de Y > >>) */
+.radar-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.radar-page-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.page-nav-btn {
+  min-width: 38px;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-elevated);
+  color: #fff;
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease;
+}
+
+.page-nav-btn:hover:not(:disabled) {
+  border-color: var(--accent-coral);
+  background: rgba(255, 75, 68, 0.2);
+  transform: translateY(-1px);
+}
+
+.page-nav-btn:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.radar-page-info {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+}
+
 /* ---------- Idea 9: Muro de Fichajes y Clausulazos ---------- */
 .record-buyout-banner {
   display: flex;
@@ -2946,5 +3188,19 @@ body.modal-open {
   .bet-row-right {
     width: 100%;
     justify-content: space-between;
+  }
+
+  .radar-history-panel {
+    position: sticky;
+    left: 0;
+    width: calc(100vw - 56px);
+    max-width: 100%;
+    padding: 12px 10px;
+  }
+
+  .radar-history-table th,
+  .radar-history-table td {
+    padding: 7px 6px !important;
+    font-size: 0.76rem;
   }
 }

@@ -50,6 +50,12 @@
     radarQuery: "",
     radarOwnerFilter: "todos", // 'todos' | 'libres' | 'liga'
     radarPosFilter: "todas",
+    radarPage: 1,
+    radarPageSize: 10,
+    radarExpandedPlayerId: null,
+    radarHistoryRange: "14d", // '14d' | 'all'
+    radarHistoryData: null, // lazy-loaded desde ./historial_mercado.json
+    radarHistoryLoading: false,
     radarPlayers: [],
     sortKey: "puntos_totales",
     sortAsc: false,
@@ -1876,6 +1882,7 @@
         nombre: String(nombre || ""),
         posId: Number(posId) || 0,
         pos,
+        clubId: Number(clubId) || 0,
         club,
         valor: Number(valor) || 0,
         d24: Number(d24) || 0,
@@ -1896,6 +1903,8 @@
     sortBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         state.radarSort = btn.dataset.radarSort;
+        state.radarPage = 1;
+        state.radarExpandedPlayerId = null;
         sortBtns.forEach((b) => {
           b.classList.remove("active");
           b.setAttribute("aria-selected", "false");
@@ -1910,12 +1919,16 @@
     const clearBtn = document.getElementById("radar-search-clear");
     searchInput.addEventListener("input", () => {
       state.radarQuery = searchInput.value;
+      state.radarPage = 1;
+      state.radarExpandedPlayerId = null;
       clearBtn.classList.toggle("hidden", !state.radarQuery.trim());
       renderMarketRadar();
     });
     clearBtn.addEventListener("click", () => {
       searchInput.value = "";
       state.radarQuery = "";
+      state.radarPage = 1;
+      state.radarExpandedPlayerId = null;
       clearBtn.classList.add("hidden");
       searchInput.focus();
       renderMarketRadar();
@@ -1923,20 +1936,187 @@
 
     document.getElementById("radar-owner-filter").addEventListener("change", (ev) => {
       state.radarOwnerFilter = ev.target.value;
+      state.radarPage = 1;
+      state.radarExpandedPlayerId = null;
       renderMarketRadar();
     });
 
     document.getElementById("radar-pos-filter").addEventListener("change", (ev) => {
       state.radarPosFilter = ev.target.value;
+      state.radarPage = 1;
+      state.radarExpandedPlayerId = null;
+      renderMarketRadar();
+    });
+
+    // Controles de paginación (<<, <, >, >>)
+    document.getElementById("btn-radar-first")?.addEventListener("click", () => {
+      state.radarPage = 1;
+      state.radarExpandedPlayerId = null;
+      renderMarketRadar();
+    });
+    document.getElementById("btn-radar-prev")?.addEventListener("click", () => {
+      if (state.radarPage > 1) {
+        state.radarPage -= 1;
+        state.radarExpandedPlayerId = null;
+        renderMarketRadar();
+      }
+    });
+    document.getElementById("btn-radar-next")?.addEventListener("click", () => {
+      state.radarPage += 1;
+      state.radarExpandedPlayerId = null;
+      renderMarketRadar();
+    });
+    document.getElementById("btn-radar-last")?.addEventListener("click", () => {
+      state.radarPage = 999999; // se ajusta al máximo real en renderMarketRadar
+      state.radarExpandedPlayerId = null;
       renderMarketRadar();
     });
 
     renderMarketRadar();
   }
 
+  async function ensureMarketHistoryLoaded() {
+    if (state.radarHistoryData) return state.radarHistoryData;
+    if (state.radarHistoryLoading) return null;
+    state.radarHistoryLoading = true;
+    try {
+      const resp = await fetch(`./historial_mercado.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      state.radarHistoryData = await resp.json();
+      return state.radarHistoryData;
+    } catch (err) {
+      console.error("Error cargando historial_mercado.json:", err);
+      return null;
+    } finally {
+      state.radarHistoryLoading = false;
+    }
+  }
+
+  function fmtDateShortEs(isoDate) {
+    if (!isoDate) return "—";
+    const parts = String(isoDate).split("-");
+    if (parts.length !== 3) return isoDate;
+    const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+    return d.toLocaleDateString("es-ES", { day: "2-digit", month: "short", year: "2-digit" });
+  }
+
+  function buildRadarHistoryDrawerHtml(player) {
+    if (state.radarHistoryLoading && !state.radarHistoryData) {
+      return `
+        <tr class="radar-history-row">
+          <td colspan="6">
+            <div class="radar-history-panel">
+              <div class="loading-cell" style="padding:14px !important;">Cargando historial diario de ${escapeHtml(player.nombre)}...</div>
+            </div>
+          </td>
+        </tr>
+      `;
+    }
+
+    const histPayload = state.radarHistoryData;
+    const fechas = histPayload?.fechas || [];
+    const rawSeries = histPayload?.jugadores?.[String(player.id)] || [];
+
+    if (!rawSeries.length) {
+      return `
+        <tr class="radar-history-row">
+          <td colspan="6">
+            <div class="radar-history-panel">
+              <div class="radar-history-header">
+                <span class="radar-history-title">📊 Historial de ${escapeHtml(player.nombre)}</span>
+                <button type="button" class="mini-btn btn-close-history">✕ Cerrar</button>
+              </div>
+              <div class="loading-cell" style="padding:10px !important;">No hay historial diario disponible para este jugador.</div>
+            </div>
+          </td>
+        </tr>
+      `;
+    }
+
+    // Construir entradas diarias cronológicas con variación respecto al día anterior
+    const dailyEntries = rawSeries.map(([dateIdx, val], idx) => {
+      const prevVal = idx > 0 ? rawSeries[idx - 1][1] : val;
+      const delta = idx > 0 ? val - prevVal : 0;
+      const pct = idx > 0 && prevVal > 0 ? (delta / prevVal) * 100 : 0;
+      return {
+        date: fechas[dateIdx] || "",
+        val,
+        delta,
+        pct,
+      };
+    });
+
+    const isAll = state.radarHistoryRange === "all";
+    const slice = isAll ? dailyEntries : dailyEntries.slice(-14);
+    const newestFirst = [...slice].reverse();
+
+    const vals = slice.map((e) => e.val);
+    const minVal = Math.min(...vals);
+    const maxVal = Math.max(...vals);
+    const periodDelta = slice.length >= 2 ? slice[slice.length - 1].val - slice[0].val : 0;
+    const periodCls = periodDelta > 0 ? "delta-up" : periodDelta < 0 ? "delta-down" : "delta-flat";
+
+    const rowsHtml = newestFirst
+      .map((e) => {
+        const cls = e.delta > 0 ? "delta-up" : e.delta < 0 ? "delta-down" : "delta-flat";
+        const pctTxt = e.delta !== 0 ? `${e.pct > 0 ? "+" : ""}${fmtDec(e.pct, 2)}%` : "0,00%";
+        return `
+          <tr>
+            <td>${escapeHtml(fmtDateShortEs(e.date))}</td>
+            <td class="col-num">${fmtMillones(e.val)}</td>
+            <td class="col-num ${cls}" style="font-weight:700;">${fmtDeltaEuros(e.delta)}</td>
+            <td class="col-num ${cls}">${pctTxt}</td>
+          </tr>
+        `;
+      })
+      .join("");
+
+    return `
+      <tr class="radar-history-row">
+        <td colspan="6">
+          <div class="radar-history-panel">
+            <div class="radar-history-header">
+              <div class="radar-history-title">
+                📊 Variación diaria de ${escapeHtml(player.nombre)} <span class="rule-note">(${escapeHtml(player.club)})</span>
+              </div>
+              <div class="radar-history-controls">
+                <div class="segmented-control compact-seg radar-range-control" role="tablist" aria-label="Periodo del historial">
+                  <button type="button" class="seg-btn ${!isAll ? "active" : ""}" data-hist-range="14d" role="tab" aria-selected="${!isAll}">Últimos 14 días</button>
+                  <button type="button" class="seg-btn ${isAll ? "active" : ""}" data-hist-range="all" role="tab" aria-selected="${isAll}">Histórico (${dailyEntries.length} días)</button>
+                </div>
+                <button type="button" class="mini-btn btn-close-history" aria-label="Cerrar historial">✕</button>
+              </div>
+            </div>
+
+            <div class="radar-history-pills">
+              <span class="badge-pill">Mín: ${fmtMillones(minVal)}</span>
+              <span class="badge-pill">Máx: ${fmtMillones(maxVal)}</span>
+              <span class="badge-pill">Balance periodo: <strong class="${periodCls}">${fmtDeltaEuros(periodDelta)}</strong></span>
+            </div>
+
+            <div class="radar-history-list-wrap">
+              <table class="radar-history-table">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th class="col-num">Valor</th>
+                    <th class="col-num">Variación</th>
+                    <th class="col-num">% día</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        </td>
+      </tr>
+    `;
+  }
+
   function renderMarketRadar() {
     const tbody = document.getElementById("tabla-radar-jugadores");
     const countBar = document.getElementById("radar-count-bar");
+    const pagWrap = document.getElementById("radar-pagination");
     if (!tbody) return;
 
     const q = normalizeSearch(state.radarQuery);
@@ -1958,24 +2138,43 @@
     });
 
     const totalMatches = list.length;
-    const limit = terms.length ? 25 : 10;
-    const shown = list.slice(0, limit);
+    const pageSize = state.radarPageSize;
+    const totalPages = Math.max(1, Math.ceil(totalMatches / pageSize));
+    state.radarPage = Math.max(1, Math.min(state.radarPage, totalPages));
+    const startIdx = (state.radarPage - 1) * pageSize;
+    const shown = list.slice(startIdx, startIdx + pageSize);
 
     if (countBar) {
-      if (terms.length) {
-        countBar.textContent =
-          totalMatches > limit
-            ? `Mostrando ${limit} de ${fmtInt(totalMatches)} resultados para "${state.radarQuery.trim()}" (afina la búsqueda para ver menos)`
-            : `${fmtInt(totalMatches)} resultado(s) para "${state.radarQuery.trim()}"`;
+      const sortLabel = {
+        subida: "mayor subida diaria (24h)",
+        bajada: "mayor bajada diaria (24h)",
+        valor: "mayor valor de mercado",
+        puntos: "más puntos esta temporada",
+      }[state.radarSort];
+      if (totalMatches === 0) {
+        countBar.textContent = "0 jugadores encontrados";
+      } else if (terms.length) {
+        countBar.textContent = `Mostrando ${startIdx + 1}–${startIdx + shown.length} de ${fmtInt(totalMatches)} resultados para "${state.radarQuery.trim()}" · Pulsa en «Hoy (24h)» para ver el historial diario`;
       } else {
-        const sortLabel = {
-          subida: "mayor subida diaria (24h)",
-          bajada: "mayor bajada diaria (24h)",
-          valor: "mayor valor de mercado",
-          puntos: "más puntos esta temporada",
-        }[state.radarSort];
-        countBar.textContent = `Top ${shown.length} con ${sortLabel} (de ${fmtInt(totalMatches)} jugadores filtrados)`;
+        countBar.textContent = `Mostrando ${startIdx + 1}–${startIdx + shown.length} de ${fmtInt(totalMatches)} jugadores (${sortLabel}) · Pulsa en «Hoy (24h)» para desplegar el historial diario`;
       }
+    }
+
+    // Actualizar barra de paginación (<<, <, >, >>)
+    if (pagWrap) {
+      pagWrap.classList.toggle("hidden", totalMatches === 0);
+      const infoEl = document.getElementById("radar-page-info");
+      if (infoEl) {
+        infoEl.textContent = `Página ${state.radarPage} de ${totalPages} (${startIdx + 1}–${startIdx + shown.length} de ${fmtInt(totalMatches)})`;
+      }
+      const btnFirst = document.getElementById("btn-radar-first");
+      const btnPrev = document.getElementById("btn-radar-prev");
+      const btnNext = document.getElementById("btn-radar-next");
+      const btnLast = document.getElementById("btn-radar-last");
+      if (btnFirst) btnFirst.disabled = state.radarPage <= 1;
+      if (btnPrev) btnPrev.disabled = state.radarPage <= 1;
+      if (btnNext) btnNext.disabled = state.radarPage >= totalPages;
+      if (btnLast) btnLast.disabled = state.radarPage >= totalPages;
     }
 
     if (!shown.length) {
@@ -1990,7 +2189,51 @@
       return "";
     };
 
-    const renderDeltaCell = (delta, currentVal) => {
+    const clubsMap = state.data.clubes || {};
+    const badgesMap = state.data.clubes_escudos || {};
+    const fixturesByClub = state.data.proximos_partidos?.por_club || {};
+    const defaultNextWeek = state.data.proximos_partidos?.jornada || state.data.meta?.proxima_jornada?.numero || "";
+
+    const AWAY_PLANE_SVG = `
+      <svg class="match-loc-ico loc-away" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>
+      </svg>`;
+    const HOME_HOUSE_SVG = `
+      <svg class="match-loc-ico loc-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10.5 12 3l9 7.5"/>
+        <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/>
+        <path d="M9.5 21v-6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6"/>
+      </svg>`;
+
+    const renderNextMatchCell = (clubId) => {
+      const fx = fixturesByClub[String(clubId)];
+      if (!fx || !fx.length) {
+        return `<span class="delta-flat">—</span>`;
+      }
+      const [rivalId, isHomeFlag, matchWeek] = fx;
+      const rivalName = clubsMap[String(rivalId)] || `Equipo #${rivalId}`;
+      const badgeUrl = badgesMap[String(rivalId)] || "";
+      const isHome = Number(isHomeFlag) === 1;
+      const wkLabel = `J${matchWeek || defaultNextWeek}`;
+      const tooltip = `${isHome ? "En casa" : "Fuera de casa"} vs ${rivalName} (${wkLabel})`;
+      const badgeHtml = badgeUrl
+        ? `<img class="rival-badge" src="${escapeHtml(badgeUrl)}" alt="${escapeHtml(rivalName)}" loading="lazy" />`
+        : `<span class="rival-badge rival-badge-fallback" aria-hidden="true">🛡️</span>`;
+      return `
+        <div class="next-match-cell" title="${escapeHtml(tooltip)}">
+          ${badgeHtml}
+          <div class="next-match-info">
+            <span class="next-match-rival">${escapeHtml(rivalName)}</span>
+            <span class="next-match-meta">
+              ${isHome ? HOME_HOUSE_SVG : AWAY_PLANE_SVG}
+              <span>${escapeHtml(wkLabel)}</span>
+            </span>
+          </div>
+        </div>
+      `;
+    };
+
+    const renderDeltaInner = (delta, currentVal) => {
       const cls = delta > 0 ? "delta-up" : delta < 0 ? "delta-down" : "delta-flat";
       const base = currentVal - delta;
       const pct = base > 0 && delta !== 0 ? ((delta / base) * 100) : 0;
@@ -2005,6 +2248,8 @@
 
     tbody.innerHTML = shown
       .map((p, idx) => {
+        const rankNum = startIdx + idx + 1;
+        const isExpanded = String(state.radarExpandedPlayerId) === String(p.id);
         const thumb = p.img
           ? `<img class="player-thumb player-thumb-sm" src="${escapeHtml(p.img)}" alt="${escapeHtml(p.nombre)}" loading="lazy" />`
           : `<span class="player-thumb player-thumb-sm" style="display:inline-flex;align-items:center;justify-content:center;font-size:0.85rem;">⚽</span>`;
@@ -2012,9 +2257,9 @@
           ? `<span class="radar-owner-pill radar-owner-owned">${escapeHtml(p.owner)}</span>`
           : `<span class="radar-owner-pill radar-owner-free">Libre</span>`;
 
-        return `
+        const mainRow = `
           <tr>
-            <td class="col-pos"><span class="pos-badge">${idx + 1}</span></td>
+            <td class="col-pos"><span class="pos-badge">${rankNum}</span></td>
             <td>
               <div class="radar-player-cell">
                 ${thumb}
@@ -2027,18 +2272,64 @@
               </div>
             </td>
             <td class="col-num"><span class="value-amount">${fmtMillones(p.valor)}</span></td>
-            <td class="col-num">${renderDeltaCell(p.d24, p.valor)}</td>
-            <td class="col-num hide-sm">${renderDeltaCell(p.d7, p.valor)}</td>
+            <td class="col-num">
+              <button
+                type="button"
+                class="delta-toggle-btn ${isExpanded ? "expanded" : ""}"
+                data-radar-pid="${escapeHtml(p.id)}"
+                aria-expanded="${isExpanded}"
+                title="Pulsa para ver el historial diario de ${escapeHtml(p.nombre)}"
+              >
+                ${renderDeltaInner(p.d24, p.valor)}
+                <span class="delta-caret" aria-hidden="true">▾</span>
+              </button>
+            </td>
             <td class="col-num">
               <div class="delta-pill">
                 <span class="pts-total" style="font-size:0.96rem;">${fmtInt(p.puntos)}</span>
                 <span class="delta-pct" style="color:var(--text-muted);">${fmtDec(p.media, 1)}/J</span>
               </div>
             </td>
+            <td class="col-next">${renderNextMatchCell(p.clubId)}</td>
           </tr>
         `;
+
+        return isExpanded ? mainRow + buildRadarHistoryDrawerHtml(p) : mainRow;
       })
       .join("");
+
+    // Evento al pulsar en la casilla de variación diaria (Hoy 24h)
+    tbody.querySelectorAll(".delta-toggle-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const pid = btn.dataset.radarPid;
+        if (String(state.radarExpandedPlayerId) === String(pid)) {
+          state.radarExpandedPlayerId = null;
+          renderMarketRadar();
+          return;
+        }
+        state.radarExpandedPlayerId = pid;
+        if (!state.radarHistoryData) {
+          renderMarketRadar(); // muestra estado "Cargando..."
+          await ensureMarketHistoryLoaded();
+        }
+        renderMarketRadar();
+      });
+    });
+
+    // Eventos dentro del desplegable de historial (14 días vs Histórico completo + Cerrar)
+    tbody.querySelectorAll(".radar-range-control .seg-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.radarHistoryRange = btn.dataset.histRange;
+        renderMarketRadar();
+      });
+    });
+
+    tbody.querySelectorAll(".btn-close-history").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.radarExpandedPlayerId = null;
+        renderMarketRadar();
+      });
+    });
   }
 
   // ---------- Idea 9: Muro de Fichajes y Clausulazos ----------
@@ -2674,7 +2965,7 @@
     heading.textContent = `${catLabels[activeCat] || "Mercados"} · Jornada ${latestWeek}`;
     sub.textContent = isAnyOpen
       ? isComboMode
-        ? `Modo Combinada: puedes mezclar selecciones de Liga, Partidos y Jugadores en un mismo boleto (hasta 6 selecciones).`
+        ? `Modo Combinada: puedes mezclar tantas selecciones de Liga, Partidos y Jugadores como quieras en un mismo boleto (sin límite de cuota).`
         : `Abiertos hasta el inicio de la jornada (${fmtFechaCorta(sampleCloses)}) · Pulsa una cuota para apostar`
       : `Mercados de la Jornada ${latestWeek} (${weekMarketsAll[0]?.status === "settled" ? "liquidados" : "cerrados"})`;
 
@@ -2933,7 +3224,7 @@
     }
 
     const rawOdds = legs.reduce((acc, l) => acc * Number(l.odds || 1), 1);
-    const combinedOdds = Math.min(Number(rawOdds.toFixed(2)), 250);
+    const combinedOdds = Number(rawOdds.toFixed(2));
     const maxBal = auth ? auth.balance : 1000;
     const defaultStake = Math.min(50, Math.max(10, maxBal));
     const estPayout = Math.round(defaultStake * combinedOdds);
@@ -2943,7 +3234,7 @@
       <div class="combo-slip-top">
         <h4 class="combo-slip-title">🔥 Boleto de Apuesta Combinada (${legs.length} ${legs.length === 1 ? "selección" : "selecciones"})</h4>
         <div style="display:flex;align-items:center;gap:8px;">
-          <span class="combo-odds-badge">Cuota total: ×${combinedOdds.toFixed(2)}</span>
+          <span class="combo-odds-badge">Cuota total: ×${fmtDec(combinedOdds, 2)}</span>
           <button type="button" id="btn-combo-clear" class="mini-btn">Vaciar</button>
         </div>
       </div>
@@ -3047,7 +3338,7 @@
           state.betting.auth.balance = Number(res.new_balance);
           state.betting.comboSelections = {};
           showBetFeedback(
-            `🔥 ¡Combinada confirmada! ${fmtInt(stake)} 🪙 @ ${Number(res.combined_odds).toFixed(2)} (premio potencial: ${fmtInt(res.potential_payout)} 🪙).`,
+            `🔥 ¡Combinada confirmada! ${fmtInt(stake)} 🪙 @ ${fmtDec(Number(res.combined_odds), 2)} (premio potencial: ${fmtInt(res.potential_payout)} 🪙).`,
             "ok"
           );
           await loadBettingData();
@@ -3143,7 +3434,7 @@
                 ${renderAvatarHtml(team)}
                 <div>
                   <div class="bet-row-title">
-                    <span class="combo-tag">🔥 COMBINADA ×${Number(b.combined_odds).toFixed(2)}</span>
+                    <span class="combo-tag">🔥 COMBINADA ×${fmtDec(Number(b.combined_odds), 2)}</span>
                     <strong>${escapeHtml(b.manager_name)}</strong> apostó <span class="coins-val">${fmtInt(b.stake)} 🪙</span> (${legs.length} selecciones)
                   </div>
                   <div class="combo-feed-legs">${legsHtml}</div>

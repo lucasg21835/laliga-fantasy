@@ -44,6 +44,7 @@ BASE_DIR = Path(__file__).resolve().parent
 ENV_PATH = BASE_DIR / ".env"
 PKCE_PATH = BASE_DIR / ".pkce.json"
 OUTPUT_PATH = BASE_DIR / "datos.json"
+HISTORY_OUTPUT_PATH = BASE_DIR / "historial_mercado.json"
 DEBUG_PATH = BASE_DIR / "debug_api.json"
 
 # Configuración pública del inicio de sesión oficial de LaLiga (Azure AD B2C)
@@ -1876,7 +1877,7 @@ def sync_supabase_betting(
                     w["total_wagered"] = max(0, int(w["total_wagered"]) - stake)
             else:
                 c_status = "won"
-                final_odds = min(round(eff_odds, 2), 250.0)
+                final_odds = round(eff_odds, 2)
                 payout = int(round(stake * final_odds))
                 if w:
                     w["balance"] = int(w["balance"]) + payout
@@ -2365,6 +2366,93 @@ def fetch_all_players_market_radar(
     return compact_rows, histories
 
 
+def save_market_history_json(
+    histories: dict[str, list[tuple[str, int]]],
+    output_path: Path,
+) -> None:
+    """
+    Guarda el historial diario compacto de todos los jugadores en historial_mercado.json
+    (cargado bajo demanda en la web al pulsar en la variación diaria de un jugador).
+    Formato:
+      {
+        "fechas": ["2026-07-29", ...],
+        "jugadores": { "<pid>": [[date_idx, marketValue], ...] }
+      }
+    """
+    all_dates = sorted({d for rows in histories.values() for d, _ in rows})
+    date_to_idx = {d: i for i, d in enumerate(all_dates)}
+    compact_players: dict[str, list[list[int]]] = {}
+    for pid, rows in histories.items():
+        if not rows:
+            continue
+        compact_players[str(pid)] = [[date_to_idx[d], mv] for d, mv in rows]
+
+    payload = {
+        "fechas": all_dates,
+        "jugadores": compact_players,
+    }
+    output_path.write_text(
+        json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+    kb = output_path.stat().st_size / 1024
+    print(f"   ✓ Historial diario guardado en '{output_path.name}' ({len(compact_players)} jugadores, {kb:.1f} KB)")
+
+
+def fetch_next_fixtures_and_club_badges(
+    client: FantasyClient,
+    next_week: int,
+) -> tuple[dict[str, str], dict[str, Any], dict[str, str]]:
+    """
+    Descarga los escudos oficiales de clubes (/api/v3/teams-master) y los emparejamientos
+    de la próxima jornada (/calendar?weekNumber=N) para mostrar el próximo rival (casa/fuera).
+    Devuelve (clubes_escudos, proximos_partidos, clubes_nombres).
+    """
+    clubes_nombres: dict[str, str] = {str(k): v for k, v in CLUB_NAMES.items()}
+    clubes_escudos: dict[str, str] = {}
+
+    raw_teams = client.get_json("/api/v3/teams-master?x-lang=es", allow_not_found=True)
+    for item in extract_list(raw_teams):
+        if not isinstance(item, dict):
+            continue
+        cid = str(item.get("id") or "").strip()
+        if not cid:
+            continue
+        badge = str(item.get("badgeColor") or item.get("badgeWhite") or "").strip()
+        if badge:
+            clubes_escudos[cid] = badge
+        if cid not in clubes_nombres:
+            raw_name = str(item.get("name") or item.get("shortName") or "").strip()
+            if raw_name:
+                clubes_nombres[cid] = raw_name
+
+    por_club: dict[str, list[int]] = {}
+    if next_week > 0:
+        raw_cal = client.get_json(
+            cmp(f"/calendar?weekNumber={next_week}&x-lang=es"),
+            allow_not_found=True,
+        )
+        for m in extract_list(raw_cal):
+            if not isinstance(m, dict):
+                continue
+            lid = to_int(m.get("localId"), 0)
+            vid = to_int(m.get("visitorId"), 0)
+            if lid and vid:
+                # [rival_club_id, es_en_casa (1=casa, 0=fuera), numero_jornada]
+                por_club[str(lid)] = [vid, 1, next_week]
+                por_club[str(vid)] = [lid, 0, next_week]
+
+    print(
+        f"   ✓ Próximos partidos J{next_week} y escudos cargados "
+        f"({len(por_club) // 2} partidos, {len(clubes_escudos)} escudos)"
+    )
+    return (
+        clubes_escudos,
+        {"jornada": next_week, "por_club": por_club},
+        clubes_nombres,
+    )
+
+
 def fetch_weekly_xi_values(
     client: FantasyClient,
     standings: list[dict[str, Any]],
@@ -2578,8 +2666,16 @@ def build_datos_json(client: FantasyClient, league_id: str) -> dict[str, Any]:
     xi_values_by_team, xi_counts_by_team, xi_lineups_by_team, jugadores_meta, player_histories = fetch_weekly_xi_values(
         client, standings, jornadas
     )
-    mercado_jugadores, _ = fetch_all_players_market_radar(
+    mercado_jugadores, full_histories = fetch_all_players_market_radar(
         client, squads_by_team, standings, existing_histories=player_histories
+    )
+    save_market_history_json(full_histories, HISTORY_OUTPUT_PATH)
+
+    next_week_num = to_int((next_week_info or {}).get("numero"), 0) or (
+        (jornadas[-1] + 1) if jornadas else (current_week + 1)
+    )
+    clubes_escudos, proximos_partidos, clubes_nombres = fetch_next_fixtures_and_club_badges(
+        client, next_week_num
     )
 
     points_by_team: dict[str, dict[int, int]] = {}
@@ -2687,7 +2783,9 @@ def build_datos_json(client: FantasyClient, league_id: str) -> dict[str, Any]:
         },
         "jornadas": jornadas,
         "jugadores_meta": jugadores_meta,
-        "clubes": {str(k): v for k, v in CLUB_NAMES.items()},
+        "clubes": clubes_nombres,
+        "clubes_escudos": clubes_escudos,
+        "proximos_partidos": proximos_partidos,
         "clasificacion": clasificacion_final,
         "mercado": mercado,
         "mercado_jugadores": mercado_jugadores,
