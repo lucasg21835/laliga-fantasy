@@ -299,9 +299,75 @@
     </div>
 
     <!-- ====================================================================
-         SECCIÓN 3: MERCADO Y CLAUSULAZOS
+         SECCIÓN 3: MERCADO, RADAR DIARIO DE JUGADORES Y CLAUSULAZOS
          ==================================================================== -->
     <div id="view-mercado" class="page-view hidden">
+      <!-- Radar diario de todos los jugadores de LaLiga Fantasy -->
+      <section id="radar-section" class="card section-card" aria-labelledby="titulo-radar">
+        <div class="section-header">
+          <div>
+            <h2 id="titulo-radar" class="section-title">📈 Radar de Jugadores · Variación diaria</h2>
+            <p id="subtitulo-radar" class="section-subtitle">Top 10 según criterio o busca cualquier jugador de LaLiga Fantasy por nombre o club</p>
+          </div>
+          <div class="segmented-control compact-seg" id="radar-sort-control" role="tablist" aria-label="Ordenar radar de jugadores">
+            <button type="button" class="seg-btn active" data-radar-sort="subida" role="tab" aria-selected="true">🚀 Más suben</button>
+            <button type="button" class="seg-btn" data-radar-sort="bajada" role="tab" aria-selected="false">📉 Más bajan</button>
+            <button type="button" class="seg-btn" data-radar-sort="valor" role="tab" aria-selected="false">💎 Valor</button>
+            <button type="button" class="seg-btn" data-radar-sort="puntos" role="tab" aria-selected="false">⭐ Puntos</button>
+          </div>
+        </div>
+
+        <div class="radar-toolbar">
+          <div class="radar-search-wrap">
+            <span class="radar-search-ico" aria-hidden="true">🔍</span>
+            <input
+              type="search"
+              id="radar-search-input"
+              placeholder="Buscar jugador, equipo o mánager (ej. Mbappé, Barcelona, Libre)..."
+              autocomplete="off"
+              aria-label="Buscar jugador por nombre o equipo"
+            />
+            <button type="button" id="radar-search-clear" class="radar-clear-btn hidden" aria-label="Limpiar búsqueda">✕</button>
+          </div>
+          <div class="radar-filters">
+            <select id="radar-owner-filter" aria-label="Filtrar por disponibilidad">
+              <option value="todos">Todos los jugadores</option>
+              <option value="libres">🟢 Solo libres</option>
+              <option value="liga">👥 En nuestra liga</option>
+            </select>
+            <select id="radar-pos-filter" aria-label="Filtrar por posición">
+              <option value="todas">Todas las pos.</option>
+              <option value="1">POR</option>
+              <option value="2">DEF</option>
+              <option value="3">MED</option>
+              <option value="4">DEL</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="radar-count-bar" class="radar-count-bar">Cargando jugadores...</div>
+
+        <div class="table-wrap">
+          <table class="standings-table radar-table">
+            <thead>
+              <tr>
+                <th class="col-pos">#</th>
+                <th class="col-manager">Jugador</th>
+                <th class="col-num">Valor actual</th>
+                <th class="col-num">Hoy (24h)</th>
+                <th class="col-num hide-sm">7 días</th>
+                <th class="col-num">Puntos</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-radar-jugadores">
+              <tr>
+                <td colspan="6" class="loading-cell">Cargando radar diario...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <section id="market-section" class="card section-card" aria-labelledby="titulo-mercado">
         <div class="section-header">
           <div>

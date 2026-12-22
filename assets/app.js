@@ -46,6 +46,11 @@
     marketTypeFilter: "todos",
     marketManagerFilter: "todos",
     marketLimit: 12,
+    radarSort: "subida", // 'subida' | 'bajada' | 'valor' | 'puntos'
+    radarQuery: "",
+    radarOwnerFilter: "todos", // 'todos' | 'libres' | 'liga'
+    radarPosFilter: "todas",
+    radarPlayers: [],
     sortKey: "puntos_totales",
     sortAsc: false,
     chartMode: "acumulados",
@@ -802,7 +807,7 @@
   }
 
   function bindModeButtons() {
-    const buttons = document.querySelectorAll('.segmented-control:not(#market-type-filter):not(#efficiency-mode-control):not(#bet-mode-control):not(#pitch-mode-control) .seg-btn');
+    const buttons = document.querySelectorAll('.segmented-control:not(#market-type-filter):not(#efficiency-mode-control):not(#bet-mode-control):not(#pitch-mode-control):not(#radar-sort-control) .seg-btn');
     buttons.forEach((btn) => {
       btn.addEventListener("click", () => {
         state.chartMode = btn.dataset.mode;
@@ -1819,6 +1824,221 @@
         },
       },
     });
+  }
+
+  // ---------- Radar diario de todos los jugadores de LaLiga Fantasy ----------
+  const IMG_PLAYERS_PREFIX = "https://assets-fantasy.llt-services.com/players/";
+  const POS_NAMES = { 1: "POR", 2: "DEF", 3: "MED", 4: "DEL", 5: "ENT" };
+  const STATUS_CODES = { 0: "ok", 1: "doubtful", 2: "injured", 3: "suspended" };
+
+  const normalizeSearch = (str) =>
+    String(str || "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim();
+
+  function fmtDeltaEuros(delta) {
+    const n = Number(delta) || 0;
+    if (n === 0) return "0 €";
+    const sign = n > 0 ? "+" : "-";
+    const abs = Math.abs(n);
+    if (abs >= 1_000_000) {
+      return `${sign}${(abs / 1_000_000).toLocaleString("es-ES", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })} M€`;
+    }
+    if (abs >= 1_000) {
+      return `${sign}${Math.round(abs / 1_000).toLocaleString("es-ES")} k€`;
+    }
+    return `${sign}${fmtInt(abs)} €`;
+  }
+
+  function initMarketRadar() {
+    const raw = state.data.mercado_jugadores;
+    const section = document.getElementById("radar-section");
+    if (!section) return;
+    if (!Array.isArray(raw) || !raw.length) {
+      section.classList.add("hidden");
+      return;
+    }
+
+    const clubs = state.data.clubes || {};
+    state.radarPlayers = raw.map((row) => {
+      const [id, nombre, posId, clubId, valor, d24, d7, puntos, media, stCode, owner, imgRel] = row;
+      const club = clubs[String(clubId)] || `Equipo #${clubId}`;
+      const pos = POS_NAMES[posId] || "JUG";
+      const img = imgRel ? (imgRel.startsWith("http") ? imgRel : IMG_PLAYERS_PREFIX + imgRel) : "";
+      const ownerStr = owner || "";
+      return {
+        id: String(id),
+        nombre: String(nombre || ""),
+        posId: Number(posId) || 0,
+        pos,
+        club,
+        valor: Number(valor) || 0,
+        d24: Number(d24) || 0,
+        d7: Number(d7) || 0,
+        puntos: Number(puntos) || 0,
+        media: Number(media) || 0,
+        estado: STATUS_CODES[stCode] || "ok",
+        owner: ownerStr,
+        img,
+        searchBlob: normalizeSearch(`${nombre} ${club} ${ownerStr || "libre"} ${pos}`),
+      };
+    });
+
+    document.getElementById("subtitulo-radar").textContent =
+      `${fmtInt(state.radarPlayers.length)} jugadores de LaLiga Fantasy · Top 10 según criterio o busca cualquiera por nombre/club`;
+
+    const sortBtns = document.querySelectorAll("#radar-sort-control .seg-btn");
+    sortBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.radarSort = btn.dataset.radarSort;
+        sortBtns.forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        renderMarketRadar();
+      });
+    });
+
+    const searchInput = document.getElementById("radar-search-input");
+    const clearBtn = document.getElementById("radar-search-clear");
+    searchInput.addEventListener("input", () => {
+      state.radarQuery = searchInput.value;
+      clearBtn.classList.toggle("hidden", !state.radarQuery.trim());
+      renderMarketRadar();
+    });
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      state.radarQuery = "";
+      clearBtn.classList.add("hidden");
+      searchInput.focus();
+      renderMarketRadar();
+    });
+
+    document.getElementById("radar-owner-filter").addEventListener("change", (ev) => {
+      state.radarOwnerFilter = ev.target.value;
+      renderMarketRadar();
+    });
+
+    document.getElementById("radar-pos-filter").addEventListener("change", (ev) => {
+      state.radarPosFilter = ev.target.value;
+      renderMarketRadar();
+    });
+
+    renderMarketRadar();
+  }
+
+  function renderMarketRadar() {
+    const tbody = document.getElementById("tabla-radar-jugadores");
+    const countBar = document.getElementById("radar-count-bar");
+    if (!tbody) return;
+
+    const q = normalizeSearch(state.radarQuery);
+    const terms = q ? q.split(/\s+/).filter(Boolean) : [];
+
+    let list = state.radarPlayers.filter((p) => {
+      if (state.radarOwnerFilter === "libres" && p.owner) return false;
+      if (state.radarOwnerFilter === "liga" && !p.owner) return false;
+      if (state.radarPosFilter !== "todas" && String(p.posId) !== state.radarPosFilter) return false;
+      if (terms.length && !terms.every((t) => p.searchBlob.includes(t))) return false;
+      return true;
+    });
+
+    list.sort((a, b) => {
+      if (state.radarSort === "subida") return (b.d24 - a.d24) || (b.valor - a.valor);
+      if (state.radarSort === "bajada") return (a.d24 - b.d24) || (b.valor - a.valor);
+      if (state.radarSort === "valor") return (b.valor - a.valor) || (b.puntos - a.puntos);
+      return (b.puntos - a.puntos) || (b.valor - a.valor);
+    });
+
+    const totalMatches = list.length;
+    const limit = terms.length ? 25 : 10;
+    const shown = list.slice(0, limit);
+
+    if (countBar) {
+      if (terms.length) {
+        countBar.textContent =
+          totalMatches > limit
+            ? `Mostrando ${limit} de ${fmtInt(totalMatches)} resultados para "${state.radarQuery.trim()}" (afina la búsqueda para ver menos)`
+            : `${fmtInt(totalMatches)} resultado(s) para "${state.radarQuery.trim()}"`;
+      } else {
+        const sortLabel = {
+          subida: "mayor subida diaria (24h)",
+          bajada: "mayor bajada diaria (24h)",
+          valor: "mayor valor de mercado",
+          puntos: "más puntos esta temporada",
+        }[state.radarSort];
+        countBar.textContent = `Top ${shown.length} con ${sortLabel} (de ${fmtInt(totalMatches)} jugadores filtrados)`;
+      }
+    }
+
+    if (!shown.length) {
+      tbody.innerHTML = `<tr><td colspan="6" class="loading-cell">No se encontraron jugadores con esa búsqueda.</td></tr>`;
+      return;
+    }
+
+    const statusBadge = (st) => {
+      if (st === "injured") return ' <span title="Lesionado">🚑</span>';
+      if (st === "doubtful") return ' <span title="Duda">⚠️</span>';
+      if (st === "suspended") return ' <span title="Sancionado">🟥</span>';
+      return "";
+    };
+
+    const renderDeltaCell = (delta, currentVal) => {
+      const cls = delta > 0 ? "delta-up" : delta < 0 ? "delta-down" : "delta-flat";
+      const base = currentVal - delta;
+      const pct = base > 0 && delta !== 0 ? ((delta / base) * 100) : 0;
+      const pctTxt = delta !== 0 ? `${pct > 0 ? "+" : ""}${fmtDec(pct, 1)}%` : "0,0%";
+      return `
+        <div class="delta-pill ${cls}">
+          <span class="delta-val">${fmtDeltaEuros(delta)}</span>
+          <span class="delta-pct">${pctTxt}</span>
+        </div>
+      `;
+    };
+
+    tbody.innerHTML = shown
+      .map((p, idx) => {
+        const thumb = p.img
+          ? `<img class="player-thumb player-thumb-sm" src="${escapeHtml(p.img)}" alt="${escapeHtml(p.nombre)}" loading="lazy" />`
+          : `<span class="player-thumb player-thumb-sm" style="display:inline-flex;align-items:center;justify-content:center;font-size:0.85rem;">⚽</span>`;
+        const ownerPill = p.owner
+          ? `<span class="radar-owner-pill radar-owner-owned">${escapeHtml(p.owner)}</span>`
+          : `<span class="radar-owner-pill radar-owner-free">Libre</span>`;
+
+        return `
+          <tr>
+            <td class="col-pos"><span class="pos-badge">${idx + 1}</span></td>
+            <td>
+              <div class="radar-player-cell">
+                ${thumb}
+                <div class="manager-info">
+                  <span class="manager-name">
+                    <span class="pos-chip pos-${escapeHtml(p.pos)}">${escapeHtml(p.pos)}</span>${escapeHtml(p.nombre)}${statusBadge(p.estado)}
+                  </span>
+                  <span class="manager-gap">${escapeHtml(p.club)}${ownerPill}</span>
+                </div>
+              </div>
+            </td>
+            <td class="col-num"><span class="value-amount">${fmtMillones(p.valor)}</span></td>
+            <td class="col-num">${renderDeltaCell(p.d24, p.valor)}</td>
+            <td class="col-num hide-sm">${renderDeltaCell(p.d7, p.valor)}</td>
+            <td class="col-num">
+              <div class="delta-pill">
+                <span class="pts-total" style="font-size:0.96rem;">${fmtInt(p.puntos)}</span>
+                <span class="delta-pct" style="color:var(--text-muted);">${fmtDec(p.media, 1)}/J</span>
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join("");
   }
 
   // ---------- Idea 9: Muro de Fichajes y Clausulazos ----------
@@ -3196,6 +3416,7 @@
       renderEfficiencyChart();
       renderTrophies();
       initHeadToHead();
+      initMarketRadar();
       initMarketSection();
       renderFinesSection();
       initBettingSection();

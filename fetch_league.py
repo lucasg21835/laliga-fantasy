@@ -2268,6 +2268,103 @@ def lookup_historical_value(
     return history[0][1]
 
 
+IMG_PLAYERS_PREFIX = "https://assets-fantasy.llt-services.com/players/"
+
+ESTADO_TO_CODE = {
+    "ok": 0,
+    "doubtful": 1,
+    "injured": 2,
+    "suspended": 3,
+}
+
+
+def fetch_all_players_market_radar(
+    client: FantasyClient,
+    squads_by_team: dict[str, list[dict[str, Any]]],
+    standings: list[dict[str, Any]],
+    existing_histories: dict[str, list[tuple[str, int]]] | None = None,
+) -> tuple[list[list[Any]], dict[str, list[tuple[str, int]]]]:
+    """
+    Descarga todos los jugadores de LaLiga Fantasy y su variación diaria (24h) y semanal (7d)
+    de valor de mercado. Reutiliza existing_histories para evitar peticiones duplicadas.
+    Formato compacto por jugador:
+      [id, nombre, pos_id, club_id, valor, delta_24h, delta_7d, puntos, media, estado_code, owner, img_rel]
+    """
+    print("📊 Descargando radar diario de mercado (todos los jugadores de LaLiga)...")
+    _, raw_players = client.get_first_working([cmp("/players?x-lang=es")])
+    all_players = [p for p in extract_list(raw_players) if isinstance(p, dict) and p.get("id")]
+    if not all_players:
+        return [], existing_histories or {}
+
+    # Mapa jugador_id -> nombre del mánager propietario en vuestra liga
+    team_name_by_id = {str(t["equipo_id"]): t["manager"] for t in standings}
+    owner_by_pid: dict[str, str] = {}
+    for tid, plist in squads_by_team.items():
+        mname = team_name_by_id.get(str(tid), "")
+        for p in plist:
+            pid = str(p.get("id") or "")
+            if pid and mname:
+                owner_by_pid[pid] = mname
+
+    histories: dict[str, list[tuple[str, int]]] = dict(existing_histories or {})
+    missing_pids = [str(p["id"]) for p in all_players if str(p["id"]) not in histories]
+
+    def _fetch_mv(pid: str) -> tuple[str, list[tuple[str, int]]]:
+        raw = client.get_json(cmp(f"/player/{pid}/market-value?x-lang=es"), allow_not_found=True)
+        rows: list[tuple[str, int]] = []
+        if isinstance(raw, list):
+            for entry in raw:
+                if not isinstance(entry, dict):
+                    continue
+                dstr = str(entry.get("date") or "")[:10]
+                mv = to_int(entry.get("marketValue"), 0)
+                if dstr and mv > 0:
+                    rows.append((dstr, mv))
+            rows.sort(key=lambda x: x[0])
+        return pid, rows
+
+    if missing_pids:
+        with ThreadPoolExecutor(max_workers=16) as pool:
+            futs = [pool.submit(_fetch_mv, pid) for pid in missing_pids]
+            for fut in as_completed(futs):
+                pid, rows = fut.result()
+                histories[pid] = rows
+
+    compact_rows: list[list[Any]] = []
+    for p in all_players:
+        pid = str(p["id"])
+        nombre = str(p.get("nickname") or p.get("name") or f"Jugador #{pid}").strip()
+        pos_id = to_int(p.get("positionId"), 0)
+        club_id = to_int(p.get("teamId"), 0)
+        valor = to_int(p.get("marketValue"), 0)
+        puntos = to_int(p.get("points"), 0)
+        media = round(to_number(p.get("averagePoints"), 0.0), 1)
+        estado_str = str(p.get("playerStatus") or "ok").lower()
+        estado_code = ESTADO_TO_CODE.get(estado_str, 0)
+        owner = owner_by_pid.get(pid, "")
+        img_full = extract_player_image(p)
+        img_rel = img_full[len(IMG_PLAYERS_PREFIX):] if img_full.startswith(IMG_PLAYERS_PREFIX) else img_full
+
+        hist = histories.get(pid) or []
+        delta_24h = 0
+        delta_7d = 0
+        if len(hist) >= 2:
+            latest_val = hist[-1][1]
+            delta_24h = latest_val - hist[-2][1]
+            idx_7 = max(0, len(hist) - 8)
+            delta_7d = latest_val - hist[idx_7][1]
+            if valor <= 0:
+                valor = latest_val
+
+        compact_rows.append(
+            [pid, nombre, pos_id, club_id, valor, delta_24h, delta_7d, puntos, media, estado_code, owner, img_rel]
+        )
+
+    compact_rows.sort(key=lambda r: (-r[5], -r[4]))
+    print(f"   ✓ Radar diario generado ({len(compact_rows)} jugadores)")
+    return compact_rows, histories
+
+
 def fetch_weekly_xi_values(
     client: FantasyClient,
     standings: list[dict[str, Any]],
@@ -2277,6 +2374,7 @@ def fetch_weekly_xi_values(
     dict[str, dict[int, int]],
     dict[str, dict[int, list[list[Any]]]],
     dict[str, list[Any]],
+    dict[str, list[tuple[str, int]]],
 ]:
     """
     Para cada equipo y jornada jugada, descarga el 11 titular alineado y calcula
@@ -2284,7 +2382,7 @@ def fetch_weekly_xi_values(
     Devuelve (valor_xi_por_equipo, num_titulares_por_equipo, alineaciones_por_equipo, jugadores_meta).
     """
     if not jornadas or not standings:
-        return {}, {}, {}, {}
+        return {}, {}, {}, {}, {}
 
     print("📐 Calculando valor histórico y alineaciones del 11 titular en cada jornada...")
 
@@ -2389,7 +2487,7 @@ def fetch_weekly_xi_values(
         f"   ✓ 11 titulares procesados ({len(lineup_records)} alineaciones, "
         f"{len(unique_player_ids)} jugadores históricos)"
     )
-    return xi_values, xi_counts, xi_lineups, jugadores_meta
+    return xi_values, xi_counts, xi_lineups, jugadores_meta, player_histories
 
 
 def fetch_weekly_rankings(
@@ -2477,8 +2575,11 @@ def build_datos_json(client: FantasyClient, league_id: str) -> dict[str, Any]:
 
     weekly = fetch_weekly_rankings(client, league_id, current_week)
     jornadas = sorted(weekly.keys())
-    xi_values_by_team, xi_counts_by_team, xi_lineups_by_team, jugadores_meta = fetch_weekly_xi_values(
+    xi_values_by_team, xi_counts_by_team, xi_lineups_by_team, jugadores_meta, player_histories = fetch_weekly_xi_values(
         client, standings, jornadas
+    )
+    mercado_jugadores, _ = fetch_all_players_market_radar(
+        client, squads_by_team, standings, existing_histories=player_histories
     )
 
     points_by_team: dict[str, dict[int, int]] = {}
@@ -2586,8 +2687,10 @@ def build_datos_json(client: FantasyClient, league_id: str) -> dict[str, Any]:
         },
         "jornadas": jornadas,
         "jugadores_meta": jugadores_meta,
+        "clubes": {str(k): v for k, v in CLUB_NAMES.items()},
         "clasificacion": clasificacion_final,
         "mercado": mercado,
+        "mercado_jugadores": mercado_jugadores,
     }
 
 
