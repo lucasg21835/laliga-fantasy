@@ -1513,31 +1513,34 @@ body.modal-open {
 .modal-badges-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 12px;
+  gap: 5px;
+  margin-bottom: 10px;
 }
 
 .mini-ach-pill {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 9px;
+  gap: 4px;
+  padding: 3px 7px;
   border-radius: 999px;
   font-size: 0.74rem;
   font-weight: 700;
   background: rgba(var(--tier-rgb, 245, 158, 11), 0.18);
   border: 1px solid rgba(var(--tier-rgb, 245, 158, 11), 0.52);
   color: var(--tier-text, #fde68a);
+  line-height: 1.1;
+}
+
+.mini-ach-ico {
+  font-size: 0.88rem;
+  line-height: 1;
 }
 
 .mini-tier-tag {
   font-family: "Space Grotesk", "Inter", sans-serif;
   font-size: 0.66rem;
   font-weight: 800;
-  padding: 1px 5px;
-  border-radius: 999px;
-  background: rgba(var(--tier-rgb, 245, 158, 11), 0.28);
-  color: #fff;
+  color: var(--tier-text, #fde68a);
 }
 
 /* ---------- Idea 4: Sala de Trofeos ---------- */

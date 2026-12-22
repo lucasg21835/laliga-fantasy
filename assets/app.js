@@ -623,7 +623,7 @@
       <span class="badge-pill">💸 Bote: ${fmtEuros(fineRec?.totalCents || 0)}</span>
     `;
 
-    // Mostrar logros desbloqueados del mánager dentro de su ficha (con color y nivel de tier 1-9)
+    // Mostrar logros desbloqueados del mánager dentro de su ficha (compacto: solo icono + nivel)
     const badgesStrip = document.getElementById("modal-badges-strip");
     if (badgesStrip) {
       const unlocked = computeAchievementsForTeam(team)
@@ -633,7 +633,7 @@
         ? unlocked
             .map(
               (a) =>
-                `<span class="mini-ach-pill tier-${a.level}" title="${escapeHtml(`${a.title} · Nivel ${a.level}/9 (${a.currentText})`)}">${a.icon} ${escapeHtml(a.title)} <span class="mini-tier-tag">Nv.${a.level}</span></span>`
+                `<span class="mini-ach-pill tier-${a.level}" title="${escapeHtml(`${a.title} · Nivel ${a.level}/9 (${a.currentText})`)}" aria-label="${escapeHtml(`${a.title} Nivel ${a.level}`)}"><span class="mini-ach-ico">${a.icon}</span><span class="mini-tier-tag">Nv.${a.level}</span></span>`
             )
             .join("")
         : `<span class="rule-note" style="font-size:0.78rem;">Sin logros desbloqueados todavía</span>`;
