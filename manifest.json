@@ -1,0 +1,26 @@
+{
+  "name": "LaLiga Fantasy — Liga Privada",
+  "short_name": "Liga Fantasy",
+  "description": "Clasificación, 11 titular en campo, logros, mercado, bote y Casa de Apuestas de nuestra liga privada de LaLiga Fantasy.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#080c16",
+  "theme_color": "#080c16",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

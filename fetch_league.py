@@ -2272,21 +2272,27 @@ def fetch_weekly_xi_values(
     client: FantasyClient,
     standings: list[dict[str, Any]],
     jornadas: list[int],
-) -> tuple[dict[str, dict[int, int]], dict[str, dict[int, int]]]:
+) -> tuple[
+    dict[str, dict[int, int]],
+    dict[str, dict[int, int]],
+    dict[str, dict[int, list[list[Any]]]],
+    dict[str, list[Any]],
+]:
     """
     Para cada equipo y jornada jugada, descarga el 11 titular alineado y calcula
     su valor histórico real en la fecha exacta de esa jornada.
-    Devuelve (valor_xi_por_equipo, num_titulares_por_equipo).
+    Devuelve (valor_xi_por_equipo, num_titulares_por_equipo, alineaciones_por_equipo, jugadores_meta).
     """
     if not jornadas or not standings:
-        return {}, {}
+        return {}, {}, {}, {}
 
-    print("📐 Calculando valor histórico del 11 titular en cada jornada...")
+    print("📐 Calculando valor histórico y alineaciones del 11 titular en cada jornada...")
 
     # 1. Descargar alineaciones por (equipo_id, jornada) en paralelo
     tasks = [(team["equipo_id"], wk) for team in standings for wk in jornadas]
     lineup_records: dict[tuple[str, int], dict[str, Any]] = {}
     unique_player_ids: set[str] = set()
+    jugadores_meta: dict[str, list[Any]] = {}
 
     def _fetch_one_lineup(team_id: str, wk: int) -> tuple[str, int, Any]:
         data = client.get_json(
@@ -2295,6 +2301,8 @@ def fetch_weekly_xi_values(
         )
         return team_id, wk, data
 
+    line_pos_fallback = {"goalkeeper": 1, "defender": 2, "midfield": 3, "striker": 4}
+
     with ThreadPoolExecutor(max_workers=8) as pool:
         futures = [pool.submit(_fetch_one_lineup, tid, wk) for tid, wk in tasks]
         for fut in as_completed(futures):
@@ -2302,7 +2310,7 @@ def fetch_weekly_xi_values(
             if not isinstance(data, dict):
                 continue
             formation = data.get("formation") or {}
-            starters: list[tuple[str, int]] = []
+            starters: list[tuple[str, int, int]] = []
             for line_key in ("goalkeeper", "defender", "midfield", "striker"):
                 for p in formation.get(line_key) or []:
                     if not isinstance(p, dict):
@@ -2310,9 +2318,20 @@ def fetch_weekly_xi_values(
                     pm = p.get("playerMaster") if isinstance(p.get("playerMaster"), dict) else p
                     pid = str(pm.get("id") or "")
                     fallback_mv = to_int(pm.get("marketValue"), 0)
+                    wk_pts = to_int(
+                        p.get("weekPoints")
+                        if p.get("weekPoints") is not None
+                        else pm.get("weekPoints"),
+                        0,
+                    )
                     if pid:
                         unique_player_ids.add(pid)
-                    starters.append((pid, fallback_mv))
+                        if pid not in jugadores_meta:
+                            pos_id = to_int(pm.get("positionId"), line_pos_fallback[line_key]) or line_pos_fallback[line_key]
+                            nombre = str(pm.get("nickname") or pm.get("name") or f"Jugador #{pid}").strip()
+                            img = extract_player_image(pm)
+                            jugadores_meta[pid] = [nombre, pos_id, img]
+                    starters.append((pid, fallback_mv, wk_pts))
             snap = str(data.get("teamSnapshotTookOn") or "")
             snap_date = snap[:10] if len(snap) >= 10 else ""
             lineup_records[(tid, wk)] = {
@@ -2347,25 +2366,30 @@ def fetch_weekly_xi_values(
             pid, rows = fut.result()
             player_histories[pid] = rows
 
-    # 3. Sumar el valor histórico del 11 titular en cada jornada
+    # 3. Sumar el valor histórico del 11 titular y guardar alineación compacta [pid, pts]
     xi_values: dict[str, dict[int, int]] = {t["equipo_id"]: {} for t in standings}
     xi_counts: dict[str, dict[int, int]] = {t["equipo_id"]: {} for t in standings}
+    xi_lineups: dict[str, dict[int, list[list[Any]]]] = {t["equipo_id"]: {} for t in standings}
 
     for (tid, wk), rec in lineup_records.items():
         starters = rec["starters"]
         snap_date = rec["date"]
         total_xi_val = 0
-        for pid, fallback_mv in starters:
+        compact_xi: list[list[Any]] = []
+        for pid, fallback_mv, wk_pts in starters:
             hist = player_histories.get(pid, [])
             total_xi_val += lookup_historical_value(hist, snap_date, fallback_mv)
+            if pid:
+                compact_xi.append([pid, wk_pts])
         xi_values.setdefault(tid, {})[wk] = total_xi_val
         xi_counts.setdefault(tid, {})[wk] = len(starters)
+        xi_lineups.setdefault(tid, {})[wk] = compact_xi
 
     print(
         f"   ✓ 11 titulares procesados ({len(lineup_records)} alineaciones, "
         f"{len(unique_player_ids)} jugadores históricos)"
     )
-    return xi_values, xi_counts
+    return xi_values, xi_counts, xi_lineups, jugadores_meta
 
 
 def fetch_weekly_rankings(
@@ -2453,7 +2477,9 @@ def build_datos_json(client: FantasyClient, league_id: str) -> dict[str, Any]:
 
     weekly = fetch_weekly_rankings(client, league_id, current_week)
     jornadas = sorted(weekly.keys())
-    xi_values_by_team, xi_counts_by_team = fetch_weekly_xi_values(client, standings, jornadas)
+    xi_values_by_team, xi_counts_by_team, xi_lineups_by_team, jugadores_meta = fetch_weekly_xi_values(
+        client, standings, jornadas
+    )
 
     points_by_team: dict[str, dict[int, int]] = {}
     points_by_name: dict[str, dict[int, int]] = {}
@@ -2473,11 +2499,13 @@ def build_datos_json(client: FantasyClient, league_id: str) -> dict[str, Any]:
         )
         team_xi_vals = xi_values_by_team.get(team["equipo_id"], {})
         team_xi_counts = xi_counts_by_team.get(team["equipo_id"], {})
+        team_xi_lineups = xi_lineups_by_team.get(team["equipo_id"], {})
 
         puntos_por_jornada: dict[str, int] = {}
         puntos_acumulados: dict[str, int] = {}
         valor_xi_por_jornada: dict[str, int] = {}
         eficiencia_por_jornada: dict[str, float] = {}
+        alineaciones_por_jornada: dict[str, list[list[Any]]] = {}
         acumulado = 0
         sum_pts_con_xi = 0
         sum_val_xi = 0
@@ -2490,6 +2518,8 @@ def build_datos_json(client: FantasyClient, league_id: str) -> dict[str, Any]:
             puntos_por_jornada[str(j)] = pts
             puntos_acumulados[str(j)] = acumulado
             valor_xi_por_jornada[str(j)] = xi_val
+            if j in team_xi_lineups:
+                alineaciones_por_jornada[str(j)] = team_xi_lineups[j]
 
             if xi_val > 0 and team_xi_counts.get(j, 0) > 0:
                 eficiencia_por_jornada[str(j)] = round(pts / (xi_val / 10_000_000), 2)
@@ -2541,6 +2571,7 @@ def build_datos_json(client: FantasyClient, league_id: str) -> dict[str, Any]:
                 "puntos_acumulados": puntos_acumulados,
                 "valor_xi_por_jornada": valor_xi_por_jornada,
                 "eficiencia_por_jornada": eficiencia_por_jornada,
+                "alineaciones_por_jornada": alineaciones_por_jornada,
             }
         )
 
@@ -2554,6 +2585,7 @@ def build_datos_json(client: FantasyClient, league_id: str) -> dict[str, Any]:
             "proxima_jornada": next_week_info,
         },
         "jornadas": jornadas,
+        "jugadores_meta": jugadores_meta,
         "clasificacion": clasificacion_final,
         "mercado": mercado,
     }

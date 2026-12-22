@@ -50,6 +50,11 @@
     sortAsc: false,
     chartMode: "acumulados",
     efficiencyMode: "temporada", // 'temporada' | 'jornada'
+    pitchMode: "manager", // 'manager' | 'ideal'
+    pitchJornada: null,
+    pitchManagerId: null,
+    achievementsManagerId: null,
+    deferredInstallPrompt: null,
     visibleManagers: new Set(),
     countdownInterval: null,
     betting: {
@@ -581,6 +586,15 @@
       <span class="badge-pill">💸 Bote: ${fmtEuros(fineRec?.totalCents || 0)}</span>
     `;
 
+    // Mostrar logros desbloqueados del mánager dentro de su ficha
+    const badgesStrip = document.getElementById("modal-badges-strip");
+    if (badgesStrip) {
+      const unlocked = computeAchievementsForTeam(team).filter((a) => a.unlocked);
+      badgesStrip.innerHTML = unlocked.length
+        ? unlocked.map((a) => `<span class="mini-ach-pill" title="${escapeHtml(a.desc)}">${a.icon} ${escapeHtml(a.title)}</span>`).join("")
+        : `<span class="rule-note" style="font-size:0.78rem;">Sin logros desbloqueados todavía</span>`;
+    }
+
     const listEl = document.getElementById("modal-players-list");
     if (!players.length) {
       listEl.innerHTML = `<div class="loading-cell">No hay jugadores registrados en esta plantilla.</div>`;
@@ -788,7 +802,7 @@
   }
 
   function bindModeButtons() {
-    const buttons = document.querySelectorAll('.segmented-control:not(#market-type-filter):not(#efficiency-mode-control):not(#bet-mode-control) .seg-btn');
+    const buttons = document.querySelectorAll('.segmented-control:not(#market-type-filter):not(#efficiency-mode-control):not(#bet-mode-control):not(#pitch-mode-control) .seg-btn');
     buttons.forEach((btn) => {
       btn.addEventListener("click", () => {
         state.chartMode = btn.dataset.mode;
@@ -1040,6 +1054,472 @@
           },
         },
       },
+    });
+  }
+
+  // ---------- Idea 2: Campo de fútbol visual (11 titular y Once Ideal) ----------
+  function initPitchSection() {
+    const jSel = document.getElementById("pitch-jornada-select");
+    const mSel = document.getElementById("pitch-manager-select");
+    if (!jSel || !mSel) return;
+
+    const jornadasDesc = [...state.data.jornadas].reverse();
+    jSel.innerHTML = jornadasDesc
+      .map((j, i) => `<option value="${j}">${i === 0 ? `Jornada ${j} (última)` : `Jornada ${j}`}</option>`)
+      .join("");
+    state.pitchJornada = jornadasDesc.length ? String(jornadasDesc[0]) : null;
+    if (state.pitchJornada) jSel.value = state.pitchJornada;
+
+    mSel.innerHTML = state.data.clasificacion
+      .map((t) => `<option value="${escapeHtml(t.equipo_id)}">${t.posicion}º · ${escapeHtml(t.manager)}</option>`)
+      .join("");
+    state.pitchManagerId = state.data.clasificacion[0]?.equipo_id || null;
+    if (state.pitchManagerId) mSel.value = state.pitchManagerId;
+
+    jSel.addEventListener("change", () => {
+      state.pitchJornada = jSel.value;
+      renderPitch();
+    });
+
+    mSel.addEventListener("change", () => {
+      state.pitchManagerId = mSel.value;
+      renderPitch();
+    });
+
+    const modeBtns = document.querySelectorAll("#pitch-mode-control .seg-btn");
+    modeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.pitchMode = btn.dataset.pitchMode;
+        modeBtns.forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        mSel.classList.toggle("hidden", state.pitchMode === "ideal");
+        renderPitch();
+      });
+    });
+
+    renderPitch();
+  }
+
+  function buildIdealXiForWeek(jKey) {
+    const meta = state.data.jugadores_meta || {};
+    const pool = [];
+    const seen = new Set();
+
+    state.data.clasificacion.forEach((team) => {
+      const lineup = team.alineaciones_por_jornada?.[jKey] || [];
+      lineup.forEach(([pid, pts]) => {
+        const key = String(pid);
+        if (seen.has(key)) return;
+        seen.add(key);
+        const info = meta[key] || [`Jugador #${key}`, 3, ""];
+        pool.push({
+          id: key,
+          nombre: info[0],
+          posId: Number(info[1]) || 3,
+          imagen: info[2] || "",
+          pts: Number(pts) || 0,
+          owner: team.manager,
+        });
+      });
+    });
+
+    const byPos = (pid) => pool.filter((p) => p.posId === pid).sort((a, b) => b.pts - a.pts);
+    const gks = byPos(1);
+    const defs = byPos(2);
+    const mids = byPos(3);
+    const fwds = byPos(4);
+
+    // Escoger la mejor formación válida (1 POR + 3-5 DEF + 3-5 MED + 1-3 DEL = 11)
+    const formations = [
+      [3, 4, 3],
+      [3, 5, 2],
+      [4, 3, 3],
+      [4, 4, 2],
+      [4, 5, 1],
+      [5, 3, 2],
+      [5, 4, 1],
+    ];
+    let bestXi = [];
+    let bestScore = -Infinity;
+
+    formations.forEach(([d, m, f]) => {
+      if (gks.length < 1 || defs.length < d || mids.length < m || fwds.length < f) return;
+      const candidate = [gks[0], ...defs.slice(0, d), ...mids.slice(0, m), ...fwds.slice(0, f)];
+      const sum = candidate.reduce((acc, p) => acc + p.pts, 0);
+      if (sum > bestScore) {
+        bestScore = sum;
+        bestXi = candidate;
+      }
+    });
+
+    if (!bestXi.length) {
+      bestXi = pool.sort((a, b) => b.pts - a.pts).slice(0, 11);
+    }
+    return bestXi;
+  }
+
+  function renderPitch() {
+    const pitchEl = document.getElementById("football-pitch");
+    const summaryEl = document.getElementById("pitch-summary-bar");
+    const subEl = document.getElementById("subtitulo-campo");
+    if (!pitchEl) return;
+
+    const jKey = state.pitchJornada;
+    const meta = state.data.jugadores_meta || {};
+    let players = [];
+    let pillsHtml = "";
+
+    if (state.pitchMode === "ideal") {
+      players = buildIdealXiForWeek(jKey);
+      const totalPts = players.reduce((acc, p) => acc + p.pts, 0);
+      const countsByOwner = {};
+      players.forEach((p) => {
+        countsByOwner[p.owner] = (countsByOwner[p.owner] || 0) + 1;
+      });
+      const topContrib = Object.entries(countsByOwner)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(([name, c]) => `${name} (${c})`)
+        .join(" · ");
+
+      subEl.textContent = `Los 11 mejores titulares alineados entre todos los mánagers de vuestra liga en la Jornada ${jKey}`;
+      pillsHtml = `
+        <span class="badge-pill">⭐ Once Ideal J${escapeHtml(jKey)}</span>
+        <span class="badge-pill">🏆 ${fmtInt(totalPts)} pts combinados</span>
+        ${topContrib ? `<span class="badge-pill">👥 Más aportes: ${escapeHtml(topContrib)}</span>` : ""}
+      `;
+    } else {
+      const team = state.data.clasificacion.find((t) => String(t.equipo_id) === String(state.pitchManagerId));
+      const rawLineup = team?.alineaciones_por_jornada?.[jKey] || [];
+      players = rawLineup.map(([pid, pts]) => {
+        const info = meta[String(pid)] || [`Jugador #${pid}`, 3, ""];
+        return {
+          id: String(pid),
+          nombre: info[0],
+          posId: Number(info[1]) || 3,
+          imagen: info[2] || "",
+          pts: Number(pts) || 0,
+          owner: "",
+        };
+      });
+
+      const oficialPts = team?.puntos_por_jornada?.[jKey] ?? 0;
+      const xiVal = team?.valor_xi_por_jornada?.[jKey] ?? 0;
+      const dCount = players.filter((p) => p.posId === 2).length;
+      const mCount = players.filter((p) => p.posId === 3).length;
+      const fCount = players.filter((p) => p.posId === 4).length;
+
+      subEl.textContent = `11 titular de ${team?.manager || "—"} en la Jornada ${jKey}`;
+      pillsHtml = `
+        <span class="badge-pill">👕 ${escapeHtml(team?.manager || "—")} · J${escapeHtml(jKey)}</span>
+        <span class="badge-pill">⚽ Puntos oficiales: ${fmtInt(oficialPts)} pts</span>
+        <span class="badge-pill">📐 Formación: ${dCount}-${mCount}-${fCount}</span>
+        ${xiVal > 0 ? `<span class="badge-pill">💶 Valor del 11 ese día: ${fmtMillones(xiVal)}</span>` : ""}
+      `;
+    }
+
+    summaryEl.innerHTML = pillsHtml;
+
+    if (!players.length) {
+      pitchEl.innerHTML = `<div class="loading-cell" style="color:#fff;position:relative;z-index:2;margin:auto;">No hubo jugadores alineados en esta jornada.</div>`;
+      return;
+    }
+
+    const ptsClass = (p) => {
+      if (p >= 10) return "ppts-elite";
+      if (p >= 6) return "ppts-good";
+      if (p >= 3) return "ppts-mid";
+      if (p >= 1) return "ppts-low";
+      return "ppts-bad";
+    };
+
+    const renderPlayerCard = (p) => {
+      const imgHtml = p.imagen
+        ? `<img src="${escapeHtml(p.imagen)}" alt="${escapeHtml(p.nombre)}" loading="lazy" />`
+        : `<span style="font-size:1.25rem;">⚽</span>`;
+      const ownerHtml = p.owner ? `<div class="pitch-player-owner">${escapeHtml(p.owner)}</div>` : "";
+      return `
+        <div class="pitch-player">
+          <div class="pitch-avatar-wrap">
+            ${imgHtml}
+            <span class="pitch-pts-badge ${ptsClass(p.pts)}">${p.pts}</span>
+          </div>
+          <div class="pitch-player-name" title="${escapeHtml(p.nombre)}">${escapeHtml(p.nombre)}</div>
+          ${ownerHtml}
+        </div>
+      `;
+    };
+
+    const rows = [
+      players.filter((p) => p.posId === 4), // DEL arriba
+      players.filter((p) => p.posId === 3), // MED
+      players.filter((p) => p.posId === 2), // DEF
+      players.filter((p) => p.posId === 1), // POR abajo
+    ];
+    const others = players.filter((p) => ![1, 2, 3, 4].includes(p.posId));
+    if (others.length) rows[1].push(...others);
+
+    pitchEl.innerHTML = `
+      <div class="pitch-box-top" aria-hidden="true"></div>
+      <div class="pitch-box-bottom" aria-hidden="true"></div>
+      ${rows
+        .map((r) => `<div class="pitch-row">${r.map(renderPlayerCard).join("")}</div>`)
+        .join("")}
+    `;
+  }
+
+  // ---------- Idea 4: Logros e Insignias desbloqueables ----------
+  function computeAchievementsForTeam(team) {
+    const { clasificacion, jornadas, mercado } = state.data;
+    const tid = String(team.equipo_id);
+    const active = isManagerActive(team);
+
+    // Contar MVPs de jornada ganados
+    let mvpCount = 0;
+    jornadas.forEach((j) => {
+      const k = String(j);
+      const hi = Math.max(...clasificacion.map((t) => Number(t.puntos_por_jornada?.[k] ?? 0)));
+      if (hi > 0 && Number(team.puntos_por_jornada?.[k] ?? 0) === hi) mvpCount += 1;
+    });
+
+    // Desviación típica (regularidad)
+    const scores = jornadas.map((j) => Number(team.puntos_por_jornada?.[String(j)] ?? 0));
+    const mean = scores.reduce((a, b) => a + b, 0) / (scores.length || 1);
+    const std = Math.sqrt(scores.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / (scores.length || 1));
+
+    // Mercado / clausulazos
+    const mStats = (mercado?.resumen_managers || []).find((r) => String(r.equipo_id) === tid) || {};
+    const hechos = Number(mStats.clausulazos_hechos || 0);
+    const sufridos = Number(mStats.clausulazos_sufridos || 0);
+
+    // Bote
+    const fineRec = state.finesResult?.summaryList?.find((r) => String(r.team.equipo_id) === tid);
+    const debtCents = Number(fineRec?.totalCents || 0);
+    const lastTimes = Number(fineRec?.lastCount || 0);
+
+    // Eficiencia XI
+    const eff = Number(team.eficiencia_xi || 0);
+
+    // Apuestas en vivo (Supabase)
+    const wallet = state.betting.wallets.find((w) => String(w.equipo_id) === tid);
+    const balance = Number(wallet?.balance || 0);
+    const wonBigCombo = state.betting.comboBets.some(
+      (c) => String(c.equipo_id) === tid && c.status === "won" && Number(c.combined_odds) >= 5.0
+    );
+
+    return [
+      {
+        icon: "🦈",
+        title: "Tiburón del mercado",
+        desc: "Realizar 35 o más clausulazos en la temporada",
+        unlocked: hechos >= 35,
+        progress: `${hechos} / 35 clausulazos`,
+        shame: false,
+      },
+      {
+        icon: "💎",
+        title: "Galáctico",
+        desc: "Alcanzar una plantilla valorada en 400 M€ o más",
+        unlocked: Number(team.valor_plantilla || 0) >= 400_000_000,
+        progress: `${fmtMillones(team.valor_plantilla)} / 400,00 M€`,
+        shame: false,
+      },
+      {
+        icon: "🔥",
+        title: "En llamas",
+        desc: "Conseguir 75 o más puntos en una sola jornada",
+        unlocked: Number(team.mejor_jornada || 0) >= 75,
+        progress: `Mejor jornada: ${fmtInt(team.mejor_jornada || 0)} pts`,
+        shame: false,
+      },
+      {
+        icon: "👑",
+        title: "Rey de la jornada",
+        desc: "Ganar el MVP de la jornada al menos 3 veces",
+        unlocked: mvpCount >= 3,
+        progress: `${mvpCount} / 3 MVPs ganados`,
+        shame: false,
+      },
+      {
+        icon: "📏",
+        title: "Reloj suizo",
+        desc: "Mantener una desviación típica de 12 pts o menos",
+        unlocked: active && std <= 12.0,
+        progress: `Desviación actual: ±${fmtDec(std, 1)} pts`,
+        shame: false,
+      },
+      {
+        icon: "🧠",
+        title: "Mago calidad/precio",
+        desc: "Lograr ≥ 2,50 pts por cada 10 M€ de 11 titular",
+        unlocked: active && eff >= 2.5,
+        progress: `Eficiencia: ${fmtDec(eff, 2)} pts/10M€`,
+        shame: false,
+      },
+      {
+        icon: "🛡️",
+        title: "Superviviente",
+        desc: "Sufrir 30+ clausulazos y seguir en el Top 4",
+        unlocked: sufridos >= 30 && Number(team.posicion) <= 4,
+        progress: `${sufridos} sufridos · ${team.posicion}º puesto`,
+        shame: false,
+      },
+      {
+        icon: "🎯",
+        title: "Francotirador",
+        desc: "Acertar una apuesta combinada de cuota ≥ 5.00",
+        unlocked: wonBigCombo,
+        progress: wonBigCombo ? "¡Combinada acertada!" : "Pendiente en Apuestas",
+        shame: false,
+      },
+      {
+        icon: "🎰",
+        title: "High Roller",
+        desc: "Superar las 1.500 monedas en La Casa de Apuestas",
+        unlocked: balance >= 1500,
+        progress: wallet ? `${fmtInt(balance)} / 1.500 🪙` : "Sin saldo aún",
+        shame: false,
+      },
+      {
+        icon: "🏦",
+        title: "Patrocinador del bote",
+        desc: "Acumular 6,00 € o más en el bote de multas",
+        unlocked: debtCents >= 600,
+        progress: `${fmtEuros(debtCents)} aportados`,
+        shame: true,
+      },
+      {
+        icon: "💸",
+        title: "Imán del 1,50 €",
+        desc: "Quedar último de la jornada 3 o más veces (desde J4)",
+        unlocked: lastTimes >= 3,
+        progress: `${lastTimes} / 3 veces último`,
+        shame: true,
+      },
+    ];
+  }
+
+  function initAchievementsSection() {
+    const sel = document.getElementById("achievements-manager-select");
+    if (!sel) return;
+    sel.innerHTML = state.data.clasificacion
+      .map((t) => `<option value="${escapeHtml(t.equipo_id)}">${escapeHtml(t.manager)}</option>`)
+      .join("");
+    state.achievementsManagerId = state.data.clasificacion[0]?.equipo_id || null;
+    if (state.achievementsManagerId) sel.value = state.achievementsManagerId;
+
+    sel.addEventListener("change", () => {
+      state.achievementsManagerId = sel.value;
+      renderAchievementsSection();
+    });
+
+    renderAchievementsSection();
+  }
+
+  function renderAchievementsSection() {
+    const lbEl = document.getElementById("achievements-leaderboard");
+    const gridEl = document.getElementById("achievements-grid");
+    const sel = document.getElementById("achievements-manager-select");
+    if (!lbEl || !gridEl) return;
+
+    const ranked = state.data.clasificacion
+      .map((t) => {
+        const list = computeAchievementsForTeam(t);
+        const unlockedCount = list.filter((a) => a.unlocked).length;
+        return { team: t, list, unlockedCount, total: list.length };
+      })
+      .sort((a, b) => b.unlockedCount - a.unlockedCount || a.team.posicion - b.team.posicion);
+
+    if (!state.achievementsManagerId && ranked.length) {
+      state.achievementsManagerId = ranked[0].team.equipo_id;
+    }
+
+    lbEl.innerHTML = ranked
+      .map(
+        (r) => `
+          <button
+            type="button"
+            class="ach-lb-pill ${String(r.team.equipo_id) === String(state.achievementsManagerId) ? "active" : ""}"
+            data-ach-tid="${escapeHtml(r.team.equipo_id)}"
+          >
+            <span>${escapeHtml(r.team.manager)}</span>
+            <span class="ach-lb-count">🏅 ${r.unlockedCount}/${r.total}</span>
+          </button>
+        `
+      )
+      .join("");
+
+    lbEl.querySelectorAll(".ach-lb-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.achievementsManagerId = btn.dataset.achTid;
+        if (sel) sel.value = state.achievementsManagerId;
+        renderAchievementsSection();
+      });
+    });
+
+    const selectedRec = ranked.find((r) => String(r.team.equipo_id) === String(state.achievementsManagerId)) || ranked[0];
+    if (!selectedRec) return;
+
+    const orderedBadges = [...selectedRec.list].sort((a, b) => Number(b.unlocked) - Number(a.unlocked));
+    gridEl.innerHTML = orderedBadges
+      .map(
+        (b) => `
+          <article class="ach-card ${b.unlocked ? "unlocked" : "locked"} ${b.shame ? "shame-badge" : ""}">
+            <div class="ach-icon-box">${b.icon}</div>
+            <div>
+              <div class="ach-title">${escapeHtml(b.title)}</div>
+              <div class="ach-desc">${escapeHtml(b.desc)}</div>
+              <div class="ach-status">${b.unlocked ? `✅ Desbloqueado · ${escapeHtml(b.progress)}` : `🔒 ${escapeHtml(b.progress)}`}</div>
+            </div>
+          </article>
+        `
+      )
+      .join("");
+  }
+
+  // ---------- PWA: Registro Service Worker e Instalar App ----------
+  function initPwaSupport() {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    const installBtn = document.getElementById("btn-install-app");
+    const installModal = document.getElementById("install-modal");
+    const closeBtn = document.getElementById("install-modal-close");
+
+    // Si ya está abierta como app instalada en pantalla completa, ocultar botón
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    if (isStandalone && installBtn) {
+      installBtn.classList.add("hidden");
+    }
+
+    window.addEventListener("beforeinstallprompt", (ev) => {
+      ev.preventDefault();
+      state.deferredInstallPrompt = ev;
+    });
+
+    installBtn?.addEventListener("click", async () => {
+      if (state.deferredInstallPrompt) {
+        state.deferredInstallPrompt.prompt();
+        await state.deferredInstallPrompt.userChoice.catch(() => {});
+        state.deferredInstallPrompt = null;
+      } else if (installModal) {
+        installModal.classList.remove("hidden");
+        document.body.classList.add("modal-open");
+      }
+    });
+
+    const closeInstall = () => {
+      installModal?.classList.add("hidden");
+      document.body.classList.remove("modal-open");
+    };
+    closeBtn?.addEventListener("click", closeInstall);
+    installModal?.addEventListener("click", (ev) => {
+      if (ev.target.id === "install-modal") closeInstall();
     });
   }
 
@@ -1820,6 +2300,7 @@
     renderComboSlip();
     populateBetsJornadaFilter();
     renderBetsFeed();
+    renderAchievementsSection();
   }
 
   function renderTipstersTable() {
@@ -2621,6 +3102,7 @@
 
       renderHeaderAndKpis();
       initMainNavigation();
+      initPwaSupport();
       initCountdown();
       bindWhatsAppButton();
       bindModalEvents();
@@ -2632,6 +3114,8 @@
       renderEvolutionChart();
       renderValueChart();
       renderJornadaBarChart();
+      initPitchSection();
+      initAchievementsSection();
       renderEfficiencyChart();
       renderTrophies();
       initHeadToHead();

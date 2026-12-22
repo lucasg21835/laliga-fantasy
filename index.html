@@ -4,7 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LaLiga Fantasy — Clasificación y Estadísticas</title>
-  <meta name="description" content="Panel autónomo de clasificación, plantillas, mercado, bote y Casa de Apuestas de nuestra liga privada de LaLiga Fantasy." />
+  <meta name="description" content="Panel autónomo de clasificación, plantillas, 11 titular, logros, mercado, bote y Casa de Apuestas de nuestra liga privada de LaLiga Fantasy." />
+  <meta name="theme-color" content="#080c16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Liga Fantasy" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -45,6 +52,11 @@
         <button type="button" id="btn-whatsapp" class="whatsapp-btn">
           <span>📲</span>
           <span id="btn-whatsapp-text">Copiar resumen WhatsApp</span>
+        </button>
+
+        <button type="button" id="btn-install-app" class="install-app-btn" title="Instalar como aplicación gratis en tu móvil">
+          <span>📱</span>
+          <span>Instalar App</span>
         </button>
       </div>
     </header>
@@ -192,9 +204,49 @@
     </div>
 
     <!-- ====================================================================
-         SECCIÓN 2: ANÁLISIS, EFICIENCIA, TROFEOS Y CARA A CARA
+         SECCIÓN 2: ANÁLISIS, CAMPO XI, LOGROS, EFICIENCIA, TROFEOS Y CARA A CARA
          ==================================================================== -->
     <div id="view-analisis" class="page-view hidden">
+      <!-- Idea 2: Campo de fútbol visual con 11 titular y Once Ideal -->
+      <section class="card section-card pitch-section" aria-labelledby="titulo-campo">
+        <div class="section-header">
+          <div>
+            <h2 id="titulo-campo" class="section-title">🏟️ Campo de fútbol · 11 titular y Once Ideal</h2>
+            <p id="subtitulo-campo" class="section-subtitle">Explora el 11 alineado por cualquier mánager o el Once Ideal de la liga en cada jornada</p>
+          </div>
+          <div class="pitch-controls">
+            <div class="segmented-control compact-seg" id="pitch-mode-control" role="tablist" aria-label="Modo del campo">
+              <button type="button" class="seg-btn active" data-pitch-mode="manager" role="tab" aria-selected="true">👕 11 Mánager</button>
+              <button type="button" class="seg-btn" data-pitch-mode="ideal" role="tab" aria-selected="false">⭐ Once Ideal</button>
+            </div>
+            <div class="jornada-filter">
+              <select id="pitch-jornada-select" aria-label="Elegir jornada para el campo"></select>
+              <select id="pitch-manager-select" aria-label="Elegir mánager para el campo"></select>
+            </div>
+          </div>
+        </div>
+
+        <div id="pitch-summary-bar" class="pitch-summary-bar"></div>
+        <div id="football-pitch" class="football-pitch" aria-label="Alineación sobre el terreno de juego"></div>
+      </section>
+
+      <!-- Idea 4: Sala de Logros e Insignias desbloqueables -->
+      <section class="card section-card" aria-labelledby="titulo-logros">
+        <div class="section-header">
+          <div>
+            <h2 id="titulo-logros" class="section-title">🏅 Logros e Insignias de la Liga</h2>
+            <p class="section-subtitle">Medallas desbloqueables estilo FIFA / PlayStation según hitos reales de la temporada</p>
+          </div>
+          <div class="jornada-filter">
+            <label for="achievements-manager-select">Ver mánager:</label>
+            <select id="achievements-manager-select" aria-label="Elegir mánager para ver sus logros"></select>
+          </div>
+        </div>
+
+        <div id="achievements-leaderboard" class="achievements-leaderboard"></div>
+        <div id="achievements-grid" class="achievements-grid"></div>
+      </section>
+
       <section class="card section-card" aria-labelledby="titulo-eficiencia">
         <div class="section-header compact">
           <div>
@@ -527,7 +579,42 @@
         <button type="button" id="modal-close" class="modal-close-btn" aria-label="Cerrar ficha">✕</button>
       </div>
       <div id="modal-summary-pills" class="modal-summary-pills"></div>
+      <div id="modal-badges-strip" class="modal-badges-strip"></div>
       <div id="modal-players-list" class="modal-players-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal instrucciones instalar App en iPhone / navegador -->
+  <div id="install-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="install-modal-title">
+    <div class="modal-dialog card" style="max-width: 460px;">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <img src="assets/icon-192.png" alt="Icono App" class="install-icon-preview" />
+          <div>
+            <h2 id="install-modal-title" class="modal-title">Instalar como App (Gratis)</h2>
+            <p class="section-subtitle">Se abre a pantalla completa y se actualiza sola</p>
+          </div>
+        </div>
+        <button type="button" id="install-modal-close" class="modal-close-btn" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="install-steps">
+        <div class="install-step-card">
+          <strong>🍎 En iPhone (Safari):</strong>
+          <ol>
+            <li>Abre tu web pública en <strong>Safari</strong>.</li>
+            <li>Pulsa el botón <strong>Compartir</strong> (cuadrado con flecha arriba).</li>
+            <li>Baja y toca <strong>«Añadir a pantalla de inicio»</strong> → <strong>Añadir</strong>.</li>
+          </ol>
+        </div>
+        <div class="install-step-card">
+          <strong>🤖 En Android (Chrome):</strong>
+          <ol>
+            <li>Abre tu web pública en <strong>Chrome</strong>.</li>
+            <li>Pulsa los <strong>3 puntitos (⋮)</strong> arriba a la derecha.</li>
+            <li>Toca <strong>«Instalar aplicación»</strong> o <strong>«Añadir a pantalla de inicio»</strong>.</li>
+          </ol>
+        </div>
+      </div>
     </div>
   </div>
 </body>
