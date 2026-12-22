@@ -597,12 +597,19 @@
       <span class="badge-pill">💸 Bote: ${fmtEuros(fineRec?.totalCents || 0)}</span>
     `;
 
-    // Mostrar logros desbloqueados del mánager dentro de su ficha
+    // Mostrar logros desbloqueados del mánager dentro de su ficha (con color y nivel de tier 1-9)
     const badgesStrip = document.getElementById("modal-badges-strip");
     if (badgesStrip) {
-      const unlocked = computeAchievementsForTeam(team).filter((a) => a.unlocked);
+      const unlocked = computeAchievementsForTeam(team)
+        .filter((a) => a.level > 0)
+        .sort((a, b) => b.level - a.level);
       badgesStrip.innerHTML = unlocked.length
-        ? unlocked.map((a) => `<span class="mini-ach-pill" title="${escapeHtml(a.desc)}">${a.icon} ${escapeHtml(a.title)}</span>`).join("")
+        ? unlocked
+            .map(
+              (a) =>
+                `<span class="mini-ach-pill tier-${a.level}" title="${escapeHtml(`${a.title} · Nivel ${a.level}/9 (${a.currentText})`)}">${a.icon} ${escapeHtml(a.title)} <span class="mini-tier-tag">Nv.${a.level}</span></span>`
+            )
+            .join("")
         : `<span class="rule-note" style="font-size:0.78rem;">Sin logros desbloqueados todavía</span>`;
     }
 
@@ -1283,7 +1290,86 @@
     `;
   }
 
-  // ---------- Idea 4: Logros e Insignias desbloqueables ----------
+  // ---------- Idea 4: Logros e Insignias por niveles (Tier 1 Amarillo -> Tier 9 Morado) ----------
+  const ACHIEVEMENT_TIER_NAMES = [
+    "",
+    "Nivel 1",
+    "Nivel 2",
+    "Nivel 3",
+    "Nivel 4",
+    "Nivel 5",
+    "Nivel 6",
+    "Nivel 7",
+    "Nivel 8",
+    "Nivel 9",
+  ];
+
+  function evaluateTierBadge({
+    id,
+    icon,
+    title,
+    desc,
+    value,
+    tiers,
+    direction = "gte",
+    eligible = true,
+    formatValue,
+    formatTarget,
+    shame = false,
+  }) {
+    let level = 0;
+    if (eligible) {
+      for (let i = 0; i < tiers.length; i++) {
+        const hit = direction === "lte" ? value <= tiers[i] : value >= tiers[i];
+        if (hit) level = i + 1;
+        else break;
+      }
+    }
+
+    const maxLevel = tiers.length;
+    const isMax = level >= maxLevel;
+    const nextTarget = isMax ? null : tiers[level];
+
+    // Progreso porcentual dentro del tramo actual hacia el siguiente nivel
+    let pctToNext = 0;
+    if (isMax) {
+      pctToNext = 100;
+    } else if (eligible) {
+      if (direction === "gte") {
+        const prev = level > 0 ? tiers[level - 1] : 0;
+        const span = Math.max(1e-9, nextTarget - prev);
+        pctToNext = Math.max(0, Math.min(100, ((value - prev) / span) * 100));
+      } else {
+        // Para métricas "menor es mejor" (desviación típica)
+        const prev = level > 0 ? tiers[level - 1] : tiers[0] + 10;
+        const span = Math.max(1e-9, prev - nextTarget);
+        pctToNext = Math.max(0, Math.min(100, ((prev - value) / span) * 100));
+      }
+    }
+
+    const currentText = formatValue(value);
+    const nextText = isMax
+      ? "¡Nivel máximo alcanzado!"
+      : `Nv. ${level + 1}: ${formatTarget(nextTarget)}`;
+
+    return {
+      id,
+      icon,
+      title,
+      desc,
+      level,
+      maxLevel,
+      unlocked: level > 0,
+      isMax,
+      tiers,
+      tierLabels: tiers.map((t, idx) => ({ lvl: idx + 1, label: formatTarget(t) })),
+      currentText,
+      nextText,
+      pctToNext: Math.round(pctToNext),
+      shame,
+    };
+  }
+
   function computeAchievementsForTeam(team) {
     const { clasificacion, jornadas, mercado } = state.data;
     const tid = String(team.equipo_id);
@@ -1318,99 +1404,130 @@
     // Apuestas en vivo (Supabase)
     const wallet = state.betting.wallets.find((w) => String(w.equipo_id) === tid);
     const balance = Number(wallet?.balance || 0);
-    const wonBigCombo = state.betting.comboBets.some(
-      (c) => String(c.equipo_id) === tid && c.status === "won" && Number(c.combined_odds) >= 5.0
-    );
+    const bestComboOdds = state.betting.comboBets
+      .filter((c) => String(c.equipo_id) === tid && c.status === "won")
+      .reduce((mx, c) => Math.max(mx, Number(c.combined_odds || 0)), 0);
 
     return [
-      {
-        icon: "🦈",
-        title: "Tiburón del mercado",
-        desc: "Realizar 35 o más clausulazos en la temporada",
-        unlocked: hechos >= 35,
-        progress: `${hechos} / 35 clausulazos`,
-        shame: false,
-      },
-      {
+      evaluateTierBadge({
+        id: "galactico",
         icon: "💎",
         title: "Galáctico",
-        desc: "Alcanzar una plantilla valorada en 400 M€ o más",
-        unlocked: Number(team.valor_plantilla || 0) >= 400_000_000,
-        progress: `${fmtMillones(team.valor_plantilla)} / 400,00 M€`,
-        shame: false,
-      },
-      {
+        desc: "Valor total de plantilla (de +200 M€ a +1.000 M€)",
+        value: Number(team.valor_plantilla || 0),
+        tiers: [
+          200_000_000, 300_000_000, 400_000_000, 500_000_000, 600_000_000,
+          700_000_000, 800_000_000, 900_000_000, 1_000_000_000,
+        ],
+        formatValue: (v) => fmtMillones(v),
+        formatTarget: (t) => `+${fmtInt(Math.round(t / 1_000_000))} M€`,
+      }),
+      evaluateTierBadge({
+        id: "tiburon",
+        icon: "🦈",
+        title: "Tiburón del mercado",
+        desc: "Clausulazos realizados durante la temporada",
+        value: hechos,
+        tiers: [10, 20, 30, 40, 50, 60, 75, 90, 110],
+        formatValue: (v) => `${fmtInt(v)} clausulazos`,
+        formatTarget: (t) => `+${fmtInt(t)} clausulazos`,
+      }),
+      evaluateTierBadge({
+        id: "en_llamas",
         icon: "🔥",
         title: "En llamas",
-        desc: "Conseguir 75 o más puntos en una sola jornada",
-        unlocked: Number(team.mejor_jornada || 0) >= 75,
-        progress: `Mejor jornada: ${fmtInt(team.mejor_jornada || 0)} pts`,
-        shame: false,
-      },
-      {
+        desc: "Mejor puntuación conseguida en una sola jornada",
+        value: Number(team.mejor_jornada || 0),
+        tiers: [50, 55, 60, 65, 70, 75, 80, 90, 100],
+        formatValue: (v) => `${fmtInt(v)} pts (récord)`,
+        formatTarget: (t) => `+${fmtInt(t)} pts`,
+      }),
+      evaluateTierBadge({
+        id: "rey_jornada",
         icon: "👑",
         title: "Rey de la jornada",
-        desc: "Ganar el MVP de la jornada al menos 3 veces",
-        unlocked: mvpCount >= 3,
-        progress: `${mvpCount} / 3 MVPs ganados`,
-        shame: false,
-      },
-      {
+        desc: "Número de veces ganador del MVP semanal",
+        value: mvpCount,
+        tiers: [1, 2, 3, 4, 5, 6, 8, 10, 12],
+        formatValue: (v) => `${fmtInt(v)} ${v === 1 ? "MVP" : "MVPs"}`,
+        formatTarget: (t) => `${fmtInt(t)} ${t === 1 ? "MVP" : "MVPs"}`,
+      }),
+      evaluateTierBadge({
+        id: "reloj_suizo",
         icon: "📏",
         title: "Reloj suizo",
-        desc: "Mantener una desviación típica de 12 pts o menos",
-        unlocked: active && std <= 12.0,
-        progress: `Desviación actual: ±${fmtDec(std, 1)} pts`,
-        shame: false,
-      },
-      {
+        desc: "Regularidad semanal (menor desviación típica)",
+        value: std,
+        tiers: [20, 18, 16, 14, 12, 10.5, 9, 7.5, 6],
+        direction: "lte",
+        eligible: active && jornadas.length >= 2,
+        formatValue: (v) => (active ? `±${fmtDec(v, 1)} pts` : "Inactivo"),
+        formatTarget: (t) => `≤ ±${fmtDec(t, 1)} pts`,
+      }),
+      evaluateTierBadge({
+        id: "mago_eff",
         icon: "🧠",
         title: "Mago calidad/precio",
-        desc: "Lograr ≥ 2,50 pts por cada 10 M€ de 11 titular",
-        unlocked: active && eff >= 2.5,
-        progress: `Eficiencia: ${fmtDec(eff, 2)} pts/10M€`,
-        shame: false,
-      },
-      {
+        desc: "Puntos obtenidos por cada 10 M€ de 11 titular",
+        value: eff,
+        tiers: [1.4, 1.65, 1.9, 2.15, 2.4, 2.75, 3.1, 3.5, 4.0],
+        eligible: active && eff > 0,
+        formatValue: (v) => `${fmtDec(v, 2)} pts/10M€`,
+        formatTarget: (t) => `+${fmtDec(t, 2)} pts/10M€`,
+      }),
+      evaluateTierBadge({
+        id: "superviviente",
         icon: "🛡️",
         title: "Superviviente",
-        desc: "Sufrir 30+ clausulazos y seguir en el Top 4",
-        unlocked: sufridos >= 30 && Number(team.posicion) <= 4,
-        progress: `${sufridos} sufridos · ${team.posicion}º puesto`,
-        shame: false,
-      },
-      {
+        desc: "Clausulazos sufridos sin rendirse en la liga",
+        value: sufridos,
+        tiers: [10, 20, 30, 40, 50, 60, 75, 90, 110],
+        formatValue: (v) => `${fmtInt(v)} sufridos`,
+        formatTarget: (t) => `+${fmtInt(t)} sufridos`,
+      }),
+      evaluateTierBadge({
+        id: "francotirador",
         icon: "🎯",
         title: "Francotirador",
-        desc: "Acertar una apuesta combinada de cuota ≥ 5.00",
-        unlocked: wonBigCombo,
-        progress: wonBigCombo ? "¡Combinada acertada!" : "Pendiente en Apuestas",
-        shame: false,
-      },
-      {
+        desc: "Mayor cuota acertada en una apuesta combinada",
+        value: bestComboOdds,
+        tiers: [2, 4, 6, 10, 15, 25, 50, 100, 250],
+        formatValue: (v) => (v > 0 ? `×${fmtDec(v, 2)} acertada` : "Sin combinada ganada"),
+        formatTarget: (t) => `cuota ×${fmtInt(t)}`,
+      }),
+      evaluateTierBadge({
+        id: "high_roller",
         icon: "🎰",
         title: "High Roller",
-        desc: "Superar las 1.500 monedas en La Casa de Apuestas",
-        unlocked: balance >= 1500,
-        progress: wallet ? `${fmtInt(balance)} / 1.500 🪙` : "Sin saldo aún",
-        shame: false,
-      },
-      {
+        desc: "Saldo acumulado en La Casa de Apuestas",
+        value: balance,
+        tiers: [1200, 1500, 2000, 3000, 5000, 8000, 12000, 20000, 50000],
+        eligible: Boolean(wallet),
+        formatValue: (v) => (wallet ? `${fmtInt(v)} 🪙` : "Sin saldo aún"),
+        formatTarget: (t) => `${fmtInt(t)} 🪙`,
+      }),
+      evaluateTierBadge({
+        id: "patrocinador_bote",
         icon: "🏦",
         title: "Patrocinador del bote",
-        desc: "Acumular 6,00 € o más en el bote de multas",
-        unlocked: debtCents >= 600,
-        progress: `${fmtEuros(debtCents)} aportados`,
+        desc: "Total acumulado en multas del bote de la liga",
+        value: debtCents,
+        tiers: [150, 300, 450, 600, 800, 1000, 1250, 1500, 2000],
+        formatValue: (v) => `${fmtEuros(v)} aportados`,
+        formatTarget: (t) => fmtEuros(t),
         shame: true,
-      },
-      {
+      }),
+      evaluateTierBadge({
+        id: "iman_150",
         icon: "💸",
         title: "Imán del 1,50 €",
-        desc: "Quedar último de la jornada 3 o más veces (desde J4)",
-        unlocked: lastTimes >= 3,
-        progress: `${lastTimes} / 3 veces último`,
+        desc: "Veces farolillo rojo de la jornada (desde J4)",
+        value: lastTimes,
+        tiers: [1, 2, 3, 4, 5, 6, 8, 10, 12],
+        formatValue: (v) => `${fmtInt(v)} ${v === 1 ? "vez" : "veces"} último`,
+        formatTarget: (t) => `${fmtInt(t)}× último`,
         shame: true,
-      },
+      }),
     ];
   }
 
@@ -1422,6 +1539,19 @@
       .join("");
     state.achievementsManagerId = state.data.clasificacion[0]?.equipo_id || null;
     if (state.achievementsManagerId) sel.value = state.achievementsManagerId;
+
+    // Leyenda visual del degradado de niveles 1 (amarillo) -> 9 (morado)
+    const legendEl = document.getElementById("achievements-tier-legend");
+    if (legendEl) {
+      legendEl.innerHTML = `
+        <span class="ach-legend-label">Grados:</span>
+        <div class="ach-legend-steps">
+          ${[1, 2, 3, 4, 5, 6, 7, 8, 9]
+            .map((n) => `<span class="ach-legend-dot tier-${n}" title="Nivel ${n} de 9">Nv.${n}</span>`)
+            .join("")}
+        </div>
+      `;
+    }
 
     sel.addEventListener("change", () => {
       state.achievementsManagerId = sel.value;
@@ -1440,10 +1570,12 @@
     const ranked = state.data.clasificacion
       .map((t) => {
         const list = computeAchievementsForTeam(t);
-        const unlockedCount = list.filter((a) => a.unlocked).length;
-        return { team: t, list, unlockedCount, total: list.length };
+        const totalLevels = list.reduce((sum, a) => sum + a.level, 0);
+        const maxLevels = list.reduce((sum, a) => sum + a.maxLevel, 0);
+        const unlockedCount = list.filter((a) => a.level > 0).length;
+        return { team: t, list, totalLevels, maxLevels, unlockedCount, total: list.length };
       })
-      .sort((a, b) => b.unlockedCount - a.unlockedCount || a.team.posicion - b.team.posicion);
+      .sort((a, b) => b.totalLevels - a.totalLevels || b.unlockedCount - a.unlockedCount || a.team.posicion - b.team.posicion);
 
     if (!state.achievementsManagerId && ranked.length) {
       state.achievementsManagerId = ranked[0].team.equipo_id;
@@ -1458,7 +1590,7 @@
             data-ach-tid="${escapeHtml(r.team.equipo_id)}"
           >
             <span>${escapeHtml(r.team.manager)}</span>
-            <span class="ach-lb-count">🏅 ${r.unlockedCount}/${r.total}</span>
+            <span class="ach-lb-count">⭐ ${r.totalLevels}/${r.maxLevels} <small>(${r.unlockedCount}/${r.total})</small></span>
           </button>
         `
       )
@@ -1475,20 +1607,58 @@
     const selectedRec = ranked.find((r) => String(r.team.equipo_id) === String(state.achievementsManagerId)) || ranked[0];
     if (!selectedRec) return;
 
-    const orderedBadges = [...selectedRec.list].sort((a, b) => Number(b.unlocked) - Number(a.unlocked));
+    const orderedBadges = [...selectedRec.list].sort(
+      (a, b) => b.level - a.level || b.pctToNext - a.pctToNext
+    );
+
     gridEl.innerHTML = orderedBadges
-      .map(
-        (b) => `
-          <article class="ach-card ${b.unlocked ? "unlocked" : "locked"} ${b.shame ? "shame-badge" : ""}">
-            <div class="ach-icon-box">${b.icon}</div>
-            <div>
-              <div class="ach-title">${escapeHtml(b.title)}</div>
-              <div class="ach-desc">${escapeHtml(b.desc)}</div>
-              <div class="ach-status">${b.unlocked ? `✅ Desbloqueado · ${escapeHtml(b.progress)}` : `🔒 ${escapeHtml(b.progress)}`}</div>
+      .map((b) => {
+        const tierCls = b.level > 0 ? `unlocked tier-${b.level}` : "locked tier-0";
+        const badgeLabel = b.level > 0 ? `NV. ${b.level}/${b.maxLevel}` : "BLOQUEADA";
+        const pipsHtml = b.tierLabels
+          .map(
+            (tl) =>
+              `<span class="ach-pip tier-${tl.lvl} ${tl.lvl <= b.level ? "filled" : ""}" title="Nivel ${tl.lvl}: ${escapeHtml(tl.label)}"></span>`
+          )
+          .join("");
+        const tiersListHtml = b.tierLabels
+          .map(
+            (tl) =>
+              `<span class="ach-tier-chip tier-${tl.lvl} ${tl.lvl <= b.level ? "reached" : ""}"><strong>Nv.${tl.lvl}</strong> ${escapeHtml(tl.label)}</span>`
+          )
+          .join("");
+
+        return `
+          <article class="ach-card ${tierCls}" data-ach-id="${escapeHtml(b.id)}">
+            <div class="ach-card-top">
+              <div class="ach-icon-box">
+                <span>${b.icon}</span>
+                ${b.level > 0 ? `<span class="ach-icon-lvl">${b.level}</span>` : ""}
+              </div>
+              <div class="ach-card-body">
+                <div class="ach-title-row">
+                  <div class="ach-title">${escapeHtml(b.title)}</div>
+                  <span class="ach-tier-pill">${badgeLabel}</span>
+                </div>
+                <div class="ach-desc">${escapeHtml(b.desc)}</div>
+                <div class="ach-progress-line">
+                  <span class="ach-current">${escapeHtml(b.currentText)}</span>
+                  <span class="ach-next">${b.isMax ? "✨ Máximo" : escapeHtml(b.nextText)}</span>
+                </div>
+              </div>
             </div>
+
+            <div class="ach-pips-bar" aria-label="Nivel ${b.level} de ${b.maxLevel}">
+              ${pipsHtml}
+            </div>
+
+            <details class="ach-tiers-details">
+              <summary>Ver los 9 niveles</summary>
+              <div class="ach-tiers-grid">${tiersListHtml}</div>
+            </details>
           </article>
-        `
-      )
+        `;
+      })
       .join("");
   }
 

@@ -1150,7 +1150,57 @@ body.modal-open {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
 }
 
-/* ---------- Idea 4: Logros e Insignias ---------- */
+/* ---------- Idea 4: Logros e Insignias por 9 niveles (Amarillo -> Naranja -> Rojo -> Morado) ---------- */
+.tier-1 { --tier-hex: #facc15; --tier-rgb: 250, 204, 21; --tier-text: #fef08a; }
+.tier-2 { --tier-hex: #f59e0b; --tier-rgb: 245, 158, 11; --tier-text: #fde68a; }
+.tier-3 { --tier-hex: #fb923c; --tier-rgb: 251, 146, 60; --tier-text: #fed7aa; }
+.tier-4 { --tier-hex: #f97316; --tier-rgb: 249, 115, 22; --tier-text: #fdba74; }
+.tier-5 { --tier-hex: #ef4444; --tier-rgb: 239, 68, 68;  --tier-text: #fca5a5; }
+.tier-6 { --tier-hex: #e11d48; --tier-rgb: 225, 29, 72;  --tier-text: #fda4af; }
+.tier-7 { --tier-hex: #db2777; --tier-rgb: 219, 39, 119; --tier-text: #f9a8d4; }
+.tier-8 { --tier-hex: #c026d3; --tier-rgb: 192, 38, 211; --tier-text: #f0abfc; }
+.tier-9 { --tier-hex: #9333ea; --tier-rgb: 147, 51, 234; --tier-text: #d8b4fe; }
+
+.ach-tier-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid var(--border);
+}
+
+.ach-legend-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.ach-legend-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.ach-legend-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--tier-text);
+  background: rgba(var(--tier-rgb), 0.18);
+  border: 1px solid rgba(var(--tier-rgb), 0.55);
+}
+
 .achievements-leaderboard {
   display: flex;
   flex-wrap: wrap;
@@ -1189,78 +1239,254 @@ body.modal-open {
   color: #fde68a;
 }
 
+.ach-lb-count small {
+  font-weight: 600;
+  opacity: 0.78;
+}
+
 .achievements-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
   gap: 12px;
 }
 
 .ach-card {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  flex-direction: column;
+  gap: 10px;
   padding: 13px 14px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: rgba(30, 41, 59, 0.35);
-  transition: transform 0.15s ease, border-color 0.15s ease;
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .ach-card.unlocked {
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(34, 197, 94, 0.08));
-  border-color: rgba(245, 158, 11, 0.42);
+  background: linear-gradient(135deg, rgba(var(--tier-rgb), 0.2), rgba(15, 23, 42, 0.72));
+  border-color: rgba(var(--tier-rgb), 0.58);
+  box-shadow: 0 6px 20px rgba(var(--tier-rgb), 0.12);
 }
 
-.ach-card.unlocked.shame-badge {
-  background: linear-gradient(135deg, rgba(255, 75, 68, 0.15), rgba(245, 158, 11, 0.08));
-  border-color: rgba(255, 75, 68, 0.4);
+.ach-card.unlocked.tier-9 {
+  box-shadow: 0 8px 26px rgba(147, 51, 234, 0.28);
 }
 
 .ach-card.locked {
-  opacity: 0.46;
-  filter: grayscale(0.75);
+  opacity: 0.58;
+}
+
+.ach-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.ach-card-body {
+  flex: 1;
+  min-width: 0;
 }
 
 .ach-icon-box {
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.3rem;
-  background: rgba(15, 23, 42, 0.8);
-  border: 1px solid var(--border);
+  font-size: 1.32rem;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1.5px solid var(--border);
 }
 
 .ach-card.unlocked .ach-icon-box {
-  border-color: rgba(245, 158, 11, 0.55);
-  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.2);
+  background: linear-gradient(145deg, rgba(var(--tier-rgb), 0.28), rgba(15, 23, 42, 0.9));
+  border-color: var(--tier-hex);
+  box-shadow: 0 4px 16px rgba(var(--tier-rgb), 0.32);
+}
+
+.ach-card.locked .ach-icon-box {
+  filter: grayscale(0.8);
+}
+
+.ach-icon-lvl {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--tier-hex);
+  color: #090d18;
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #0b1120;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.ach-card.tier-6 .ach-icon-lvl,
+.ach-card.tier-7 .ach-icon-lvl,
+.ach-card.tier-8 .ach-icon-lvl,
+.ach-card.tier-9 .ach-icon-lvl {
+  color: #fff;
+}
+
+.ach-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
 }
 
 .ach-title {
   font-family: "Space Grotesk", "Inter", sans-serif;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 700;
   color: #fff;
+  line-height: 1.2;
+}
+
+.ach-tier-pill {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  background: rgba(148, 163, 184, 0.14);
+  color: var(--text-dim);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.ach-card.unlocked .ach-tier-pill {
+  background: rgba(var(--tier-rgb), 0.22);
+  color: var(--tier-text);
+  border-color: rgba(var(--tier-rgb), 0.62);
 }
 
 .ach-desc {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   color: var(--text-muted);
-  margin-top: 2px;
+  margin-top: 3px;
+  line-height: 1.3;
 }
 
-.ach-status {
-  margin-top: 5px;
+.ach-progress-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-top: 6px;
   font-size: 0.72rem;
-  font-weight: 700;
-  color: #86efac;
 }
 
-.ach-card.locked .ach-status {
+.ach-current {
+  font-weight: 700;
+  color: #e2e8f0;
+}
+
+.ach-card.unlocked .ach-current {
+  color: var(--tier-text);
+}
+
+.ach-next {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* Barra de 9 segmentos de colores (Nv. 1 amarillo -> Nv. 9 morado) */
+.ach-pips-bar {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 4px;
+}
+
+.ach-pip {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.16);
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  transition: transform 0.15s ease;
+}
+
+.ach-pip.filled {
+  background: var(--tier-hex);
+  border-color: rgba(var(--tier-rgb), 0.9);
+  box-shadow: 0 0 8px rgba(var(--tier-rgb), 0.45);
+}
+
+.ach-tiers-details {
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+  padding-top: 7px;
+}
+
+.ach-tiers-details summary {
+  list-style: none;
+  cursor: pointer;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  user-select: none;
+}
+
+.ach-tiers-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.ach-tiers-details summary::after {
+  content: "▾";
+  font-size: 0.72rem;
+  transition: transform 0.15s ease;
+}
+
+.ach-tiers-details[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.ach-tiers-details summary:hover {
+  color: #fff;
+}
+
+.ach-tiers-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 7px;
+}
+
+.ach-tier-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 0.66rem;
   color: var(--text-dim);
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+}
+
+.ach-tier-chip strong {
+  color: var(--tier-text);
+  font-family: "Space Grotesk", "Inter", sans-serif;
+}
+
+.ach-tier-chip.reached {
+  background: rgba(var(--tier-rgb), 0.2);
+  border-color: rgba(var(--tier-rgb), 0.55);
+  color: #fff;
 }
 
 .modal-badges-strip {
@@ -1278,9 +1504,19 @@ body.modal-open {
   border-radius: 999px;
   font-size: 0.74rem;
   font-weight: 700;
-  background: rgba(245, 158, 11, 0.16);
-  border: 1px solid rgba(245, 158, 11, 0.4);
-  color: #fde68a;
+  background: rgba(var(--tier-rgb, 245, 158, 11), 0.18);
+  border: 1px solid rgba(var(--tier-rgb, 245, 158, 11), 0.52);
+  color: var(--tier-text, #fde68a);
+}
+
+.mini-tier-tag {
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: 0.66rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(var(--tier-rgb, 245, 158, 11), 0.28);
+  color: #fff;
 }
 
 /* ---------- Idea 4: Sala de Trofeos ---------- */
