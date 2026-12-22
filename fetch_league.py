@@ -20,7 +20,9 @@ import base64
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import json
+import math
 import os
+import random
 import secrets
 import sys
 import time
@@ -632,6 +634,1330 @@ POSITION_LABELS = {
     4: "DEL",
     5: "ENT",
 }
+
+CLUB_NAMES = {
+    2: "Atlético",
+    3: "Athletic",
+    4: "Barcelona",
+    5: "Betis",
+    6: "Celta",
+    7: "Elche",
+    8: "Espanyol",
+    9: "Getafe",
+    11: "Levante",
+    12: "Málaga",
+    13: "Osasuna",
+    14: "Rayo",
+    15: "Real Madrid",
+    16: "Real Sociedad",
+    17: "Sevilla",
+    18: "Valencia",
+    20: "Villarreal",
+    21: "Alavés",
+    26: "Deportivo",
+    49: "Racing",
+}
+
+INACTIVE_BETTING_IDS = {"37291780"}
+INACTIVE_BETTING_PREFIXES = ("ALEXSZ",)
+INITIAL_BETTING_COINS = 1000
+WEEKLY_STIPEND_COINS = 200
+
+
+def is_active_for_betting(team: dict[str, Any]) -> bool:
+    if str(team.get("equipo_id", "")) in INACTIVE_BETTING_IDS:
+        return False
+    name = str(team.get("manager", "")).strip().upper()
+    return not any(name.startswith(p) for p in INACTIVE_BETTING_PREFIXES)
+
+
+class SupabaseAdminClient:
+    """Cliente ligero (sin librerías externas) para la API REST de Supabase."""
+
+    def __init__(self, url: str, service_key: str) -> None:
+        self.url = url.strip().rstrip("/")
+        self.key = service_key.strip()
+
+    def _headers(self, prefer: str = "") -> dict[str, str]:
+        headers = {
+            "apikey": self.key,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        }
+        # Las claves legacy (JWT) usan Authorization Bearer; las nuevas sb_secret_ solo apikey
+        if self.key.startswith("eyJ"):
+            headers["Authorization"] = f"Bearer {self.key}"
+        if prefer:
+            headers["Prefer"] = prefer
+        return headers
+
+    def request(
+        self,
+        method: str,
+        endpoint: str,
+        payload: Any = None,
+        prefer: str = "",
+    ) -> Any:
+        url = f"{self.url}/rest/v1/{endpoint.lstrip('/')}"
+        body = json.dumps(payload).encode("utf-8") if payload is not None else None
+        req = urllib.request.Request(
+            url, data=body, headers=self._headers(prefer=prefer), method=method
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                raw = resp.read().decode("utf-8")
+                return json.loads(raw) if raw.strip() else None
+        except urllib.error.HTTPError as err:
+            detail = err.read().decode("utf-8", errors="replace")[:400]
+            raise RuntimeError(f"Supabase {method} {endpoint} -> HTTP {err.code}: {detail}") from err
+
+    def select(self, table: str, query: str = "") -> list[dict[str, Any]]:
+        ep = f"{table}?{query}" if query else table
+        res = self.request("GET", ep)
+        return res if isinstance(res, list) else []
+
+    def upsert(self, table: str, rows: list[dict[str, Any]], on_conflict: str) -> Any:
+        if not rows:
+            return None
+        return self.request(
+            "POST",
+            f"{table}?on_conflict={urllib.parse.quote(on_conflict)}",
+            payload=rows,
+            prefer="resolution=merge-duplicates,return=representation",
+        )
+
+    def patch(self, table: str, filter_query: str, payload: dict[str, Any]) -> Any:
+        return self.request(
+            "PATCH",
+            f"{table}?{filter_query}",
+            payload=payload,
+            prefer="return=representation",
+        )
+
+
+def _prob_to_odds(prob: float, margin: float = 0.96, low: float = 1.30, high: float = 12.00) -> float:
+    safe_p = max(0.02, min(0.95, prob))
+    return round(max(low, min(high, margin / safe_p)), 2)
+
+
+def _compute_squad_signal(team: dict[str, Any], avg_team_val: float, league_mean_pts: float) -> float:
+    """Combina titulares disponibles/sanos (55%) y valor relativo de plantilla (45%)."""
+    plantilla = team.get("plantilla") or []
+    avail_scores: list[float] = []
+    for p in plantilla:
+        if not isinstance(p, dict):
+            continue
+        estado = str(p.get("estado") or "ok").lower()
+        if estado == "ok":
+            mult = 1.0
+        elif estado == "doubtful":
+            mult = 0.55
+        else:
+            # injured / suspended
+            mult = 0.0
+        media = float(p.get("media") or 0.0)
+        if media <= 0 and float(p.get("puntos") or 0) > 0:
+            media = float(p["puntos"]) / 15.0
+        if mult > 0:
+            avail_scores.append(max(1.5, media) * mult)
+
+    avail_scores.sort(reverse=True)
+    top11 = avail_scores[:11]
+    if len(top11) < 11:
+        # Si todavía tiene huecos por fichar antes del cierre, rellena con media conservadora
+        missing = 11 - len(top11)
+        top11.extend([3.2] * missing)
+    projected_xi = sum(top11)
+
+    team_val = max(10_000_000.0, float(team.get("valor_plantilla") or avg_team_val or 200_000_000.0))
+    val_ratio = team_val / max(10_000_000.0, avg_team_val)
+    # Potencia suave (0.28) para premiar grandes plantillas sin exagerar extremos
+    value_scaled_pts = league_mean_pts * (val_ratio ** 0.28)
+
+    if plantilla:
+        return 0.55 * projected_xi + 0.45 * value_scaled_pts
+    return value_scaled_pts
+
+
+def build_markets_for_week(
+    datos: dict[str, Any],
+    target_week: int,
+    closes_at: str,
+    simulations: int = 10_000,
+) -> list[dict[str, Any]]:
+    """
+    Simulador Monte Carlo (10.000 jornadas) para calcular cuotas coherentes en los 4 mercados:
+      - 40% forma reciente real (últimas 5 jornadas jugadas sin ceros de saldo negativo)
+      - 30% media real de temporada (sin ceros)
+      - 30% potencial de plantilla actual (titulares sanos + valor de mercado)
+      - Volatilidad real (desviación típica) y riesgo histórico de hacer 0 puntos
+      - Margen reducido al 4% (0.96)
+    """
+    jornadas = datos.get("jornadas") or []
+    active = [t for t in datos.get("clasificacion", []) if is_active_for_betting(t)]
+    if len(active) < 2:
+        return []
+
+    # 1. Calcular medias limpias (sin ceros), volatilidad y probabilidad de 0
+    clean_stats: dict[str, dict[str, float]] = {}
+    all_clean_means: list[float] = []
+    team_vals: list[float] = []
+
+    for t in active:
+        tid = str(t["equipo_id"])
+        all_scores = [int(t.get("puntos_por_jornada", {}).get(str(j), 0)) for j in jornadas]
+        nonzero = [s for s in all_scores if s > 0]
+        zeros = sum(1 for s in all_scores if s == 0)
+
+        season_mean = (sum(nonzero) / len(nonzero)) if nonzero else 42.0
+        recent_nz = nonzero[-5:]
+        recent_mean = (sum(recent_nz) / len(recent_nz)) if recent_nz else season_mean
+
+        if len(nonzero) >= 2:
+            var = sum((s - season_mean) ** 2 for s in nonzero) / len(nonzero)
+            sigma = max(9.0, min(22.0, math.sqrt(var)))
+        else:
+            sigma = 14.0
+
+        # Riesgo suavizado de hacer 0 (saldo negativo)
+        p_zero = min(0.22, (zeros + 0.15) / (max(1, len(all_scores)) + 6.0))
+
+        clean_stats[tid] = {
+            "season_mean": season_mean,
+            "recent_mean": recent_mean,
+            "sigma": sigma,
+            "p_zero": p_zero,
+        }
+        all_clean_means.append(season_mean)
+        team_vals.append(float(t.get("valor_plantilla") or 0))
+
+    league_mean_pts = sum(all_clean_means) / len(all_clean_means)
+    avg_team_val = (sum(team_vals) / len(team_vals)) if any(team_vals) else 200_000_000.0
+
+    # 2. Calcular puntuación esperada (mu) incorporando calidad de plantilla actual
+    profiles: dict[str, dict[str, float]] = {}
+    for t in active:
+        tid = str(t["equipo_id"])
+        st = clean_stats[tid]
+        squad_sig = _compute_squad_signal(t, avg_team_val, league_mean_pts)
+        mu = 0.40 * st["recent_mean"] + 0.30 * st["season_mean"] + 0.30 * squad_sig
+        profiles[tid] = {
+            "mu": mu,
+            "sigma": st["sigma"],
+            "p_zero": st["p_zero"],
+            "squad_sig": squad_sig,
+        }
+
+    # 3. Elegir Duelo destacado 1 vs 1 (rota entre rivales cercanos)
+    ordered = sorted(active, key=lambda x: x["posicion"])
+    pair_candidates = []
+    for i in range(len(ordered) - 1):
+        pair_candidates.append((ordered[i], ordered[i + 1]))
+    if len(ordered) >= 3:
+        pair_candidates.append((ordered[0], ordered[2]))
+    if len(ordered) >= 4:
+        pair_candidates.append((ordered[1], ordered[3]))
+    team_a, team_b = pair_candidates[target_week % len(pair_candidates)]
+    tid_a = str(team_a["equipo_id"])
+    tid_b = str(team_b["equipo_id"])
+
+    # 4. Simulación Monte Carlo determinista (10.000 jornadas)
+    league_seed_part = sum(ord(ch) for ch in str(datos.get("meta", {}).get("liga_id", "1")))
+    rng = random.Random(league_seed_part * 10_000 + target_week)
+
+    tids = [str(t["equipo_id"]) for t in active]
+    mvp_hits = {tid: 0 for tid in tids}
+    paga_hits = {tid: 0 for tid in tids}
+    duelo_wins_a = 0
+    duelo_wins_b = 0
+    sim_max_scores: list[int] = []
+
+    for _ in range(simulations):
+        sim_scores: dict[str, int] = {}
+        hi = -1
+        lo = 10_000
+        for tid in tids:
+            pr = profiles[tid]
+            if rng.random() < pr["p_zero"]:
+                sc = 0
+            else:
+                sc = max(1, int(round(rng.gauss(pr["mu"], pr["sigma"]))))
+            sim_scores[tid] = sc
+            if sc > hi:
+                hi = sc
+            if sc < lo:
+                lo = sc
+
+        sim_max_scores.append(hi)
+        for tid, sc in sim_scores.items():
+            if sc == hi:
+                mvp_hits[tid] += 1
+            if sc == lo:
+                paga_hits[tid] += 1
+
+        if sim_scores[tid_a] > sim_scores[tid_b]:
+            duelo_wins_a += 1
+        elif sim_scores[tid_b] > sim_scores[tid_a]:
+            duelo_wins_b += 1
+
+    # 5. Convertir frecuencias simuladas a cuotas (margen 4% -> 0.96)
+    mvp_odds = {
+        tid: _prob_to_odds(mvp_hits[tid] / simulations, margin=0.96, low=1.55, high=12.00)
+        for tid in tids
+    }
+    mvp_options = [
+        {"key": str(t["equipo_id"]), "label": t["manager"], "odds": mvp_odds[str(t["equipo_id"])]}
+        for t in sorted(active, key=lambda x: mvp_odds[str(x["equipo_id"])])
+    ]
+
+    paga_odds = {
+        tid: _prob_to_odds(paga_hits[tid] / simulations, margin=0.96, low=1.55, high=12.00)
+        for tid in tids
+    }
+    paga_options = [
+        {"key": str(t["equipo_id"]), "label": t["manager"], "odds": paga_odds[str(t["equipo_id"])]}
+        for t in sorted(active, key=lambda x: paga_odds[str(x["equipo_id"])])
+    ]
+
+    decisive_duels = max(1, duelo_wins_a + duelo_wins_b)
+    p_a = duelo_wins_a / decisive_duels
+    p_b = duelo_wins_b / decisive_duels
+    duelo_options = [
+        {"key": tid_a, "label": f"Gana {team_a['manager']}", "odds": _prob_to_odds(p_a, margin=0.96, low=1.25, high=4.50)},
+        {"key": tid_b, "label": f"Gana {team_b['manager']}", "odds": _prob_to_odds(p_b, margin=0.96, low=1.25, high=4.50)},
+    ]
+
+    # Línea de Más/Menos basada en la mediana simulada de puntuaciones máximas
+    sim_max_scores.sort()
+    median_hi = sim_max_scores[len(sim_max_scores) // 2]
+    threshold = int(max(60, min(90, round(median_hi / 5.0) * 5)))
+    p_over = sum(1 for sc in sim_max_scores if sc > threshold) / simulations
+    p_under = 1.0 - p_over
+    over_options = [
+        {"key": "over", "label": f"Sí (más de {threshold} pts)", "odds": _prob_to_odds(p_over, margin=0.96, low=1.30, high=3.80)},
+        {"key": "under", "label": f"No ({threshold} pts o menos)", "odds": _prob_to_odds(p_under, margin=0.96, low=1.30, high=3.80)},
+    ]
+
+    return [
+        {
+            "id": f"j{target_week}_mvp",
+            "jornada": target_week,
+            "market_type": "mvp",
+            "title": f"🏆 MVP de la Jornada {target_week}",
+            "subtitle": "¿Quién conseguirá más puntos entre los mánagers activos?",
+            "options": mvp_options,
+            "meta": {"modelo": "monte_carlo_10k"},
+            "closes_at": closes_at,
+            "status": "open",
+        },
+        {
+            "id": f"j{target_week}_pagafantas",
+            "jornada": target_week,
+            "market_type": "pagafantas",
+            "title": f"💸 Pagafantas de la Jornada {target_week}",
+            "subtitle": "¿Quién sacará la puntuación más baja (1,50 €)? En empates ganan ambos.",
+            "options": paga_options,
+            "meta": {"modelo": "monte_carlo_10k"},
+            "closes_at": closes_at,
+            "status": "open",
+        },
+        {
+            "id": f"j{target_week}_duelo",
+            "jornada": target_week,
+            "market_type": "duelo",
+            "title": f"⚔️ Duelo J{target_week}: {team_a['manager']} vs {team_b['manager']}",
+            "subtitle": "Quién saca más puntos esta jornada (empate exacto = devolución del 100%).",
+            "options": duelo_options,
+            "meta": {"team_a": tid_a, "team_b": tid_b, "modelo": "monte_carlo_10k"},
+            "closes_at": closes_at,
+            "status": "open",
+        },
+        {
+            "id": f"j{target_week}_over",
+            "jornada": target_week,
+            "market_type": "over_under",
+            "title": f"📈 ¿Alguien supera los {threshold} puntos en la J{target_week}?",
+            "subtitle": f"Cuenta la mejor puntuación individual de la Jornada {target_week}.",
+            "options": over_options,
+            "meta": {"threshold": threshold, "modelo": "monte_carlo_10k"},
+            "closes_at": closes_at,
+            "status": "open",
+        },
+    ]
+
+
+def recalculate_open_markets(
+    datos: dict[str, Any],
+    sb_url: str,
+    sb_service_key: str,
+    fantasy_client: FantasyClient | None = None,
+) -> int:
+    """Recalcula y actualiza en Supabase TODOS los mercados (Liga + Partidos + Jugadores) de la próxima jornada."""
+    sb = SupabaseAdminClient(sb_url, sb_service_key)
+    ultima_jornada = int(datos.get("meta", {}).get("ultima_jornada") or 0)
+    next_info = datos.get("meta", {}).get("proxima_jornada") or {}
+    next_week = int(next_info.get("numero") or (ultima_jornada + 1))
+    next_closes = str(next_info.get("apertura_iso") or datetime.now(timezone.utc).isoformat(timespec="seconds"))
+
+    existing_bets = sb.select("bets", f"jornada=eq.{next_week}&status=eq.pending&select=id")
+    try:
+        existing_combos = sb.select("combo_bets", f"jornada=eq.{next_week}&status=eq.pending&select=id")
+    except Exception:
+        existing_combos = []
+
+    if existing_bets or existing_combos:
+        print(
+            f"⚠️  Ya existen apuestas pendientes en la Jornada {next_week} "
+            f"({len(existing_bets)} individuales, {len(existing_combos)} combinadas). "
+            "No se sobreescriben cuotas con apuestas activas."
+        )
+        return 1
+
+    markets = build_markets_for_week(datos, next_week, next_closes)
+    if fantasy_client:
+        markets.extend(build_football_and_player_markets(fantasy_client, datos, next_week, next_closes))
+
+    sb.upsert("betting_markets", markets, on_conflict="id")
+    print(f"✅ {len(markets)} mercados actualizados para la Jornada {next_week} (Liga + Partidos + Jugadores):\n")
+    for m in markets:
+        opts = " · ".join(f"{o['label']} ({o['odds']:.2f})" for o in m["options"])
+        print(f"   • {m['title']}")
+        print(f"     {opts}\n")
+    return 0
+
+
+def _poisson_pmf(k: int, lam: float) -> float:
+    lam = max(0.05, lam)
+    return math.exp(-lam) * (lam ** k) / math.factorial(k)
+
+
+def _club_name(club_id: Any) -> str:
+    cid = to_int(club_id, 0)
+    return CLUB_NAMES.get(cid, f"Equipo #{cid}")
+
+
+def _fetch_real_calendar_and_stats(
+    client: FantasyClient, played_weeks: list[int], target_week: int
+) -> tuple[list[dict[str, Any]], dict[int, dict[str, float]], list[int]]:
+    """
+    Descarga el calendario real de LaLiga (jornadas jugadas + próxima jornada)
+    para calcular la fuerza real local/visitante de cada club y obtener los partidos de target_week.
+    """
+    weeks_to_fetch = sorted(set(played_weeks) | {target_week})
+    by_week: dict[int, list[dict[str, Any]]] = {}
+
+    def _get_wk(wk: int) -> tuple[int, list[dict[str, Any]]]:
+        raw = client.get_json(cmp(f"/calendar?weekNumber={wk}&x-lang=es"), allow_not_found=True)
+        return wk, [m for m in extract_list(raw) if isinstance(m, dict)]
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        for wk, matches in pool.map(_get_wk, weeks_to_fetch):
+            by_week[wk] = matches
+
+    # Construir tabla real y estadísticas ataque/defensa
+    club_stats: dict[int, dict[str, float]] = {}
+
+    def _ensure(cid: int) -> dict[str, float]:
+        if cid not in club_stats:
+            club_stats[cid] = {
+                "pts": 0.0, "pj": 0.0, "gf": 0.0, "ga": 0.0,
+                "h_pj": 0.0, "h_gf": 0.0, "h_ga": 0.0,
+                "a_pj": 0.0, "a_gf": 0.0, "a_ga": 0.0,
+                "cs": 0.0,
+            }
+        return club_stats[cid]
+
+    weekly_goal_totals: list[int] = []
+    for wk in played_weeks:
+        wk_goals = 0
+        wk_finished = 0
+        for m in by_week.get(wk, []):
+            ls = m.get("localScore")
+            vs = m.get("visitorScore")
+            if ls is None or vs is None:
+                continue
+            ls_i, vs_i = to_int(ls), to_int(vs)
+            lid = to_int(m.get("localId"), 0)
+            vid = to_int(m.get("visitorId"), 0)
+            if not (lid and vid):
+                continue
+            wk_goals += ls_i + vs_i
+            wk_finished += 1
+            lc = _ensure(lid)
+            vc = _ensure(vid)
+            lc["pj"] += 1; lc["h_pj"] += 1; lc["gf"] += ls_i; lc["ga"] += vs_i; lc["h_gf"] += ls_i; lc["h_ga"] += vs_i
+            vc["pj"] += 1; vc["a_pj"] += 1; vc["gf"] += vs_i; vc["ga"] += ls_i; vc["a_gf"] += vs_i; vc["a_ga"] += ls_i
+            if vs_i == 0:
+                lc["cs"] += 1
+            if ls_i == 0:
+                vc["cs"] += 1
+            if ls_i > vs_i:
+                lc["pts"] += 3
+            elif vs_i > ls_i:
+                vc["pts"] += 3
+            else:
+                lc["pts"] += 1
+                vc["pts"] += 1
+        if wk_finished >= 8:
+            weekly_goal_totals.append(wk_goals)
+
+    return by_week.get(target_week, []), club_stats, weekly_goal_totals
+
+
+def _predict_match_poisson(
+    local_id: int, visitor_id: int, club_stats: dict[int, dict[str, float]]
+) -> dict[str, float]:
+    """Modelo Poisson real (goles locales y visitantes) basado en las jornadas jugadas de LaLiga."""
+    all_c = [c for c in club_stats.values() if c["pj"] > 0]
+    avg_home_gf = (sum(c["h_gf"] for c in all_c) / max(1.0, sum(c["h_pj"] for c in all_c))) if all_c else 1.45
+    avg_away_gf = (sum(c["a_gf"] for c in all_c) / max(1.0, sum(c["a_pj"] for c in all_c))) if all_c else 1.10
+
+    lc = club_stats.get(local_id)
+    vc = club_stats.get(visitor_id)
+    if lc and vc and lc["h_pj"] > 0 and vc["a_pj"] > 0:
+        # Suavizado bayesiano con 3 partidos de media de liga
+        l_att = (lc["h_gf"] + 3 * avg_home_gf) / (lc["h_pj"] + 3)
+        l_def = (lc["h_ga"] + 3 * avg_away_gf) / (lc["h_pj"] + 3)
+        v_att = (vc["a_gf"] + 3 * avg_away_gf) / (vc["a_pj"] + 3)
+        v_def = (vc["a_ga"] + 3 * avg_home_gf) / (vc["a_pj"] + 3)
+        lam_h = max(0.35, min(3.4, (l_att / max(0.3, avg_home_gf)) * (v_def / max(0.3, avg_home_gf)) * avg_home_gf))
+        lam_a = max(0.30, min(3.0, (v_att / max(0.3, avg_away_gf)) * (l_def / max(0.3, avg_away_gf)) * avg_away_gf))
+    else:
+        lam_h, lam_a = 1.45, 1.10
+
+    p_home = p_draw = p_away = p_over25 = p_btts = 0.0
+    for g_h in range(9):
+        ph = _poisson_pmf(g_h, lam_h)
+        for g_a in range(9):
+            prob = ph * _poisson_pmf(g_a, lam_a)
+            if g_h > g_a:
+                p_home += prob
+            elif g_h == g_a:
+                p_draw += prob
+            else:
+                p_away += prob
+            if g_h + g_a >= 3:
+                p_over25 += prob
+            if g_h >= 1 and g_a >= 1:
+                p_btts += prob
+
+    return {
+        "lam_h": lam_h,
+        "lam_a": lam_a,
+        "p_home": p_home,
+        "p_draw": p_draw,
+        "p_away": p_away,
+        "p_over25": p_over25,
+        "p_btts": p_btts,
+        "p_home_cs": math.exp(-lam_a),
+        "p_away_cs": math.exp(-lam_h),
+    }
+
+
+def _fetch_player_detail(client: FantasyClient, player_id: str) -> dict[str, Any]:
+    raw = client.get_json(cmp(f"/player/{player_id}?x-lang=es"), allow_not_found=True)
+    return raw if isinstance(raw, dict) else {}
+
+
+def build_football_and_player_markets(
+    client: FantasyClient,
+    datos: dict[str, Any],
+    target_week: int,
+    closes_at: str,
+) -> list[dict[str, Any]]:
+    """
+    Genera los 8 tipos nuevos de apuestas reales (Partidos de LaLiga + Jugadores de vuestra liga):
+      Partidos (6 mercados):
+        - 2x 1 X 2 de los partidazos de la jornada
+        - Más/Menos 2,5 goles en el partido estrella
+        - Ambos equipos marcan en el partido estrella
+        - Más/Menos goles totales en los 10 partidos de la jornada
+        - ¿Habrá tarjeta roja en el partido estrella?
+      Jugadores (5 mercados):
+        - Duelo de Cracks (Jugador A vs Jugador B en puntos Fantasy)
+        - 2x ¿Marca gol esta jornada? (delanteros/estrellas de vuestras plantillas)
+        - Más/Menos puntos Fantasy de una estrella
+        - ¿Deja su portería a cero? (portero titular de vuestra liga)
+    """
+    played_weeks = [int(j) for j in (datos.get("jornadas") or [])]
+    matches, club_stats, weekly_goal_totals = _fetch_real_calendar_and_stats(
+        client, played_weeks, target_week
+    )
+    if not matches:
+        return []
+
+    markets: list[dict[str, Any]] = []
+
+    # Ordenar los 10 partidos por atractivo (suma de puntos reales de ambos equipos en la tabla)
+    def _match_appeal(m: dict[str, Any]) -> tuple[int, float]:
+        lid = to_int(m.get("localId"), 0)
+        vid = to_int(m.get("visitorId"), 0)
+        pts_sum = (club_stats.get(lid, {}).get("pts", 0.0) + club_stats.get(vid, {}).get("pts", 0.0))
+        big_bonus = 20.0 if (lid in (2, 3, 4, 15, 20) or vid in (2, 3, 4, 15, 20)) else 0.0
+        return (1 if m.get("featured") else 0, pts_sum + big_bonus)
+
+    ranked_matches = sorted(matches, key=_match_appeal, reverse=True)
+    top_matches = ranked_matches[:2]
+    star_match = top_matches[0]
+
+    # --- 1) 1 X 2 de los 2 partidazos de la jornada ---
+    for idx, m in enumerate(top_matches, start=1):
+        lid = to_int(m.get("localId"), 0)
+        vid = to_int(m.get("visitorId"), 0)
+        lname = _club_name(lid)
+        vname = _club_name(vid)
+        pred = _predict_match_poisson(lid, vid, club_stats)
+        markets.append(
+            {
+                "id": f"j{target_week}_1x2_{idx}",
+                "jornada": target_week,
+                "market_type": "match_1x2",
+                "title": f"🏟️ 1 X 2 · {lname} vs {vname}",
+                "subtitle": f"Resultado oficial de la Jornada {target_week} de LaLiga.",
+                "options": [
+                    {"key": "1", "label": f"1 · {lname}", "odds": _prob_to_odds(pred["p_home"], 0.95, 1.22, 8.50)},
+                    {"key": "X", "label": "X · Empate", "odds": _prob_to_odds(pred["p_draw"], 0.95, 2.40, 5.50)},
+                    {"key": "2", "label": f"2 · {vname}", "odds": _prob_to_odds(pred["p_away"], 0.95, 1.25, 9.50)},
+                ],
+                "meta": {
+                    "category": "partidos",
+                    "match_id": str(m.get("id") or ""),
+                    "local_id": lid,
+                    "visitor_id": vid,
+                    "local_name": lname,
+                    "visitor_name": vname,
+                },
+                "closes_at": closes_at,
+                "status": "open",
+            }
+        )
+
+    # --- 2 y 3) Más/Menos 2,5 goles + Ambos marcan + Tarjeta roja en el partido estrella ---
+    s_lid = to_int(star_match.get("localId"), 0)
+    s_vid = to_int(star_match.get("visitorId"), 0)
+    s_lname = _club_name(s_lid)
+    s_vname = _club_name(s_vid)
+    s_pred = _predict_match_poisson(s_lid, s_vid, club_stats)
+
+    markets.append(
+        {
+            "id": f"j{target_week}_goles_estrella",
+            "jornada": target_week,
+            "market_type": "match_over25",
+            "title": f"🥅 Más / Menos 2,5 goles · {s_lname} vs {s_vname}",
+            "subtitle": "Cuenta el total de goles sumados entre ambos equipos en el partido.",
+            "options": [
+                {"key": "over", "label": "Más de 2,5 goles (3+)", "odds": _prob_to_odds(s_pred["p_over25"], 0.96, 1.30, 3.60)},
+                {"key": "under", "label": "Menos de 2,5 goles (0-2)", "odds": _prob_to_odds(1.0 - s_pred["p_over25"], 0.96, 1.30, 3.60)},
+            ],
+            "meta": {"category": "partidos", "match_id": str(star_match.get("id") or ""), "local_id": s_lid, "visitor_id": s_vid},
+            "closes_at": closes_at,
+            "status": "open",
+        }
+    )
+
+    markets.append(
+        {
+            "id": f"j{target_week}_btts",
+            "jornada": target_week,
+            "market_type": "match_btts",
+            "title": f"⚡ Ambos marcan · {s_lname} vs {s_vname}",
+            "subtitle": "¿Marcarán gol tanto el equipo local como el visitante?",
+            "options": [
+                {"key": "yes", "label": "Sí marcan ambos", "odds": _prob_to_odds(s_pred["p_btts"], 0.96, 1.35, 3.50)},
+                {"key": "no", "label": "No marcan ambos", "odds": _prob_to_odds(1.0 - s_pred["p_btts"], 0.96, 1.35, 3.50)},
+            ],
+            "meta": {"category": "partidos", "match_id": str(star_match.get("id") or ""), "local_id": s_lid, "visitor_id": s_vid},
+            "closes_at": closes_at,
+            "status": "open",
+        }
+    )
+
+    # Goles totales de la jornada (los 10 partidos sumados)
+    avg_wk_goals = (sum(weekly_goal_totals) / len(weekly_goal_totals)) if weekly_goal_totals else 25.5
+    goal_line = round(avg_wk_goals - 0.5) + 0.5  # siempre acabado en .5 (ej. 24.5 o 25.5)
+    p_over_wk = (
+        (sum(1 for g in weekly_goal_totals if g > goal_line) + 1.0) / (len(weekly_goal_totals) + 2.0)
+        if weekly_goal_totals
+        else 0.50
+    )
+    markets.append(
+        {
+            "id": f"j{target_week}_goles_jornada",
+            "jornada": target_week,
+            "market_type": "week_total_goals",
+            "title": f"⚽ Goles totales en la Jornada {target_week}",
+            "subtitle": f"Suma de todos los goles marcados en los 10 partidos de la J{target_week}.",
+            "options": [
+                {"key": "over", "label": f"Más de {goal_line:.1f} goles", "odds": _prob_to_odds(p_over_wk, 0.96, 1.40, 3.20)},
+                {"key": "under", "label": f"Menos de {goal_line:.1f} goles", "odds": _prob_to_odds(1.0 - p_over_wk, 0.96, 1.40, 3.20)},
+            ],
+            "meta": {"category": "partidos", "threshold": goal_line},
+            "closes_at": closes_at,
+            "status": "open",
+        }
+    )
+
+    # Tarjeta roja en el partido estrella (~24% probabilidad histórica en LaLiga)
+    p_red = 0.24
+    markets.append(
+        {
+            "id": f"j{target_week}_roja_estrella",
+            "jornada": target_week,
+            "market_type": "match_red_card",
+            "title": f"🟥 ¿Habrá tarjeta roja en {s_lname} vs {s_vname}?",
+            "subtitle": "Cuenta roja directa o doble amarilla en el partido destacado.",
+            "options": [
+                {"key": "yes", "label": "Sí habrá roja", "odds": _prob_to_odds(p_red, 0.96, 2.80, 5.00)},
+                {"key": "no", "label": "No habrá roja", "odds": _prob_to_odds(1.0 - p_red, 0.96, 1.18, 1.45)},
+            ],
+            "meta": {"category": "partidos", "local_id": s_lid, "visitor_id": s_vid, "local_name": s_lname, "visitor_name": s_vname},
+            "closes_at": closes_at,
+            "status": "open",
+        }
+    )
+
+    # --- 4, 5, 6, 7) Mercados sobre JUGADORES REALES de vuestras plantillas ---
+    active_teams = [t for t in datos.get("clasificacion", []) if is_active_for_betting(t)]
+    all_master = extract_list(client.get_first_working([cmp("/players?x-lang=es")])[1])
+    master_by_id = {str(p.get("id")): p for p in all_master if isinstance(p, dict) and p.get("id")}
+
+    # Mapa de partido por club en target_week
+    match_by_club: dict[int, dict[str, Any]] = {}
+    for m in matches:
+        lid, vid = to_int(m.get("localId"), 0), to_int(m.get("visitorId"), 0)
+        if lid:
+            match_by_club[lid] = {"is_home": True, "opp_id": vid, "match_id": str(m.get("id") or "")}
+        if vid:
+            match_by_club[vid] = {"is_home": False, "opp_id": lid, "match_id": str(m.get("id") or "")}
+
+    owned_stars: list[dict[str, Any]] = []
+    owned_gks: list[dict[str, Any]] = []
+    for t in active_teams:
+        for p in t.get("plantilla") or []:
+            if str(p.get("estado") or "ok").lower() != "ok":
+                continue
+            pid = str(p.get("id") or "")
+            mp = master_by_id.get(pid) or {}
+            club_id = to_int(mp.get("teamId"), 0)
+            if club_id not in match_by_club:
+                continue
+            item = {
+                "id": pid,
+                "nombre": p["nombre"],
+                "posicion": p.get("posicion", "JUG"),
+                "posicion_id": to_int(p.get("posicion_id"), 0),
+                "valor": to_int(p.get("valor"), 0),
+                "puntos": to_int(p.get("puntos"), 0),
+                "media": float(p.get("media") or 0.0),
+                "manager": t["manager"],
+                "club_id": club_id,
+                "club_name": _club_name(club_id),
+                "opp_name": _club_name(match_by_club[club_id]["opp_id"]),
+                "is_home": match_by_club[club_id]["is_home"],
+            }
+            if item["posicion_id"] == 1:
+                owned_gks.append(item)
+            else:
+                owned_stars.append(item)
+
+    owned_stars.sort(key=lambda x: (-x["valor"], -x["media"]))
+    owned_gks.sort(key=lambda x: (-x["valor"], -x["media"]))
+
+    # Consultar detalle histórico real de los top ~8 candidatos para tasas reales de gol y desviación
+    candidates_for_detail = owned_stars[:8] + owned_gks[:2]
+    details: dict[str, dict[str, Any]] = {}
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futs = {pool.submit(_fetch_player_detail, client, p["id"]): p["id"] for p in candidates_for_detail}
+        for fut in as_completed(futs):
+            details[futs[fut]] = fut.result()
+
+    def _player_rates(pid: str, fallback_media: float) -> dict[str, float]:
+        det = details.get(pid) or {}
+        pstats = det.get("playerStats") or []
+        pts_list: list[int] = []
+        goal_games = 0
+        played = 0
+        for st in pstats:
+            if not isinstance(st, dict):
+                continue
+            sd = st.get("stats") or {}
+            mins = to_int((sd.get("mins_played") or [0])[0], 0)
+            if mins <= 0:
+                continue
+            played += 1
+            if to_int((sd.get("goals") or [0])[0], 0) >= 1:
+                goal_games += 1
+            tp = st.get("totalPoints")
+            if tp is not None:
+                pts_list.append(to_int(tp, 0))
+        mean_pts = (sum(pts_list) / len(pts_list)) if pts_list else max(3.5, fallback_media)
+        if len(pts_list) >= 3:
+            var = sum((x - mean_pts) ** 2 for x in pts_list) / len(pts_list)
+            std = max(2.2, min(6.5, math.sqrt(var)))
+        else:
+            std = 3.5
+        p_goal = (goal_games + 0.6) / (played + 2.5) if played > 0 else 0.28
+        return {"mean": mean_pts, "std": std, "p_goal": max(0.14, min(0.72, p_goal)), "played": float(played)}
+
+    used_pids: set[str] = set()
+
+    # 4) Duelo de Cracks (top 2 estrellas de distintos mánagers)
+    if len(owned_stars) >= 2:
+        star_a = owned_stars[0]
+        star_b = next((s for s in owned_stars[1:] if s["manager"] != star_a["manager"]), owned_stars[1])
+        used_pids.update([star_a["id"], star_b["id"]])
+        ra = _player_rates(star_a["id"], star_a["media"])
+        rb = _player_rates(star_b["id"], star_b["media"])
+        rng_p = random.Random(target_week * 777 + 1)
+        wa = wb = 0
+        for _ in range(5000):
+            sa = round(rng_p.gauss(ra["mean"], ra["std"]))
+            sb = round(rng_p.gauss(rb["mean"], rb["std"]))
+            if sa > sb:
+                wa += 1
+            elif sb > sa:
+                wb += 1
+        pa = wa / max(1, wa + wb)
+        markets.append(
+            {
+                "id": f"j{target_week}_duelo_cracks",
+                "jornada": target_week,
+                "market_type": "player_duel",
+                "title": f"🔥 Duelo de Cracks: {star_a['nombre']} vs {star_b['nombre']}",
+                "subtitle": f"¿Quién hace más puntos Fantasy en la J{target_week}? ({star_a['club_name']} vs {star_a['opp_name']} · {star_b['club_name']} vs {star_b['opp_name']}). Empate = devolución.",
+                "options": [
+                    {"key": star_a["id"], "label": f"{star_a['nombre']} ({star_a['manager']})", "odds": _prob_to_odds(pa, 0.96, 1.30, 4.00)},
+                    {"key": star_b["id"], "label": f"{star_b['nombre']} ({star_b['manager']})", "odds": _prob_to_odds(1.0 - pa, 0.96, 1.30, 4.00)},
+                ],
+                "meta": {
+                    "category": "jugadores",
+                    "player_a": star_a["id"],
+                    "player_b": star_b["id"],
+                },
+                "closes_at": closes_at,
+                "status": "open",
+            }
+        )
+
+    # 5) 2x ¿Marca gol esta jornada? (top delanteros/ofensivos de vuestra liga)
+    attackers = [s for s in owned_stars if s["posicion_id"] in (4, 3)]
+    scorer_picks = attackers[:2]
+    for idx, sp in enumerate(scorer_picks, start=1):
+        rs = _player_rates(sp["id"], sp["media"])
+        p_goal = rs["p_goal"]
+        markets.append(
+            {
+                "id": f"j{target_week}_gol_{idx}",
+                "jornada": target_week,
+                "market_type": "player_goal",
+                "title": f"⚽ ¿Marca gol {sp['nombre']} en la J{target_week}?",
+                "subtitle": f"{sp['club_name']} {'en casa' if sp['is_home'] else 'fuera'} vs {sp['opp_name']} (de {sp['manager']}). Si no juega, devolución 100%.",
+                "options": [
+                    {"key": "yes", "label": f"Sí marca {sp['nombre']}", "odds": _prob_to_odds(p_goal, 0.96, 1.45, 5.50)},
+                    {"key": "no", "label": "No marca", "odds": _prob_to_odds(1.0 - p_goal, 0.96, 1.18, 3.20)},
+                ],
+                "meta": {"category": "jugadores", "player_id": sp["id"], "player_name": sp["nombre"]},
+                "closes_at": closes_at,
+                "status": "open",
+            }
+        )
+
+    # 6) Más / Menos puntos Fantasy de una estrella (preferimos una estrella distinta a las 2 de gol si existe)
+    ou_star = next((s for s in owned_stars if s["id"] not in {x["id"] for x in scorer_picks}), owned_stars[0] if owned_stars else None)
+    if ou_star:
+        ro = _player_rates(ou_star["id"], ou_star["media"])
+        line_pts = max(4.5, round(ro["mean"] - 0.5) + 0.5)
+        # Probabilidad normal de superar line_pts
+        z = (line_pts - ro["mean"]) / max(1.0, ro["std"])
+        p_over_p = 0.5 * (1.0 - math.erf(z / math.sqrt(2.0)))
+        markets.append(
+            {
+                "id": f"j{target_week}_pts_estrella",
+                "jornada": target_week,
+                "market_type": "player_points_over",
+                "title": f"⭐ ¿Supera {ou_star['nombre']} los {line_pts:.1f} pts en la J{target_week}?",
+                "subtitle": f"{ou_star['club_name']} vs {ou_star['opp_name']} (media {ou_star['media']:.1f} · equipo de {ou_star['manager']}). Si no juega, devolución.",
+                "options": [
+                    {"key": "over", "label": f"Más de {line_pts:.1f} pts", "odds": _prob_to_odds(p_over_p, 0.96, 1.35, 3.50)},
+                    {"key": "under", "label": f"{line_pts:.1f} pts o menos", "odds": _prob_to_odds(1.0 - p_over_p, 0.96, 1.35, 3.50)},
+                ],
+                "meta": {"category": "jugadores", "player_id": ou_star["id"], "threshold": line_pts},
+                "closes_at": closes_at,
+                "status": "open",
+            }
+        )
+
+    # 7) Portería a cero de un portero titular de vuestra liga
+    if owned_gks:
+        gk = owned_gks[0]
+        gk_m = match_by_club[gk["club_id"]]
+        if gk_m["is_home"]:
+            gk_pred = _predict_match_poisson(gk["club_id"], gk_m["opp_id"], club_stats)
+            p_cs = gk_pred["p_home_cs"]
+        else:
+            gk_pred = _predict_match_poisson(gk_m["opp_id"], gk["club_id"], club_stats)
+            p_cs = gk_pred["p_away_cs"]
+        p_cs = max(0.18, min(0.65, p_cs))
+        markets.append(
+            {
+                "id": f"j{target_week}_porteria_cero",
+                "jornada": target_week,
+                "market_type": "gk_clean_sheet",
+                "title": f"🧤 ¿Deja {gk['nombre']} su portería a cero en la J{target_week}?",
+                "subtitle": f"{gk['club_name']} {'en casa' if gk['is_home'] else 'fuera'} vs {gk['opp_name']} (de {gk['manager']}). Si no juega, devolución.",
+                "options": [
+                    {"key": "yes", "label": "Sí (0 goles encajados)", "odds": _prob_to_odds(p_cs, 0.96, 1.50, 4.80)},
+                    {"key": "no", "label": "No (encaja gol)", "odds": _prob_to_odds(1.0 - p_cs, 0.96, 1.20, 2.80)},
+                ],
+                "meta": {
+                    "category": "jugadores",
+                    "player_id": gk["id"],
+                    "club_id": gk["club_id"],
+                },
+                "closes_at": closes_at,
+                "status": "open",
+            }
+        )
+
+    return markets
+
+
+def _resolve_real_market(
+    client: FantasyClient,
+    mk: dict[str, Any],
+    mk_week: int,
+    cal_cache: dict[int, list[dict[str, Any]]],
+    player_cache: dict[str, dict[str, Any]],
+) -> tuple[bool, list[str], bool]:
+    """
+    Resuelve mercados de partidos reales y jugadores reales.
+    Devuelve (puede_liquidarse, winning_keys, is_push).
+    """
+    mtype = mk.get("market_type")
+    meta = mk.get("meta") or {}
+
+    if mk_week not in cal_cache:
+        raw = client.get_json(cmp(f"/calendar?weekNumber={mk_week}&x-lang=es"), allow_not_found=True)
+        cal_cache[mk_week] = [m for m in extract_list(raw) if isinstance(m, dict)]
+    wk_matches = cal_cache[mk_week]
+
+    def _find_match(lid: int, vid: int) -> dict[str, Any] | None:
+        for m in wk_matches:
+            if to_int(m.get("localId"), 0) == lid and to_int(m.get("visitorId"), 0) == vid:
+                return m
+        return None
+
+    def _get_player_week_stat(pid: str) -> dict[str, Any] | None:
+        if pid not in player_cache:
+            player_cache[pid] = _fetch_player_detail(client, pid)
+        for st in player_cache[pid].get("playerStats") or []:
+            if isinstance(st, dict) and to_int(st.get("weekNumber"), 0) == mk_week:
+                return st
+        return None
+
+    if mtype in ("match_1x2", "match_over25", "match_btts"):
+        m = _find_match(to_int(meta.get("local_id"), 0), to_int(meta.get("visitor_id"), 0))
+        if not m or m.get("localScore") is None or m.get("visitorScore") is None:
+            return False, [], False
+        ls, vs = to_int(m["localScore"]), to_int(m["visitorScore"])
+        if mtype == "match_1x2":
+            return True, ["1" if ls > vs else ("2" if vs > ls else "X")], False
+        if mtype == "match_over25":
+            return True, ["over" if (ls + vs) >= 3 else "under"], False
+        return True, ["yes" if (ls >= 1 and vs >= 1) else "no"], False
+
+    if mtype == "week_total_goals":
+        finished = [m for m in wk_matches if m.get("localScore") is not None and m.get("visitorScore") is not None]
+        if len(finished) < len(wk_matches) or not finished:
+            return False, [], False
+        total_g = sum(to_int(m["localScore"]) + to_int(m["visitorScore"]) for m in finished)
+        thr = float(meta.get("threshold") or 24.5)
+        return True, ["over" if total_g > thr else "under"], False
+
+    if mtype == "match_red_card":
+        lid, vid = to_int(meta.get("local_id"), 0), to_int(meta.get("visitor_id"), 0)
+        m = _find_match(lid, vid)
+        if not m or m.get("localScore") is None or m.get("visitorScore") is None:
+            return False, [], False
+        all_p = extract_list(client.get_first_working([cmp("/players?x-lang=es")])[1])
+        club_pids = [str(p["id"]) for p in all_p if isinstance(p, dict) and to_int(p.get("teamId"), 0) in (lid, vid)]
+        red_found = False
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            futs = {pool.submit(_fetch_player_detail, client, pid): pid for pid in club_pids if pid not in player_cache}
+            for fut in as_completed(futs):
+                player_cache[futs[fut]] = fut.result()
+        for pid in club_pids:
+            st = _get_player_week_stat(pid)
+            if not st:
+                continue
+            sd = st.get("stats") or {}
+            if to_int((sd.get("red_card") or [0])[0], 0) >= 1 or to_int((sd.get("second_yellow_card") or [0])[0], 0) >= 1:
+                red_found = True
+                break
+        return True, ["yes" if red_found else "no"], False
+
+    if mtype == "player_duel":
+        pa_id = str(meta.get("player_a") or "")
+        pb_id = str(meta.get("player_b") or "")
+        sa = _get_player_week_stat(pa_id)
+        sb = _get_player_week_stat(pb_id)
+        if not sa or not sb:
+            return False, [], False
+        ma = to_int(((sa.get("stats") or {}).get("mins_played") or [0])[0], 0)
+        mb = to_int(((sb.get("stats") or {}).get("mins_played") or [0])[0], 0)
+        if ma == 0 or mb == 0:
+            return True, [], True  # push si alguno no jugó
+        pts_a = to_int(sa.get("totalPoints"), 0)
+        pts_b = to_int(sb.get("totalPoints"), 0)
+        if pts_a > pts_b:
+            return True, [pa_id], False
+        if pts_b > pts_a:
+            return True, [pb_id], False
+        return True, [], True
+
+    if mtype in ("player_goal", "player_points_over", "gk_clean_sheet"):
+        pid = str(meta.get("player_id") or "")
+        st = _get_player_week_stat(pid)
+        if not st:
+            return False, [], False
+        sd = st.get("stats") or {}
+        mins = to_int((sd.get("mins_played") or [0])[0], 0)
+        if mins == 0:
+            return True, [], True  # devolución si no jugó
+        if mtype == "player_goal":
+            scored = to_int((sd.get("goals") or [0])[0], 0) >= 1
+            return True, ["yes" if scored else "no"], False
+        if mtype == "player_points_over":
+            thr = float(meta.get("threshold") or 6.5)
+            pts = to_int(st.get("totalPoints"), 0)
+            return True, ["over" if pts > thr else "under"], False
+        if mtype == "gk_clean_sheet":
+            conceded = to_int((sd.get("goals_conceded") or [0])[0], 0)
+            return True, ["yes" if conceded == 0 else "no"], False
+
+    return False, [], False
+
+
+def sync_supabase_betting(
+    datos: dict[str, Any],
+    sb_url: str,
+    sb_service_key: str,
+    fantasy_client: FantasyClient | None = None,
+) -> None:
+    """Sincroniza carteras, liquida jornadas terminadas y abre mercados de la próxima jornada."""
+    sb = SupabaseAdminClient(sb_url, sb_service_key)
+    print("🎰 Sincronizando Casa de Apuestas con Supabase...")
+
+    active_teams = [t for t in datos.get("clasificacion", []) if is_active_for_betting(t)]
+    ultima_jornada = int(datos.get("meta", {}).get("ultima_jornada") or 0)
+    next_info = datos.get("meta", {}).get("proxima_jornada") or {}
+    next_week = int(next_info.get("numero") or (ultima_jornada + 1))
+    next_closes = str(next_info.get("apertura_iso") or "")
+    if not next_closes:
+        next_closes = datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+    # 1. Asegurar carteras y aplicar recarga semanal (+200) al entrar en una nueva jornada
+    existing_wallets = {
+        str(w["equipo_id"]): w for w in sb.select("betting_wallets", "select=*")
+    }
+    wallets_to_upsert: list[dict[str, Any]] = []
+    stipend_count = 0
+    for t in active_teams:
+        tid = str(t["equipo_id"])
+        existing = existing_wallets.get(tid)
+        if not existing:
+            wallets_to_upsert.append(
+                {
+                    "equipo_id": tid,
+                    "manager_name": t["manager"],
+                    "balance": INITIAL_BETTING_COINS,
+                    "last_stipend_week": next_week,
+                }
+            )
+        else:
+            last_sw = int(existing.get("last_stipend_week") or 0)
+            new_balance = int(existing.get("balance") or 0)
+            updated = False
+            if next_week > last_sw and last_sw > 0:
+                new_balance += WEEKLY_STIPEND_COINS
+                last_sw = next_week
+                stipend_count += 1
+                updated = True
+            if existing.get("manager_name") != t["manager"] or updated:
+                wallets_to_upsert.append(
+                    {
+                        "equipo_id": tid,
+                        "manager_name": t["manager"],
+                        "balance": new_balance,
+                        "total_wagered": int(existing.get("total_wagered") or 0),
+                        "total_won": int(existing.get("total_won") or 0),
+                        "bets_won": int(existing.get("bets_won") or 0),
+                        "bets_lost": int(existing.get("bets_lost") or 0),
+                        "last_stipend_week": last_sw,
+                    }
+                )
+    if wallets_to_upsert:
+        sb.upsert("betting_wallets", wallets_to_upsert, on_conflict="equipo_id")
+    if stipend_count:
+        print(f"   ✓ Recarga de +{WEEKLY_STIPEND_COINS} monedas aplicada a {stipend_count} mánagers (J{next_week})")
+
+    # 2. Liquidar mercados de jornadas ya finalizadas (jornada <= ultima_jornada)
+    open_markets = sb.select("betting_markets", "status=neq.settled&select=*")
+    settled_count = 0
+    cal_cache: dict[int, list[dict[str, Any]]] = {}
+    player_cache: dict[str, dict[str, Any]] = {}
+
+    for mk in open_markets:
+        mk_week = int(mk.get("jornada") or 0)
+        if mk_week <= 0 or mk_week > ultima_jornada:
+            continue
+
+        week_key = str(mk_week)
+        scores = {
+            str(t["equipo_id"]): int(t.get("puntos_por_jornada", {}).get(week_key, 0))
+            for t in active_teams
+        }
+        if not scores:
+            continue
+
+        mtype = mk.get("market_type")
+        meta = mk.get("meta") or {}
+        winning_keys: list[str] = []
+        is_push = False
+
+        if mtype == "mvp":
+            hi = max(scores.values())
+            winning_keys = [tid for tid, pts in scores.items() if pts == hi]
+        elif mtype == "pagafantas":
+            lo = min(scores.values())
+            winning_keys = [tid for tid, pts in scores.items() if pts == lo]
+        elif mtype == "duelo":
+            ta = str(meta.get("team_a") or "")
+            tb = str(meta.get("team_b") or "")
+            pa = scores.get(ta, 0)
+            pb = scores.get(tb, 0)
+            if pa > pb:
+                winning_keys = [ta]
+            elif pb > pa:
+                winning_keys = [tb]
+            else:
+                is_push = True
+        elif mtype == "over_under":
+            thr = int(meta.get("threshold") or 70)
+            winning_keys = ["over"] if max(scores.values()) > thr else ["under"]
+        else:
+            if not fantasy_client:
+                continue
+            can_settle, winning_keys, is_push = _resolve_real_market(
+                fantasy_client, mk, mk_week, cal_cache, player_cache
+            )
+            if not can_settle:
+                continue
+
+        # Procesar apuestas pendientes de este mercado
+        pending_bets = sb.select(
+            "bets",
+            f"market_id=eq.{urllib.parse.quote(str(mk['id']))}&status=eq.pending&select=*",
+        )
+        if pending_bets:
+            fresh_wallets = {
+                str(w["equipo_id"]): w for w in sb.select("betting_wallets", "select=*")
+            }
+            for bet in pending_bets:
+                tid = str(bet["equipo_id"])
+                w = fresh_wallets.get(tid)
+                stake = int(bet.get("stake") or 0)
+                pot = int(bet.get("potential_payout") or 0)
+                sel = str(bet.get("selection_key") or "")
+
+                if is_push:
+                    new_status = "refunded"
+                    payout = stake
+                    if w:
+                        w["balance"] = int(w["balance"]) + stake
+                        w["total_wagered"] = max(0, int(w["total_wagered"]) - stake)
+                elif sel in winning_keys:
+                    new_status = "won"
+                    payout = pot
+                    if w:
+                        w["balance"] = int(w["balance"]) + pot
+                        w["total_won"] = int(w["total_won"]) + pot
+                        w["bets_won"] = int(w["bets_won"]) + 1
+                else:
+                    new_status = "lost"
+                    payout = 0
+                    if w:
+                        w["bets_lost"] = int(w["bets_lost"]) + 1
+
+                sb.patch(
+                    "bets",
+                    f"id=eq.{urllib.parse.quote(str(bet['id']))}",
+                    {"status": new_status, "payout": payout},
+                )
+
+            sb.upsert("betting_wallets", list(fresh_wallets.values()), on_conflict="equipo_id")
+
+        sb.patch(
+            "betting_markets",
+            f"id=eq.{urllib.parse.quote(str(mk['id']))}",
+            {"status": "settled", "winning_keys": winning_keys},
+        )
+        settled_count += 1
+
+    if settled_count:
+        print(f"   ✓ {settled_count} mercado(s) de jornadas anteriores liquidados automáticamente")
+
+    # 2b. Liquidar apuestas combinadas (combo_bets) de jornadas finalizadas
+    try:
+        pending_combos = sb.select("combo_bets", "status=eq.pending&select=*")
+    except Exception:
+        pending_combos = []
+
+    if pending_combos:
+        all_markets_map = {
+            str(m["id"]): m for m in sb.select("betting_markets", "select=*")
+        }
+        fresh_wallets = {
+            str(w["equipo_id"]): w for w in sb.select("betting_wallets", "select=*")
+        }
+        combos_settled = 0
+
+        for combo in pending_combos:
+            c_week = int(combo.get("jornada") or 0)
+            if c_week <= 0 or c_week > ultima_jornada:
+                continue
+
+            legs = combo.get("legs") or []
+            if not isinstance(legs, list) or not legs:
+                continue
+
+            # Comprobar que todos los mercados de la combinada ya estén liquidados
+            if any((all_markets_map.get(str(lg.get("market_id"))) or {}).get("status") != "settled" for lg in legs):
+                continue
+
+            updated_legs: list[dict[str, Any]] = []
+            any_lost = False
+            won_count = 0
+            eff_odds = 1.0
+
+            for lg in legs:
+                mk = all_markets_map.get(str(lg.get("market_id"))) or {}
+                wkeys = mk.get("winning_keys") or []
+                sel = str(lg.get("selection_key") or "")
+                leg_odds = float(lg.get("odds") or 1.0)
+                if mk.get("market_type") in ("duelo", "player_duel", "player_goal", "player_points_over", "gk_clean_sheet") and not wkeys:
+                    leg_status = "refunded"
+                elif sel in wkeys:
+                    leg_status = "won"
+                    won_count += 1
+                    eff_odds *= leg_odds
+                else:
+                    leg_status = "lost"
+                    any_lost = True
+                lg_copy = dict(lg)
+                lg_copy["status"] = leg_status
+                updated_legs.append(lg_copy)
+
+            tid = str(combo.get("equipo_id") or "")
+            w = fresh_wallets.get(tid)
+            stake = int(combo.get("stake") or 0)
+
+            if any_lost:
+                c_status = "lost"
+                payout = 0
+                if w:
+                    w["bets_lost"] = int(w["bets_lost"]) + 1
+            elif won_count == 0:
+                c_status = "refunded"
+                payout = stake
+                if w:
+                    w["balance"] = int(w["balance"]) + stake
+                    w["total_wagered"] = max(0, int(w["total_wagered"]) - stake)
+            else:
+                c_status = "won"
+                final_odds = min(round(eff_odds, 2), 250.0)
+                payout = int(round(stake * final_odds))
+                if w:
+                    w["balance"] = int(w["balance"]) + payout
+                    w["total_won"] = int(w["total_won"]) + payout
+                    w["bets_won"] = int(w["bets_won"]) + 1
+
+            sb.patch(
+                "combo_bets",
+                f"id=eq.{urllib.parse.quote(str(combo['id']))}",
+                {"status": c_status, "payout": payout, "legs": updated_legs},
+            )
+            combos_settled += 1
+
+        if combos_settled:
+            sb.upsert("betting_wallets", list(fresh_wallets.values()), on_conflict="equipo_id")
+            print(f"   ✓ {combos_settled} apuesta(s) combinada(s) liquidadas automáticamente")
+
+    # 3. Crear mercados para la próxima jornada (solo si aún no existen)
+    if next_week > ultima_jornada and not next_info.get("en_vivo"):
+        existing_next = {
+            str(m["id"]): m
+            for m in sb.select("betting_markets", f"jornada=eq.{next_week}&select=id,status,closes_at")
+        }
+        desired = build_markets_for_week(datos, next_week, next_closes)
+        if fantasy_client:
+            try:
+                desired.extend(build_football_and_player_markets(fantasy_client, datos, next_week, next_closes))
+            except Exception as fb_exc:
+                print(f"   ⚠️  Aviso generando mercados de partidos/jugadores reales: {fb_exc}")
+        to_create = [m for m in desired if m["id"] not in existing_next]
+        if to_create:
+            sb.upsert("betting_markets", to_create, on_conflict="id")
+            print(f"   ✓ Creados {len(to_create)} mercados con cuotas automáticas para la Jornada {next_week}")
+        else:
+            print(f"   ✓ Mercados de la Jornada {next_week} ya estaban abiertos ({len(existing_next)})")
+
+
+def generate_manager_pins(
+    datos: dict[str, Any],
+    sb_url: str,
+    sb_service_key: str,
+    force_regenerate: bool = False,
+) -> int:
+    """Genera PINs aleatorios de 4 dígitos, sube solo su hash SHA-256 a Supabase y los imprime en local."""
+    sb = SupabaseAdminClient(sb_url, sb_service_key)
+    active_teams = [t for t in datos.get("clasificacion", []) if is_active_for_betting(t)]
+    if not active_teams:
+        print("❌ No hay mánagers activos en datos.json.")
+        return 1
+
+    # Asegurar carteras antes de insertar PINs (foreign key)
+    sync_supabase_betting(datos, sb_url, sb_service_key)
+
+    existing_pins = {
+        str(p["equipo_id"]) for p in sb.select("manager_pins", "select=equipo_id")
+    }
+    rows: list[dict[str, str]] = []
+    generated: list[tuple[str, str]] = []
+
+    for t in active_teams:
+        tid = str(t["equipo_id"])
+        if tid in existing_pins and not force_regenerate:
+            continue
+        pin = f"{secrets.randbelow(9000) + 1000}"
+        pin_hash = hashlib.sha256(f"{tid}:{pin}".encode("utf-8")).hexdigest()
+        rows.append({"equipo_id": tid, "pin_hash": pin_hash})
+        generated.append((t["manager"], pin))
+
+    if not rows:
+        print("ℹ️  Todos los mánagers activos ya tienen un PIN asignado en Supabase.")
+        print("   Si quieres generar PINs nuevos para todos, ejecuta:")
+        print("   python fetch_league.py --generar-pines --forzar-pines")
+        return 0
+
+    sb.upsert("manager_pins", rows, on_conflict="equipo_id")
+    print("\n🔐 PINs secretos generados y guardados (cifrados) en Supabase:")
+    print("   Pásale a cada amigo el suyo por privado (NUNCA se guardan en texto plano ni en GitHub):\n")
+    for manager, pin in generated:
+        print(f"   • {manager:<14} →  PIN: {pin}")
+    print("")
+    return 0
 
 
 def detect_league_name_and_week(
@@ -1258,6 +2584,21 @@ def main() -> int:
         help="Muestra todas tus ligas con su LEAGUE_ID para copiarlo en .env",
     )
     parser.add_argument(
+        "--generar-pines",
+        action="store_true",
+        help="Genera PINs secretos de 4 dígitos para apostar y guarda su hash en Supabase",
+    )
+    parser.add_argument(
+        "--forzar-pines",
+        action="store_true",
+        help="Usado junto a --generar-pines para regenerar todos los PINs existentes",
+    )
+    parser.add_argument(
+        "--recalcular-cuotas",
+        action="store_true",
+        help="Recalcula en Supabase las cuotas de la próxima jornada con el motor Monte Carlo (si no hay apuestas)",
+    )
+    parser.add_argument(
         "--debug",
         action="store_true",
         help="Guarda las respuestas crudas de la API en debug_api.json (ignorado por Git)",
@@ -1296,6 +2637,55 @@ def main() -> int:
     refresh_token = os.environ.get("LALIGA_REFRESH_TOKEN", "").strip()
     api_base = os.environ.get("LALIGA_API_BASE", "").strip()
     league_id = os.environ.get("LEAGUE_ID", "").strip()
+    sb_url = os.environ.get("SUPABASE_URL", "").strip()
+    sb_anon = os.environ.get("SUPABASE_ANON_KEY", "").strip()
+    sb_service = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+
+    if args.generar_pines:
+        if is_placeholder(sb_url) or is_placeholder(sb_service):
+            print("❌ Faltan SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY en tu archivo '.env'.")
+            return 1
+        if not OUTPUT_PATH.is_file():
+            print("❌ Todavía no existe datos.json. Ejecuta primero 'python fetch_league.py'.")
+            return 1
+        datos_local = json.loads(OUTPUT_PATH.read_text(encoding="utf-8"))
+        try:
+            rc = generate_manager_pins(
+                datos_local, sb_url, sb_service, force_regenerate=args.forzar_pines
+            )
+            if not is_placeholder(sb_anon):
+                datos_local.setdefault("meta", {})["supabase"] = {
+                    "url": sb_url.rstrip("/"),
+                    "anon_key": sb_anon,
+                }
+                OUTPUT_PATH.write_text(
+                    json.dumps(datos_local, ensure_ascii=False, indent=2),
+                    encoding="utf-8",
+                )
+            return rc
+        except Exception as exc:
+            print(f"❌ Error conectando con Supabase: {exc}")
+            return 1
+
+    if args.recalcular_cuotas:
+        if is_placeholder(sb_url) or is_placeholder(sb_service):
+            print("❌ Faltan SUPABASE_URL o SUPABASE_SERVICE_ROLE_KEY en tu archivo '.env'.")
+            return 1
+        if not OUTPUT_PATH.is_file():
+            print("❌ Todavía no existe datos.json. Ejecuta primero 'python fetch_league.py'.")
+            return 1
+        datos_local = json.loads(OUTPUT_PATH.read_text(encoding="utf-8"))
+        fc = FantasyClient(
+            token="" if is_placeholder(token) else token,
+            refresh_token="" if is_placeholder(refresh_token) else refresh_token,
+            api_base=api_base,
+        )
+        fc.ensure_fresh_token()
+        try:
+            return recalculate_open_markets(datos_local, sb_url, sb_service, fantasy_client=fc)
+        except Exception as exc:
+            print(f"❌ Error recalculando cuotas en Supabase: {exc}")
+            return 1
 
     if is_placeholder(token) and is_placeholder(refresh_token):
         print("❌ Todavía no has iniciado sesión en LaLiga Fantasy.")
@@ -1322,6 +2712,18 @@ def main() -> int:
             return list_leagues(client)
 
         datos = build_datos_json(client, league_id)
+        if not is_placeholder(sb_url) and not is_placeholder(sb_anon):
+            # Solo guardamos en datos.json la URL y la clave pública (publishable/anon), NUNCA la service_role
+            datos["meta"]["supabase"] = {
+                "url": sb_url.rstrip("/"),
+                "anon_key": sb_anon,
+            }
+        if not is_placeholder(sb_url) and not is_placeholder(sb_service):
+            try:
+                sync_supabase_betting(datos, sb_url, sb_service, fantasy_client=client)
+            except Exception as sb_exc:
+                print(f"⚠️  Aviso al sincronizar Casa de Apuestas en Supabase: {sb_exc}")
+
         OUTPUT_PATH.write_text(
             json.dumps(datos, ensure_ascii=False, indent=2),
             encoding="utf-8",

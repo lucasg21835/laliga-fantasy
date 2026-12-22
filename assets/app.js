@@ -35,6 +35,7 @@
 
   const state = {
     data: null,
+    activePage: "clasificacion", // 'clasificacion' | 'analisis' | 'mercado' | 'bote' | 'apuestas'
     colors: {},
     formMap: {},
     selectedJornada: null,
@@ -51,6 +52,20 @@
     efficiencyMode: "temporada", // 'temporada' | 'jornada'
     visibleManagers: new Set(),
     countdownInterval: null,
+    betting: {
+      url: "",
+      anonKey: "",
+      auth: null, // { equipo_id, manager_name, pin, balance }
+      mode: "single", // 'single' | 'combo'
+      activeCategory: "liga", // 'liga' | 'partidos' | 'jugadores' | 'historial'
+      wallets: [],
+      markets: [],
+      bets: [],
+      comboBets: [],
+      selectedOptionByMarket: {},
+      comboSelections: {},
+      jornadaFilter: "todas",
+    },
     charts: {
       evolucion: null,
       valor: null,
@@ -773,7 +788,7 @@
   }
 
   function bindModeButtons() {
-    const buttons = document.querySelectorAll('.segmented-control:not(#market-type-filter):not(#efficiency-mode-control) .seg-btn');
+    const buttons = document.querySelectorAll('.segmented-control:not(#market-type-filter):not(#efficiency-mode-control):not(#bet-mode-control) .seg-btn');
     buttons.forEach((btn) => {
       btn.addEventListener("click", () => {
         state.chartMode = btn.dataset.mode;
@@ -1671,6 +1686,913 @@
       .join("");
   }
 
+  // ---------- Navegación principal por secciones ----------
+  const VALID_PAGES = ["clasificacion", "analisis", "mercado", "bote", "apuestas"];
+
+  function setActivePage(pageName, updateHash = true) {
+    const page = VALID_PAGES.includes(pageName) ? pageName : "clasificacion";
+    state.activePage = page;
+
+    VALID_PAGES.forEach((p) => {
+      const view = document.getElementById(`view-${p}`);
+      if (view) view.classList.toggle("hidden", p !== page);
+    });
+
+    document.querySelectorAll(".main-nav .nav-tab").forEach((btn) => {
+      const isAct = btn.dataset.page === page;
+      btn.classList.toggle("active", isAct);
+      btn.setAttribute("aria-selected", String(isAct));
+    });
+
+    if (updateHash && window.location.hash !== `#${page}`) {
+      history.replaceState(null, "", `#${page}`);
+    }
+
+    // Asegurar que las gráficas visibles en la pestaña elegida se ajustan al ancho exacto
+    requestAnimationFrame(() => {
+      if (page === "clasificacion") {
+        state.charts.evolucion?.resize();
+        state.charts.valor?.resize();
+        state.charts.jornada?.resize();
+      } else if (page === "analisis") {
+        state.charts.eficiencia?.resize();
+        state.charts.h2h?.resize();
+      }
+    });
+  }
+
+  function initMainNavigation() {
+    document.querySelectorAll(".main-nav .nav-tab").forEach((btn) => {
+      btn.addEventListener("click", () => setActivePage(btn.dataset.page, true));
+    });
+
+    window.addEventListener("hashchange", () => {
+      const hashPage = window.location.hash.replace(/^#/, "");
+      if (VALID_PAGES.includes(hashPage)) setActivePage(hashPage, false);
+    });
+
+    const initialHash = window.location.hash.replace(/^#/, "");
+    setActivePage(VALID_PAGES.includes(initialHash) ? initialHash : "clasificacion", false);
+  }
+
+  // ---------- Casa de Apuestas en vivo (Supabase + PIN 4 dígitos) ----------
+  function sbHeaders() {
+    const key = state.betting.anonKey;
+    const h = {
+      apikey: key,
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    };
+    if (key.startsWith("eyJ")) {
+      h.Authorization = `Bearer ${key}`;
+    }
+    return h;
+  }
+
+  async function sbGet(endpoint) {
+    const resp = await fetch(`${state.betting.url}/rest/v1/${endpoint}`, {
+      headers: sbHeaders(),
+      cache: "no-store",
+    });
+    if (!resp.ok) {
+      const txt = await resp.text();
+      throw new Error(`HTTP ${resp.status}: ${txt.slice(0, 180)}`);
+    }
+    return resp.json();
+  }
+
+  async function sbRpc(fnName, params) {
+    const resp = await fetch(`${state.betting.url}/rest/v1/rpc/${fnName}`, {
+      method: "POST",
+      headers: sbHeaders(),
+      body: JSON.stringify(params),
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) {
+      throw new Error(data.message || data.error || `HTTP ${resp.status}`);
+    }
+    return data;
+  }
+
+  function showBetFeedback(text, kind = "ok") {
+    const el = document.getElementById("bet-feedback");
+    el.textContent = text;
+    el.className = `bet-feedback ${kind}`;
+    el.classList.remove("hidden");
+    clearTimeout(el._hideTimer);
+    el._hideTimer = setTimeout(() => el.classList.add("hidden"), 5000);
+  }
+
+  function syncBetAuthUi() {
+    const loginForm = document.getElementById("bet-login-form");
+    const userBar = document.getElementById("bet-user-bar");
+    const auth = state.betting.auth;
+
+    if (auth) {
+      const liveWallet = state.betting.wallets.find((w) => String(w.equipo_id) === String(auth.equipo_id));
+      if (liveWallet) auth.balance = Number(liveWallet.balance);
+      loginForm.classList.add("hidden");
+      userBar.classList.remove("hidden");
+      document.getElementById("bet-user-name").textContent = `✅ ${auth.manager_name}`;
+      document.getElementById("bet-user-balance").textContent = `🪙 ${fmtInt(auth.balance)} monedas`;
+    } else {
+      loginForm.classList.remove("hidden");
+      userBar.classList.add("hidden");
+    }
+  }
+
+  async function loadBettingData() {
+    const [wallets, markets, bets, comboBets] = await Promise.all([
+      sbGet("betting_wallets?select=*&order=balance.desc"),
+      sbGet("betting_markets?select=*&order=jornada.desc,id.asc"),
+      sbGet("bets?select=*&order=created_at.desc&limit=120"),
+      sbGet("combo_bets?select=*&order=created_at.desc&limit=80").catch(() => []),
+    ]);
+
+    state.betting.wallets = Array.isArray(wallets) ? wallets : [];
+    state.betting.markets = Array.isArray(markets) ? markets : [];
+    state.betting.bets = Array.isArray(bets) ? bets : [];
+    state.betting.comboBets = Array.isArray(comboBets) ? comboBets : [];
+
+    syncBetAuthUi();
+    renderTipstersTable();
+    renderBettingMarkets();
+    renderComboSlip();
+    populateBetsJornadaFilter();
+    renderBetsFeed();
+  }
+
+  function renderTipstersTable() {
+    const tbody = document.getElementById("tabla-tipsters");
+    const wallets = state.betting.wallets;
+    if (!wallets.length) {
+      tbody.innerHTML = `<tr><td colspan="6" class="loading-cell">Aún no hay carteras inicializadas.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = wallets
+      .map((w, idx) => {
+        const team = state.data.clasificacion.find((t) => String(t.equipo_id) === String(w.equipo_id)) || {
+          equipo_id: w.equipo_id,
+          manager: w.manager_name,
+          avatar: "",
+        };
+        const pos = idx + 1;
+        const posCls = pos === 1 ? "pos-1" : pos === 2 ? "pos-2" : pos === 3 ? "pos-3" : "";
+        return `
+          <tr>
+            <td class="col-pos"><span class="pos-badge ${posCls}">${pos}</span></td>
+            <td>
+              <div class="manager-cell">
+                ${renderAvatarHtml(team)}
+                <span class="manager-name">${escapeHtml(w.manager_name)}</span>
+              </div>
+            </td>
+            <td class="col-num"><span class="coins-val">🪙 ${fmtInt(w.balance)}</span></td>
+            <td class="col-num">${fmtInt(w.bets_won)}G · ${fmtInt(w.bets_lost)}P</td>
+            <td class="col-num hide-sm">${fmtInt(w.total_wagered)}</td>
+            <td class="col-num"><span class="trend-up">${fmtInt(w.total_won)}</span></td>
+          </tr>
+        `;
+      })
+      .join("");
+  }
+
+  function getMarketCategory(mk) {
+    const cat = mk?.meta?.category;
+    if (cat === "partidos" || cat === "jugadores" || cat === "liga") return cat;
+    const t = String(mk?.market_type || "");
+    if (t.startsWith("match_") || t === "week_total_goals") return "partidos";
+    if (t.startsWith("player_") || t === "gk_clean_sheet") return "jugadores";
+    return "liga";
+  }
+
+  function syncBetCategoryPanels() {
+    const cat = state.betting.activeCategory;
+    const isHist = cat === "historial";
+    document.getElementById("bet-markets-panel").classList.toggle("hidden", isHist);
+    document.getElementById("bet-history-panel").classList.toggle("hidden", !isHist);
+    document.querySelectorAll("#bet-category-tabs .bet-cat-btn").forEach((btn) => {
+      const act = btn.dataset.betCat === cat;
+      btn.classList.toggle("active", act);
+      btn.setAttribute("aria-selected", String(act));
+    });
+  }
+
+  function renderBettingMarkets() {
+    const grid = document.getElementById("bet-markets-grid");
+    const heading = document.getElementById("bet-markets-heading");
+    const sub = document.getElementById("bet-markets-sub");
+
+    const allMarkets = state.betting.markets;
+    if (!allMarkets.length) {
+      grid.innerHTML = `<div class="loading-cell">Todavía no hay mercados abiertos para la próxima jornada.</div>`;
+      return;
+    }
+
+    const latestWeek = Math.max(...allMarkets.map((m) => Number(m.jornada) || 0));
+    const weekMarketsAll = allMarkets.filter((m) => Number(m.jornada) === latestWeek);
+
+    // Actualizar contadores de cada pestaña interna
+    const counts = { liga: 0, partidos: 0, jugadores: 0 };
+    weekMarketsAll.forEach((m) => {
+      const c = getMarketCategory(m);
+      if (counts[c] !== undefined) counts[c] += 1;
+    });
+    const elLiga = document.getElementById("count-cat-liga");
+    const elPart = document.getElementById("count-cat-partidos");
+    const elJug = document.getElementById("count-cat-jugadores");
+    if (elLiga) elLiga.textContent = String(counts.liga);
+    if (elPart) elPart.textContent = String(counts.partidos);
+    if (elJug) elJug.textContent = String(counts.jugadores);
+
+    const activeCat = state.betting.activeCategory === "historial" ? "liga" : state.betting.activeCategory;
+    const weekMarkets = weekMarketsAll.filter((m) => getMarketCategory(m) === activeCat);
+    const sampleCloses = weekMarketsAll[0]?.closes_at;
+    const now = Date.now();
+    const isAnyOpen = weekMarketsAll.some((m) => m.status === "open" && new Date(m.closes_at).getTime() > now);
+    const isComboMode = state.betting.mode === "combo";
+
+    const comboBtn = document.getElementById("btn-mode-combo");
+    const comboCount = Object.keys(state.betting.comboSelections).length;
+    if (comboBtn) {
+      comboBtn.textContent = comboCount > 0 ? `🔥 Combinada (${comboCount})` : "🔥 Combinada";
+    }
+
+    const catLabels = {
+      liga: "👥 Apuestas de la Liga",
+      partidos: "⚽ Partidos reales de LaLiga",
+      jugadores: "🌟 Jugadores reales de vuestras plantillas",
+    };
+    heading.textContent = `${catLabels[activeCat] || "Mercados"} · Jornada ${latestWeek}`;
+    sub.textContent = isAnyOpen
+      ? isComboMode
+        ? `Modo Combinada: puedes mezclar selecciones de Liga, Partidos y Jugadores en un mismo boleto (hasta 6 selecciones).`
+        : `Abiertos hasta el inicio de la jornada (${fmtFechaCorta(sampleCloses)}) · Pulsa una cuota para apostar`
+      : `Mercados de la Jornada ${latestWeek} (${weekMarketsAll[0]?.status === "settled" ? "liquidados" : "cerrados"})`;
+
+    if (!weekMarkets.length) {
+      grid.innerHTML = `<div class="loading-cell">No hay mercados en esta categoría para la Jornada ${latestWeek}.</div>`;
+      return;
+    }
+
+    const auth = state.betting.auth;
+
+    grid.innerHTML = weekMarkets
+      .map((mk) => {
+        const closedByTime = new Date(mk.closes_at).getTime() <= now;
+        const isOpen = mk.status === "open" && !closedByTime;
+        const statusCls = isOpen ? "market-status-open" : mk.status === "settled" ? "market-status-settled" : "market-status-closed";
+        const statusTxt = isOpen ? "Abierto" : mk.status === "settled" ? "Liquidado" : "Cerrado";
+
+        const userBet = auth && !isComboMode
+          ? state.betting.bets.find(
+              (b) => b.market_id === mk.id && String(b.equipo_id) === String(auth.equipo_id) && b.status === "pending"
+            )
+          : null;
+
+        const selected = isComboMode
+          ? state.betting.comboSelections[mk.id]
+          : state.betting.selectedOptionByMarket[mk.id];
+        const winners = Array.isArray(mk.winning_keys) ? mk.winning_keys : [];
+        const options = Array.isArray(mk.options) ? mk.options : [];
+        const colsClass = options.length === 3 ? "cols-3" : "";
+
+        const optionsHtml = options
+          .map((opt) => {
+            const isSel = selected && selected.key === opt.key && !userBet;
+            const isWin = mk.status === "settled" && winners.includes(opt.key);
+            const disabled = !isOpen || Boolean(userBet);
+            return `
+              <button
+                type="button"
+                class="odd-btn ${isSel ? "selected" : ""} ${isWin ? "winner" : ""}"
+                data-market-id="${escapeHtml(mk.id)}"
+                data-opt-key="${escapeHtml(opt.key)}"
+                ${disabled ? "disabled" : ""}
+              >
+                <span>${isWin ? "✅ " : ""}${escapeHtml(opt.label)}</span>
+                <span class="odd-val">${Number(opt.odds).toFixed(2)}</span>
+              </button>
+            `;
+          })
+          .join("");
+
+        let bottomHtml = "";
+        if (!isComboMode && userBet) {
+          const cancelBtn = isOpen
+            ? `<button type="button" class="mini-btn btn-cancel-bet" data-bet-id="${escapeHtml(userBet.id)}">✕ Cancelar</button>`
+            : "";
+          bottomHtml = `
+            <div class="active-user-bet">
+              <span>Tu apuesta: <strong>${escapeHtml(userBet.selection_label)}</strong> (${fmtInt(userBet.stake)} 🪙 @ ${Number(userBet.odds).toFixed(2)} → <strong>${fmtInt(userBet.potential_payout)} 🪙</strong>)</span>
+              ${cancelBtn}
+            </div>
+          `;
+        } else if (!isComboMode && isOpen && selected) {
+          const maxBal = auth ? auth.balance : 1000;
+          const defaultStake = Math.min(100, Math.max(10, maxBal));
+          const estPayout = Math.round(defaultStake * Number(selected.odds));
+          bottomHtml = `
+            <div class="bet-slip" data-slip-market="${escapeHtml(mk.id)}">
+              <div class="bet-slip-head">
+                <span>Boleto: <strong>${escapeHtml(selected.label)}</strong> (cuota ${Number(selected.odds).toFixed(2)})</span>
+                <button type="button" class="mini-btn btn-close-slip" data-market-id="${escapeHtml(mk.id)}">✕</button>
+              </div>
+              <div class="bet-slip-controls">
+                <input type="number" class="slip-stake-input" min="10" step="10" value="${defaultStake}" aria-label="Monedas a apostar" />
+                <button type="button" class="slip-quick-btn" data-amt="50">50</button>
+                <button type="button" class="slip-quick-btn" data-amt="100">100</button>
+                <button type="button" class="slip-quick-btn" data-amt="250">250</button>
+                <button type="button" class="slip-quick-btn" data-amt="all">Todo</button>
+              </div>
+              <div class="bet-slip-footer">
+                <span class="slip-payout">Premio potencial: <strong class="slip-payout-val">${fmtInt(estPayout)} 🪙</strong></span>
+                <button type="button" class="bet-primary-btn btn-confirm-bet" data-market-id="${escapeHtml(mk.id)}">
+                  ${auth ? "🎰 Confirmar apuesta" : "🔒 Entra con tu PIN arriba"}
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <article class="market-card">
+            <div class="market-card-top">
+              <div>
+                <h4 class="market-card-title">${escapeHtml(mk.title)}</h4>
+                <p class="market-card-sub">${escapeHtml(mk.subtitle || "")}</p>
+              </div>
+              <span class="market-status-pill ${statusCls}">${statusTxt}</span>
+            </div>
+            <div class="odds-grid ${colsClass}">${optionsHtml}</div>
+            ${bottomHtml}
+          </article>
+        `;
+      })
+      .join("");
+
+    // Eventos de cuotas
+    grid.querySelectorAll(".odd-btn:not(:disabled)").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mid = btn.dataset.marketId;
+        const key = btn.dataset.optKey;
+        const mk = weekMarkets.find((m) => m.id === mid);
+        const opt = (mk?.options || []).find((o) => o.key === key);
+        if (!opt) return;
+
+        if (state.betting.mode === "combo") {
+          const cur = state.betting.comboSelections[mid];
+          if (cur && cur.key === opt.key) {
+            delete state.betting.comboSelections[mid];
+          } else {
+            state.betting.comboSelections[mid] = {
+              market_id: mid,
+              market_title: mk.title,
+              key: opt.key,
+              label: opt.label,
+              odds: Number(opt.odds),
+            };
+          }
+          renderBettingMarkets();
+          renderComboSlip();
+        } else {
+          state.betting.selectedOptionByMarket[mid] = opt;
+          renderBettingMarkets();
+        }
+      });
+    });
+
+    // Cerrar boleto
+    grid.querySelectorAll(".btn-close-slip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        delete state.betting.selectedOptionByMarket[btn.dataset.marketId];
+        renderBettingMarkets();
+      });
+    });
+
+    // Botones rápidos de monedas y cálculo de ganancia en vivo
+    grid.querySelectorAll(".bet-slip").forEach((slip) => {
+      const mid = slip.dataset.slipMarket;
+      const opt = state.betting.selectedOptionByMarket[mid];
+      const input = slip.querySelector(".slip-stake-input");
+      const out = slip.querySelector(".slip-payout-val");
+      const updatePayout = () => {
+        const val = Math.max(0, parseInt(input.value, 10) || 0);
+        out.textContent = `${fmtInt(Math.round(val * Number(opt.odds)))} 🪙`;
+      };
+      input.addEventListener("input", updatePayout);
+      slip.querySelectorAll(".slip-quick-btn").forEach((qbtn) => {
+        qbtn.addEventListener("click", () => {
+          const amt = qbtn.dataset.amt;
+          if (amt === "all") {
+            input.value = String(state.betting.auth ? state.betting.auth.balance : 1000);
+          } else {
+            input.value = amt;
+          }
+          updatePayout();
+        });
+      });
+
+      const confirmBtn = slip.querySelector(".btn-confirm-bet");
+      confirmBtn.addEventListener("click", async () => {
+        if (!state.betting.auth) {
+          showBetFeedback("Introduce primero tu mánager y PIN de 4 dígitos arriba para apostar.", "err");
+          document.getElementById("bet-login-pin").focus();
+          return;
+        }
+        const stake = parseInt(input.value, 10) || 0;
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = "Enviando...";
+        try {
+          const res = await sbRpc("place_bet", {
+            p_equipo_id: state.betting.auth.equipo_id,
+            p_pin: state.betting.auth.pin,
+            p_market_id: mid,
+            p_selection_key: opt.key,
+            p_stake: stake,
+          });
+          if (!res || !res.ok) {
+            showBetFeedback(res?.error || "No se pudo registrar la apuesta.", "err");
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = "🎰 Confirmar apuesta";
+            return;
+          }
+          state.betting.auth.balance = Number(res.new_balance);
+          delete state.betting.selectedOptionByMarket[mid];
+          showBetFeedback(
+            `✅ ¡Apuesta confirmada! ${fmtInt(stake)} 🪙 a "${opt.label}" (premio potencial: ${fmtInt(res.potential_payout)} 🪙).`,
+            "ok"
+          );
+          await loadBettingData();
+        } catch (err) {
+          showBetFeedback(`Error al apostar: ${err.message}`, "err");
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = "🎰 Confirmar apuesta";
+        }
+      });
+    });
+
+    // Cancelar apuesta propia antes del cierre
+    grid.querySelectorAll(".btn-cancel-bet").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (!state.betting.auth) return;
+        btn.disabled = true;
+        try {
+          const res = await sbRpc("cancel_bet", {
+            p_equipo_id: state.betting.auth.equipo_id,
+            p_pin: state.betting.auth.pin,
+            p_bet_id: btn.dataset.betId,
+          });
+          if (!res || !res.ok) {
+            showBetFeedback(res?.error || "No se pudo cancelar la apuesta.", "err");
+            btn.disabled = false;
+            return;
+          }
+          state.betting.auth.balance = Number(res.new_balance);
+          showBetFeedback("↩️ Apuesta cancelada. Se te ha devuelto el 100% de las monedas.", "ok");
+          await loadBettingData();
+        } catch (err) {
+          showBetFeedback(`Error al cancelar: ${err.message}`, "err");
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
+  function renderComboSlip() {
+    const panel = document.getElementById("combo-slip-panel");
+    if (!panel) return;
+    if (state.betting.mode !== "combo") {
+      panel.classList.add("hidden");
+      return;
+    }
+
+    panel.classList.remove("hidden");
+    const legs = Object.values(state.betting.comboSelections);
+    const auth = state.betting.auth;
+
+    if (!legs.length) {
+      panel.innerHTML = `
+        <div class="combo-slip-top">
+          <h4 class="combo-slip-title">🔥 Boleto de Apuesta Combinada</h4>
+          <span class="combo-odds-badge">0 selecciones</span>
+        </div>
+        <div class="combo-empty-hint">
+          Pulsa en <strong>2 o más mercados distintos</strong> de arriba para multiplicar sus cuotas. Si falla una sola selección, falla toda la combinada.
+        </div>
+      `;
+      return;
+    }
+
+    const rawOdds = legs.reduce((acc, l) => acc * Number(l.odds || 1), 1);
+    const combinedOdds = Math.min(Number(rawOdds.toFixed(2)), 250);
+    const maxBal = auth ? auth.balance : 1000;
+    const defaultStake = Math.min(50, Math.max(10, maxBal));
+    const estPayout = Math.round(defaultStake * combinedOdds);
+    const canSubmit = legs.length >= 2;
+
+    panel.innerHTML = `
+      <div class="combo-slip-top">
+        <h4 class="combo-slip-title">🔥 Boleto de Apuesta Combinada (${legs.length} ${legs.length === 1 ? "selección" : "selecciones"})</h4>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="combo-odds-badge">Cuota total: ×${combinedOdds.toFixed(2)}</span>
+          <button type="button" id="btn-combo-clear" class="mini-btn">Vaciar</button>
+        </div>
+      </div>
+
+      <div class="combo-legs-list">
+        ${legs
+          .map(
+            (l) => `
+              <div class="combo-leg-item">
+                <div class="combo-leg-info">
+                  <div class="combo-leg-market">${escapeHtml(l.market_title)}</div>
+                  <div class="combo-leg-pick">${escapeHtml(l.label)}</div>
+                </div>
+                <div class="combo-leg-right">
+                  <span class="odd-val">${Number(l.odds).toFixed(2)}</span>
+                  <button type="button" class="mini-btn btn-remove-leg" data-market-id="${escapeHtml(l.market_id)}" title="Quitar">✕</button>
+                </div>
+              </div>
+            `
+          )
+          .join("")}
+      </div>
+
+      ${
+        canSubmit
+          ? `
+            <div class="bet-slip-controls">
+              <input type="number" id="combo-stake-input" class="slip-stake-input" min="10" step="10" value="${defaultStake}" aria-label="Monedas para la combinada" />
+              <button type="button" class="slip-quick-btn combo-quick-btn" data-amt="25">25</button>
+              <button type="button" class="slip-quick-btn combo-quick-btn" data-amt="50">50</button>
+              <button type="button" class="slip-quick-btn combo-quick-btn" data-amt="100">100</button>
+              <button type="button" class="slip-quick-btn combo-quick-btn" data-amt="250">250</button>
+              <button type="button" class="slip-quick-btn combo-quick-btn" data-amt="all">Todo</button>
+            </div>
+            <div class="bet-slip-footer">
+              <span class="slip-payout">Premio potencial: <strong id="combo-payout-val">${fmtInt(estPayout)} 🪙</strong></span>
+              <button type="button" id="btn-confirm-combo" class="bet-primary-btn">
+                ${auth ? "🔥 Confirmar combinada" : "🔒 Entra con tu PIN arriba"}
+              </button>
+            </div>
+          `
+          : `<div class="combo-empty-hint">Selecciona al menos <strong>1 mercado más</strong> arriba para activar la combinada.</div>`
+      }
+    `;
+
+    panel.querySelector("#btn-combo-clear")?.addEventListener("click", () => {
+      state.betting.comboSelections = {};
+      renderBettingMarkets();
+      renderComboSlip();
+    });
+
+    panel.querySelectorAll(".btn-remove-leg").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        delete state.betting.comboSelections[btn.dataset.marketId];
+        renderBettingMarkets();
+        renderComboSlip();
+      });
+    });
+
+    if (canSubmit) {
+      const input = panel.querySelector("#combo-stake-input");
+      const out = panel.querySelector("#combo-payout-val");
+      const updateOut = () => {
+        const val = Math.max(0, parseInt(input.value, 10) || 0);
+        out.textContent = `${fmtInt(Math.round(val * combinedOdds))} 🪙`;
+      };
+      input.addEventListener("input", updateOut);
+      panel.querySelectorAll(".combo-quick-btn").forEach((qbtn) => {
+        qbtn.addEventListener("click", () => {
+          input.value = qbtn.dataset.amt === "all"
+            ? String(state.betting.auth ? state.betting.auth.balance : 1000)
+            : qbtn.dataset.amt;
+          updateOut();
+        });
+      });
+
+      const confirmBtn = panel.querySelector("#btn-confirm-combo");
+      confirmBtn.addEventListener("click", async () => {
+        if (!state.betting.auth) {
+          showBetFeedback("Introduce primero tu mánager y PIN de 4 dígitos arriba para apostar.", "err");
+          document.getElementById("bet-login-pin").focus();
+          return;
+        }
+        const stake = parseInt(input.value, 10) || 0;
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = "Enviando...";
+        try {
+          const payloadLegs = legs.map((l) => ({ market_id: l.market_id, selection_key: l.key }));
+          const res = await sbRpc("place_combo_bet", {
+            p_equipo_id: state.betting.auth.equipo_id,
+            p_pin: state.betting.auth.pin,
+            p_legs: payloadLegs,
+            p_stake: stake,
+          });
+          if (!res || !res.ok) {
+            showBetFeedback(res?.error || "No se pudo registrar la combinada.", "err");
+            confirmBtn.disabled = false;
+            confirmBtn.textContent = "🔥 Confirmar combinada";
+            return;
+          }
+          state.betting.auth.balance = Number(res.new_balance);
+          state.betting.comboSelections = {};
+          showBetFeedback(
+            `🔥 ¡Combinada confirmada! ${fmtInt(stake)} 🪙 @ ${Number(res.combined_odds).toFixed(2)} (premio potencial: ${fmtInt(res.potential_payout)} 🪙).`,
+            "ok"
+          );
+          await loadBettingData();
+        } catch (err) {
+          showBetFeedback(`Error al registrar la combinada: ${err.message}`, "err");
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = "🔥 Confirmar combinada";
+        }
+      });
+    }
+  }
+
+  function populateBetsJornadaFilter() {
+    const sel = document.getElementById("filtro-apuestas-jornada");
+    const allItems = [...state.betting.bets, ...state.betting.comboBets];
+    const weeks = [...new Set(allItems.map((b) => Number(b.jornada)).filter(Boolean))].sort((a, b) => b - a);
+    const current = state.betting.jornadaFilter;
+    sel.innerHTML = '<option value="todas">Todas</option>';
+    weeks.forEach((w) => {
+      const opt = document.createElement("option");
+      opt.value = String(w);
+      opt.textContent = `Jornada ${w}`;
+      sel.appendChild(opt);
+    });
+    sel.value = weeks.map(String).includes(current) ? current : "todas";
+    state.betting.jornadaFilter = sel.value;
+  }
+
+  function renderBetsFeed() {
+    const feed = document.getElementById("bets-feed");
+    const filterW = state.betting.jornadaFilter;
+    const marketsById = Object.fromEntries(state.betting.markets.map((m) => [m.id, m]));
+    const auth = state.betting.auth;
+    const now = Date.now();
+
+    const unified = [
+      ...state.betting.bets.map((b) => ({ kind: "single", ...b })),
+      ...state.betting.comboBets.map((c) => ({ kind: "combo", ...c })),
+    ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+    const rows = filterW === "todas"
+      ? unified
+      : unified.filter((b) => String(b.jornada) === filterW);
+
+    if (!rows.length) {
+      feed.innerHTML = `<div class="loading-cell">Todavía no hay apuestas registradas. ¡Sé el primero en mojarte!</div>`;
+      return;
+    }
+
+    feed.innerHTML = rows
+      .map((b) => {
+        const team = state.data.clasificacion.find((t) => String(t.equipo_id) === String(b.equipo_id)) || {
+          equipo_id: b.equipo_id,
+          manager: b.manager_name,
+          avatar: "",
+        };
+
+        let badgeCls = "bet-st-pending";
+        let badgeTxt = `⏳ Pendiente (gana ${fmtInt(b.potential_payout)} 🪙)`;
+        if (b.status === "won") {
+          badgeCls = "bet-st-won";
+          badgeTxt = `✅ Ganada (+${fmtInt(b.payout)} 🪙)`;
+        } else if (b.status === "lost") {
+          badgeCls = "bet-st-lost";
+          badgeTxt = "❌ Fallada";
+        } else if (b.status === "refunded") {
+          badgeCls = "bet-st-refunded";
+          badgeTxt = "↩️ Devuelta";
+        }
+
+        if (b.kind === "combo") {
+          const legs = Array.isArray(b.legs) ? b.legs : [];
+          const canCancel =
+            auth &&
+            String(auth.equipo_id) === String(b.equipo_id) &&
+            b.status === "pending" &&
+            legs.every((lg) => {
+              const mk = marketsById[lg.market_id];
+              return mk && mk.status === "open" && new Date(mk.closes_at).getTime() > now;
+            });
+
+          const legsHtml = legs
+            .map((lg) => {
+              const icon = lg.status === "won" ? "✅" : lg.status === "lost" ? "❌" : lg.status === "refunded" ? "↩️" : "⏳";
+              const cls = lg.status === "won" ? "leg-won" : lg.status === "lost" ? "leg-lost" : "";
+              return `<span class="combo-feed-leg-pill ${cls}">${icon} ${escapeHtml(lg.selection_label)} (@ ${Number(lg.odds).toFixed(2)})</span>`;
+            })
+            .join("");
+
+          return `
+            <div class="bet-row">
+              <div class="bet-row-left">
+                ${renderAvatarHtml(team)}
+                <div>
+                  <div class="bet-row-title">
+                    <span class="combo-tag">🔥 COMBINADA ×${Number(b.combined_odds).toFixed(2)}</span>
+                    <strong>${escapeHtml(b.manager_name)}</strong> apostó <span class="coins-val">${fmtInt(b.stake)} 🪙</span> (${legs.length} selecciones)
+                  </div>
+                  <div class="combo-feed-legs">${legsHtml}</div>
+                  <div class="bet-row-sub">Jornada ${b.jornada} · ${fmtFechaCorta(b.created_at)}</div>
+                </div>
+              </div>
+              <div class="bet-row-right">
+                <span class="bet-status-badge ${badgeCls}">${badgeTxt}</span>
+                ${canCancel ? `<button type="button" class="mini-btn btn-cancel-combo" data-combo-id="${escapeHtml(b.id)}">✕ Cancelar</button>` : ""}
+              </div>
+            </div>
+          `;
+        }
+
+        const mkTitle = marketsById[b.market_id]?.title || `Jornada ${b.jornada}`;
+        return `
+          <div class="bet-row">
+            <div class="bet-row-left">
+              ${renderAvatarHtml(team)}
+              <div>
+                <div class="bet-row-title">
+                  <strong>${escapeHtml(b.manager_name)}</strong> apostó <span class="coins-val">${fmtInt(b.stake)} 🪙</span> a <strong>${escapeHtml(b.selection_label)}</strong> (@ ${Number(b.odds).toFixed(2)})
+                </div>
+                <div class="bet-row-sub">${escapeHtml(mkTitle)} · ${fmtFechaCorta(b.created_at)}</div>
+              </div>
+            </div>
+            <div class="bet-row-right">
+              <span class="bet-status-badge ${badgeCls}">${badgeTxt}</span>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    // Cancelar combinadas propias desde el feed
+    feed.querySelectorAll(".btn-cancel-combo").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        if (!state.betting.auth) return;
+        btn.disabled = true;
+        try {
+          const res = await sbRpc("cancel_combo_bet", {
+            p_equipo_id: state.betting.auth.equipo_id,
+            p_pin: state.betting.auth.pin,
+            p_combo_id: btn.dataset.comboId,
+          });
+          if (!res || !res.ok) {
+            showBetFeedback(res?.error || "No se pudo cancelar la combinada.", "err");
+            btn.disabled = false;
+            return;
+          }
+          state.betting.auth.balance = Number(res.new_balance);
+          showBetFeedback("↩️ Combinada cancelada. Se te ha devuelto el 100% de las monedas.", "ok");
+          await loadBettingData();
+        } catch (err) {
+          showBetFeedback(`Error al cancelar la combinada: ${err.message}`, "err");
+          btn.disabled = false;
+        }
+      });
+    });
+  }
+
+  async function initBettingSection() {
+    const cfg = state.data.meta?.supabase;
+    const navTab = document.getElementById("nav-tab-apuestas");
+    if (!cfg || !cfg.url || !cfg.anon_key) {
+      if (navTab) navTab.classList.add("hidden");
+      return;
+    }
+
+    state.betting.url = cfg.url.replace(/\/+$/, "");
+    state.betting.anonKey = cfg.anon_key;
+    if (navTab) navTab.classList.remove("hidden");
+
+    // Pestañas internas de Apuestas (Liga / Partidos / Jugadores / Ranking & Historial)
+    document.querySelectorAll("#bet-category-tabs .bet-cat-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.betting.activeCategory = btn.dataset.betCat;
+        syncBetCategoryPanels();
+        if (state.betting.activeCategory !== "historial") {
+          renderBettingMarkets();
+          renderComboSlip();
+        }
+      });
+    });
+    syncBetCategoryPanels();
+
+    // Poblar selector de mánagers activos para login
+    const sel = document.getElementById("bet-login-manager");
+    const activeTeams = state.data.clasificacion.filter(isManagerActive);
+    sel.innerHTML = activeTeams
+      .map((t) => `<option value="${escapeHtml(t.equipo_id)}">${escapeHtml(t.manager)}</option>`)
+      .join("");
+
+    // Restaurar sesión si el usuario ya metió su PIN en esta pestaña
+    try {
+      const saved = sessionStorage.getItem("laliga_bet_auth");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.equipo_id && parsed.pin) {
+          state.betting.auth = parsed;
+        }
+      }
+    } catch {}
+
+    const doLogin = async () => {
+      const equipoId = sel.value;
+      const pinInput = document.getElementById("bet-login-pin");
+      const pin = pinInput.value.trim();
+      if (!/^\d{4}$/.test(pin)) {
+        showBetFeedback("Introduce un PIN válido de 4 números.", "err");
+        pinInput.focus();
+        return;
+      }
+      const btn = document.getElementById("btn-bet-login");
+      btn.disabled = true;
+      btn.textContent = "Verificando...";
+      try {
+        const res = await sbRpc("verify_manager_pin", { p_equipo_id: equipoId, p_pin: pin });
+        if (!res || !res.ok) {
+          showBetFeedback(res?.error || "PIN incorrecto.", "err");
+          return;
+        }
+        state.betting.auth = {
+          equipo_id: res.equipo_id,
+          manager_name: res.manager_name,
+          balance: Number(res.balance),
+          pin,
+        };
+        try {
+          sessionStorage.setItem("laliga_bet_auth", JSON.stringify(state.betting.auth));
+        } catch {}
+        pinInput.value = "";
+        showBetFeedback(`✅ Bienvenido, ${res.manager_name}. Tienes ${fmtInt(res.balance)} monedas listas para apostar.`, "ok");
+        syncBetAuthUi();
+        renderBettingMarkets();
+        renderComboSlip();
+        renderBetsFeed();
+      } catch (err) {
+        showBetFeedback(`Error conectando con Supabase: ${err.message}`, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🔓 Entrar";
+      }
+    };
+
+    document.getElementById("btn-bet-login").addEventListener("click", doLogin);
+    document.getElementById("bet-login-pin").addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") doLogin();
+    });
+
+    document.getElementById("btn-bet-logout").addEventListener("click", () => {
+      state.betting.auth = null;
+      state.betting.selectedOptionByMarket = {};
+      state.betting.comboSelections = {};
+      try {
+        sessionStorage.removeItem("laliga_bet_auth");
+      } catch {}
+      syncBetAuthUi();
+      renderBettingMarkets();
+      renderComboSlip();
+      renderBetsFeed();
+    });
+
+    // Alternar modo Individual / Combinada
+    const betModeBtns = document.querySelectorAll("#bet-mode-control .seg-btn");
+    betModeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.betting.mode = btn.dataset.betMode;
+        betModeBtns.forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        renderBettingMarkets();
+        renderComboSlip();
+      });
+    });
+
+    document.getElementById("btn-bet-refresh").addEventListener("click", () => {
+      loadBettingData().catch((err) => showBetFeedback(`Error actualizando: ${err.message}`, "err"));
+    });
+
+    document.getElementById("filtro-apuestas-jornada").addEventListener("change", (ev) => {
+      state.betting.jornadaFilter = ev.target.value;
+      renderBetsFeed();
+    });
+
+    try {
+      await loadBettingData();
+    } catch (err) {
+      console.error("Error cargando apuestas de Supabase:", err);
+      showBetFeedback(`No se pudo cargar la Casa de Apuestas (${err.message}).`, "err");
+    }
+  }
+
   // ---------- Mostrar error amigable ----------
   function showError(message) {
     const banner = document.getElementById("error-banner");
@@ -1698,6 +2620,7 @@
       state.finesResult = computeFines(data.clasificacion, data.jornadas);
 
       renderHeaderAndKpis();
+      initMainNavigation();
       initCountdown();
       bindWhatsAppButton();
       bindModalEvents();
@@ -1714,6 +2637,7 @@
       initHeadToHead();
       initMarketSection();
       renderFinesSection();
+      initBettingSection();
     } catch (err) {
       console.error("Error cargando datos.json:", err);
       const isFileProtocol = window.location.protocol === "file:";

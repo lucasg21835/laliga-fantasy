@@ -32,6 +32,9 @@ jobs:
         env:
           LEAGUE_ID: ${{ secrets.LEAGUE_ID }}
           LALIGA_REFRESH_TOKEN: ${{ secrets.LALIGA_REFRESH_TOKEN }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: python fetch_league.py
 
       - name: Guardar y publicar cambios en datos.json

@@ -10,6 +10,10 @@
       "en_vivo": false,
       "apertura_iso": "2027-01-02T14:00:00+01:00",
       "cierre_iso": "2027-01-05T03:00:00+01:00"
+    },
+    "supabase": {
+      "url": "https://rptjcqiucabfypigoeqh.supabase.co",
+      "anon_key": "sb_publishable_zf0G_x2o-DGqu38W6NVwvQ_-LrXN3iE"
     }
   },
   "jornadas": [
