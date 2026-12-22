@@ -746,11 +746,32 @@ body.modal-open {
   color: var(--text-dim);
 }
 
+.pts-total-wrap {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.15;
+  gap: 2px;
+}
+
 .pts-total {
   font-family: "Space Grotesk", "Inter", sans-serif;
   font-size: 1.08rem;
   font-weight: 700;
   color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.pts-step-gap {
+  font-family: "Space Grotesk", "Inter", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(252, 165, 165, 0.85);
+  font-variant-numeric: tabular-nums;
+}
+
+.pts-step-gap.is-zero {
+  color: var(--text-dim);
 }
 
 .pts-jornada {

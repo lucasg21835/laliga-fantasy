@@ -458,6 +458,21 @@
     const maxVal = Math.max(...list.map((t) => t.valor_plantilla), 1);
     const maxJ = jKey ? Math.max(...list.map((t) => t.puntos_por_jornada?.[jKey] ?? 0), 0) : 0;
 
+    // Diferencia de puntos respecto al puesto inmediatamente anterior en la clasificación general (0 para el 1º)
+    const orderedByRank = [...list].sort(
+      (a, b) => a.posicion - b.posicion || b.puntos_totales - a.puntos_totales
+    );
+    const stepGapByTeamId = {};
+    orderedByRank.forEach((t, idx) => {
+      if (idx === 0) {
+        stepGapByTeamId[t.equipo_id] = { diff: 0, prevName: null, prevPos: null };
+      } else {
+        const prev = orderedByRank[idx - 1];
+        const diff = Math.max(0, Number(prev.puntos_totales || 0) - Number(t.puntos_totales || 0));
+        stepGapByTeamId[t.equipo_id] = { diff, prevName: prev.manager, prevPos: prev.posicion };
+      }
+    });
+
     list.sort((a, b) => {
       let va;
       let vb;
@@ -490,6 +505,12 @@
         const gap = maxPts - team.puntos_totales;
         const gapText = gap === 0 ? "Líder" : `-${fmtInt(gap)} pts del líder`;
 
+        const stepInfo = stepGapByTeamId[team.equipo_id] || { diff: 0, prevName: null, prevPos: null };
+        const stepGapText = stepInfo.diff === 0 ? "0" : `-${fmtInt(stepInfo.diff)}`;
+        const stepGapTitle = stepInfo.prevName
+          ? `Diferencia con ${stepInfo.prevName} (${stepInfo.prevPos}º): ${stepGapText} pts`
+          : "1º de la clasificación (0 pts de diferencia)";
+
         const jPts = jKey ? (team.puntos_por_jornada?.[jKey] ?? 0) : 0;
         const jBadgeClass = jPts > 0 && jPts === maxJ ? "mvp" : jPts === 0 ? "zero" : "";
 
@@ -520,7 +541,12 @@
                 </div>
               </div>
             </td>
-            <td class="col-num"><span class="pts-total">${fmtInt(team.puntos_totales)}</span></td>
+            <td class="col-num">
+              <div class="pts-total-wrap" title="${escapeHtml(stepGapTitle)}">
+                <span class="pts-total">${fmtInt(team.puntos_totales)}</span>
+                <span class="pts-step-gap ${stepInfo.diff === 0 ? "is-zero" : ""}">${stepGapText}</span>
+              </div>
+            </td>
             <td class="col-num"><span class="pts-jornada ${jBadgeClass}">${fmtInt(jPts)}</span></td>
             <td class="col-num">
               <span class="form-pill ${formCls}" title="${escapeHtml(formTooltip)}">${formText}</span>
