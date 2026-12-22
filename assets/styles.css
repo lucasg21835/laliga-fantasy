@@ -1065,16 +1065,19 @@ body.modal-open {
   z-index: 2;
   display: flex;
   justify-content: space-evenly;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px 8px;
+  align-items: flex-start;
+  flex-wrap: nowrap;
+  gap: 8px;
+  width: 100%;
 }
 
 .pitch-player {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 108px;
+  flex: 0 1 108px;
+  min-width: 0;
+  max-width: 112px;
   text-align: center;
 }
 
@@ -3189,23 +3192,124 @@ body.modal-open {
     grid-template-columns: 1fr;
   }
 
+  .football-pitch {
+    min-height: 430px;
+    padding: 20px 6px 18px;
+    gap: 14px;
+  }
+
+  .pitch-row {
+    gap: 4px;
+    justify-content: space-evenly;
+  }
+
   .pitch-player {
-    width: 78px;
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: 84px;
   }
 
   .pitch-avatar-wrap {
-    width: 46px;
-    height: 46px;
+    width: 48px;
+    height: 48px;
   }
 
   .pitch-avatar-wrap img {
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .pitch-pts-badge {
+    right: -5px;
+    bottom: -3px;
+    min-width: 22px;
+    height: 19px;
+    padding: 0 5px;
+    font-size: 0.7rem;
   }
 
   .pitch-player-name {
     font-size: 0.68rem;
-    max-width: 76px;
+    max-width: 100%;
+    padding: 2px 5px;
+  }
+
+  .pitch-player-owner {
+    font-size: 0.6rem;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Ajuste dinámico para líneas con 4 jugadores en móvil (ej. 4 defensas / 4 medios) */
+  .pitch-row[data-count="4"] {
+    gap: 3px;
+  }
+
+  .pitch-row[data-count="4"] .pitch-avatar-wrap {
+    width: 44px;
+    height: 44px;
+  }
+
+  .pitch-row[data-count="4"] .pitch-avatar-wrap img {
+    width: 40px;
+    height: 40px;
+  }
+
+  .pitch-row[data-count="4"] .pitch-pts-badge {
+    right: -4px;
+    min-width: 20px;
+    height: 18px;
+    padding: 0 4px;
+    font-size: 0.66rem;
+  }
+
+  .pitch-row[data-count="4"] .pitch-player-name {
+    font-size: 0.64rem;
+    padding: 2px 4px;
+  }
+
+  /* Ajuste dinámico para líneas con 5+ jugadores en móvil (ej. 4-5-1, 5-3-2, 5-4-1) */
+  .pitch-row[data-count="5"],
+  .pitch-row[data-count="6"] {
+    gap: 2px;
+  }
+
+  .pitch-row[data-count="5"] .pitch-avatar-wrap,
+  .pitch-row[data-count="6"] .pitch-avatar-wrap {
+    width: 39px;
+    height: 39px;
+  }
+
+  .pitch-row[data-count="5"] .pitch-avatar-wrap img,
+  .pitch-row[data-count="6"] .pitch-avatar-wrap img {
+    width: 35px;
+    height: 35px;
+  }
+
+  .pitch-row[data-count="5"] .pitch-pts-badge,
+  .pitch-row[data-count="6"] .pitch-pts-badge {
+    right: -3px;
+    bottom: -3px;
+    min-width: 19px;
+    height: 17px;
+    padding: 0 4px;
+    font-size: 0.63rem;
+    border-width: 1.5px;
+  }
+
+  .pitch-row[data-count="5"] .pitch-player-name,
+  .pitch-row[data-count="6"] .pitch-player-name {
+    font-size: 0.58rem;
+    padding: 2px 3px;
+    margin-top: 5px;
+  }
+
+  .pitch-row[data-count="5"] .pitch-player-owner,
+  .pitch-row[data-count="6"] .pitch-player-owner {
+    font-size: 0.54rem;
   }
 
   .h2h-scoreboard {

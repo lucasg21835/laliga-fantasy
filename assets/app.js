@@ -1278,7 +1278,7 @@
       <div class="pitch-box-top" aria-hidden="true"></div>
       <div class="pitch-box-bottom" aria-hidden="true"></div>
       ${rows
-        .map((r) => `<div class="pitch-row">${r.map(renderPlayerCard).join("")}</div>`)
+        .map((r) => `<div class="pitch-row" data-count="${r.length}">${r.map(renderPlayerCard).join("")}</div>`)
         .join("")}
     `;
   }

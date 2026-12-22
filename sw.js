@@ -1,7 +1,7 @@
 // Service Worker ligero (Network-First) para hacer la web instalable como App (PWA)
 // Siempre prioriza datos frescos de red para que datos.json y las apuestas estén al día.
 
-const CACHE_NAME = "laliga-fantasy-pwa-v8";
+const CACHE_NAME = "laliga-fantasy-pwa-v9";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
