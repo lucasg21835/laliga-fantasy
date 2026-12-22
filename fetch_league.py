@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
 import json
 import os
@@ -624,12 +625,22 @@ def list_leagues(client: FantasyClient) -> int:
     return 0
 
 
+POSITION_LABELS = {
+    1: "POR",
+    2: "DEF",
+    3: "MED",
+    4: "DEL",
+    5: "ENT",
+}
+
+
 def detect_league_name_and_week(
     client: FantasyClient, league_id: str
-) -> tuple[str, int]:
-    """Obtiene el nombre de la liga y la jornada actual si la API la expone."""
+) -> tuple[str, int, dict[str, Any] | None]:
+    """Obtiene el nombre de la liga, la jornada jugada y los datos de la próxima jornada."""
     league_name = f"Liga {league_id}"
     current_week = 0
+    next_week_info: dict[str, Any] | None = None
 
     _, leagues_payload = client.get_first_working(
         [
@@ -666,7 +677,219 @@ def detect_league_name_and_week(
         elif week_num > 0:
             current_week = max(current_week, week_num)
 
-    return league_name, current_week
+        if week_num > 0 or week_payload.get("openingWeekDate"):
+            next_week_info = {
+                "numero": week_num,
+                "en_vivo": is_live,
+                "apertura_iso": str(week_payload.get("openingWeekDate") or ""),
+                "cierre_iso": str(week_payload.get("closingWeekDate") or ""),
+            }
+
+    return league_name, current_week, next_week_info
+
+
+def extract_player_image(pm: dict[str, Any]) -> str:
+    images = pm.get("images")
+    if isinstance(images, dict):
+        transparent = images.get("transparent")
+        if isinstance(transparent, dict) and transparent.get("256x256"):
+            return str(transparent["256x256"])
+        if isinstance(images.get("beat"), dict) and images["beat"].get("256x256"):
+            return str(images["beat"]["256x256"])
+    if pm.get("image"):
+        return str(pm["image"])
+    return ""
+
+
+def fetch_squads_by_team(
+    client: FantasyClient, league_id: str
+) -> dict[str, list[dict[str, Any]]]:
+    """Descarga la plantilla actual de cada equipo (jugadores, puntos, valor y cláusula)."""
+    print("👕 Descargando plantillas actuales de los equipos...")
+    _, payload = client.get_first_working(
+        [
+            cmp(f"/leagues/{league_id}/teams?x-lang=es"),
+            f"/api/v4/leagues/{league_id}/teams?x-lang=es",
+        ]
+    )
+    teams = extract_list(payload)
+    squads: dict[str, list[dict[str, Any]]] = {}
+
+    for t in teams:
+        if not isinstance(t, dict):
+            continue
+        team_id = str(t.get("id") or "")
+        if not team_id:
+            continue
+        raw_players = t.get("players") or []
+        parsed_players: list[dict[str, Any]] = []
+        for p in raw_players:
+            if not isinstance(p, dict):
+                continue
+            pm = p.get("playerMaster") if isinstance(p.get("playerMaster"), dict) else p
+            pos_id = to_int(pm.get("positionId"), 0)
+            parsed_players.append(
+                {
+                    "id": str(pm.get("id") or ""),
+                    "nombre": str(pm.get("nickname") or pm.get("name") or "Jugador").strip(),
+                    "nombre_completo": str(pm.get("name") or pm.get("nickname") or "Jugador").strip(),
+                    "posicion_id": pos_id,
+                    "posicion": POSITION_LABELS.get(pos_id, "JUG"),
+                    "puntos": to_int(pm.get("points"), 0),
+                    "media": round(to_number(pm.get("averagePoints"), 0.0), 1),
+                    "valor": to_int(pm.get("marketValue"), 0),
+                    "clausula": to_int(p.get("buyoutClause"), 0),
+                    "estado": str(pm.get("playerStatus") or "ok"),
+                    "imagen": extract_player_image(pm),
+                }
+            )
+        parsed_players.sort(key=lambda x: (x["posicion_id"] or 99, -x["valor"], -x["puntos"]))
+        squads[team_id] = parsed_players
+
+    print(f"   ✓ Plantillas descargadas ({len(squads)} equipos)")
+    return squads
+
+
+def fetch_market_activity(
+    client: FantasyClient,
+    league_id: str,
+    standings: list[dict[str, Any]],
+    max_pages: int = 25,
+) -> dict[str, Any]:
+    """Descarga el historial de fichajes, ventas y clausulazos de la liga."""
+    print("🔄 Descargando muro de fichajes y clausulazos...")
+    user_map: dict[str, dict[str, str]] = {}
+    summary: dict[str, dict[str, Any]] = {}
+    for team in standings:
+        uid = str(team["usuario_id"])
+        tid = str(team["equipo_id"])
+        user_map[uid] = {"manager": team["manager"], "equipo_id": tid}
+        summary[tid] = {
+            "equipo_id": tid,
+            "manager": team["manager"],
+            "clausulazos_hechos": 0,
+            "clausulazos_sufridos": 0,
+            "gastado_clausulas": 0,
+            "ingresado_clausulas": 0,
+            "fichajes_mercado": 0,
+            "ventas_mercado": 0,
+            "blindajes": 0,
+        }
+
+    # Mapa maestro de jugadores para resolver nombres e imágenes de movimientos pasados
+    _, players_payload = client.get_first_working([cmp("/players?x-lang=es")])
+    player_map: dict[str, dict[str, str]] = {}
+    for p in extract_list(players_payload):
+        if not isinstance(p, dict):
+            continue
+        pid = str(p.get("id") or "")
+        if not pid:
+            continue
+        player_map[pid] = {
+            "nombre": str(p.get("nickname") or p.get("name") or f"Jugador #{pid}").strip(),
+            "posicion": POSITION_LABELS.get(to_int(p.get("positionId"), 0), "JUG"),
+            "imagen": extract_player_image(p),
+        }
+
+    all_events: list[dict[str, Any]] = []
+    for page in range(max_pages):
+        raw_page = client.get_json(
+            cmp(f"/leagues/{league_id}/activity/{page}?x-lang=es"),
+            allow_not_found=True,
+        )
+        items = extract_list(raw_page)
+        if not items:
+            break
+        all_events.extend(it for it in items if isinstance(it, dict))
+        time.sleep(0.08)
+
+    movements: list[dict[str, Any]] = []
+    record_buyout: dict[str, Any] | None = None
+    total_clausulazos = 0
+    total_fichajes = 0
+    total_ventas = 0
+
+    for ev in all_events:
+        at = to_int(ev.get("activityTypeId"), -1)
+        if at not in (1, 31, 33, 4):
+            continue
+
+        u1_id = str(ev.get("user1Id") or "")
+        u2_id = str(ev.get("user2Id") or "")
+        u1 = user_map.get(u1_id, {"manager": f"Mánager {u1_id}" if u1_id else "", "equipo_id": ""})
+        u2 = user_map.get(u2_id, {"manager": f"Mánager {u2_id}" if u2_id else "", "equipo_id": ""})
+        pid = str(ev.get("playerMasterId") or "")
+        pinfo = player_map.get(pid, {"nombre": f"Jugador #{pid}", "posicion": "JUG", "imagen": ""})
+        amount = to_int(ev.get("amount"), 0)
+        fecha = str(ev.get("createdAt") or "")
+
+        if at == 1:
+            tipo = "clausulazo"
+            total_clausulazos += 1
+            if u1["equipo_id"] in summary:
+                summary[u1["equipo_id"]]["clausulazos_hechos"] += 1
+                summary[u1["equipo_id"]]["gastado_clausulas"] += amount
+            if u2["equipo_id"] in summary:
+                summary[u2["equipo_id"]]["clausulazos_sufridos"] += 1
+                summary[u2["equipo_id"]]["ingresado_clausulas"] += amount
+            if record_buyout is None or amount > record_buyout["importe"]:
+                record_buyout = {
+                    "jugador": pinfo["nombre"],
+                    "posicion": pinfo["posicion"],
+                    "jugador_imagen": pinfo["imagen"],
+                    "comprador": u1["manager"],
+                    "vendedor": u2["manager"],
+                    "importe": amount,
+                    "fecha": fecha,
+                }
+        elif at == 31:
+            tipo = "fichaje"
+            total_fichajes += 1
+            if u1["equipo_id"] in summary:
+                summary[u1["equipo_id"]]["fichajes_mercado"] += 1
+        elif at == 33:
+            tipo = "venta"
+            total_ventas += 1
+            if u1["equipo_id"] in summary:
+                summary[u1["equipo_id"]]["ventas_mercado"] += 1
+        else:
+            tipo = "blindaje"
+            if u1["equipo_id"] in summary:
+                summary[u1["equipo_id"]]["blindajes"] += 1
+
+        movements.append(
+            {
+                "tipo": tipo,
+                "fecha": fecha,
+                "comprador": u1["manager"],
+                "comprador_id": u1["equipo_id"],
+                "vendedor": u2["manager"] if at == 1 else "Mercado",
+                "vendedor_id": u2["equipo_id"] if at == 1 else "",
+                "jugador": pinfo["nombre"],
+                "posicion": pinfo["posicion"],
+                "jugador_imagen": pinfo["imagen"],
+                "importe": amount,
+            }
+        )
+
+    movements.sort(key=lambda m: m["fecha"], reverse=True)
+    resumen_lista = sorted(
+        summary.values(),
+        key=lambda x: (-x["clausulazos_hechos"], -x["gastado_clausulas"]),
+    )
+
+    print(
+        f"   ✓ Actividad procesada ({total_clausulazos} clausulazos, "
+        f"{total_fichajes} fichajes, {total_ventas} ventas)"
+    )
+    return {
+        "total_clausulazos": total_clausulazos,
+        "total_fichajes": total_fichajes,
+        "total_ventas": total_ventas,
+        "clausulazo_record": record_buyout,
+        "resumen_managers": resumen_lista,
+        "ultimos_movimientos": movements[:80],
+    }
 
 
 def fetch_team_value_fallback(
@@ -697,6 +920,126 @@ def fetch_team_value_fallback(
             total += to_int(master.get("marketValue") or p.get("marketValue") or 0)
         return total
     return 0
+
+
+def lookup_historical_value(
+    history: list[tuple[str, int]], target_date: str, fallback: int
+) -> int:
+    """Devuelve el marketValue de un jugador en target_date (YYYY-MM-DD) o el día previo más cercano."""
+    if not history:
+        return fallback
+    if not target_date:
+        return history[-1][1]
+    best_val: int | None = None
+    for date_str, val in history:
+        if date_str <= target_date:
+            best_val = val
+        else:
+            break
+    if best_val is not None:
+        return best_val
+    # Si la fecha de la jornada es anterior al primer registro, usar el primer valor conocido
+    return history[0][1]
+
+
+def fetch_weekly_xi_values(
+    client: FantasyClient,
+    standings: list[dict[str, Any]],
+    jornadas: list[int],
+) -> tuple[dict[str, dict[int, int]], dict[str, dict[int, int]]]:
+    """
+    Para cada equipo y jornada jugada, descarga el 11 titular alineado y calcula
+    su valor histórico real en la fecha exacta de esa jornada.
+    Devuelve (valor_xi_por_equipo, num_titulares_por_equipo).
+    """
+    if not jornadas or not standings:
+        return {}, {}
+
+    print("📐 Calculando valor histórico del 11 titular en cada jornada...")
+
+    # 1. Descargar alineaciones por (equipo_id, jornada) en paralelo
+    tasks = [(team["equipo_id"], wk) for team in standings for wk in jornadas]
+    lineup_records: dict[tuple[str, int], dict[str, Any]] = {}
+    unique_player_ids: set[str] = set()
+
+    def _fetch_one_lineup(team_id: str, wk: int) -> tuple[str, int, Any]:
+        data = client.get_json(
+            cmp(f"/teams/{team_id}/lineup/week/{wk}?x-lang=es"),
+            allow_not_found=True,
+        )
+        return team_id, wk, data
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futures = [pool.submit(_fetch_one_lineup, tid, wk) for tid, wk in tasks]
+        for fut in as_completed(futures):
+            tid, wk, data = fut.result()
+            if not isinstance(data, dict):
+                continue
+            formation = data.get("formation") or {}
+            starters: list[tuple[str, int]] = []
+            for line_key in ("goalkeeper", "defender", "midfield", "striker"):
+                for p in formation.get(line_key) or []:
+                    if not isinstance(p, dict):
+                        continue
+                    pm = p.get("playerMaster") if isinstance(p.get("playerMaster"), dict) else p
+                    pid = str(pm.get("id") or "")
+                    fallback_mv = to_int(pm.get("marketValue"), 0)
+                    if pid:
+                        unique_player_ids.add(pid)
+                    starters.append((pid, fallback_mv))
+            snap = str(data.get("teamSnapshotTookOn") or "")
+            snap_date = snap[:10] if len(snap) >= 10 else ""
+            lineup_records[(tid, wk)] = {
+                "date": snap_date,
+                "starters": starters,
+                "fallback_team_value": to_int(data.get("teamValue"), 0),
+            }
+
+    # 2. Descargar historial diario de marketValue para todos los jugadores alineados
+    player_histories: dict[str, list[tuple[str, int]]] = {}
+
+    def _fetch_player_mv(pid: str) -> tuple[str, list[tuple[str, int]]]:
+        raw = client.get_json(
+            cmp(f"/player/{pid}/market-value?x-lang=es"),
+            allow_not_found=True,
+        )
+        rows: list[tuple[str, int]] = []
+        if isinstance(raw, list):
+            for entry in raw:
+                if not isinstance(entry, dict):
+                    continue
+                dstr = str(entry.get("date") or "")[:10]
+                mv = to_int(entry.get("marketValue"), 0)
+                if dstr and mv > 0:
+                    rows.append((dstr, mv))
+            rows.sort(key=lambda x: x[0])
+        return pid, rows
+
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        futures = [pool.submit(_fetch_player_mv, pid) for pid in unique_player_ids]
+        for fut in as_completed(futures):
+            pid, rows = fut.result()
+            player_histories[pid] = rows
+
+    # 3. Sumar el valor histórico del 11 titular en cada jornada
+    xi_values: dict[str, dict[int, int]] = {t["equipo_id"]: {} for t in standings}
+    xi_counts: dict[str, dict[int, int]] = {t["equipo_id"]: {} for t in standings}
+
+    for (tid, wk), rec in lineup_records.items():
+        starters = rec["starters"]
+        snap_date = rec["date"]
+        total_xi_val = 0
+        for pid, fallback_mv in starters:
+            hist = player_histories.get(pid, [])
+            total_xi_val += lookup_historical_value(hist, snap_date, fallback_mv)
+        xi_values.setdefault(tid, {})[wk] = total_xi_val
+        xi_counts.setdefault(tid, {})[wk] = len(starters)
+
+    print(
+        f"   ✓ 11 titulares procesados ({len(lineup_records)} alineaciones, "
+        f"{len(unique_player_ids)} jugadores históricos)"
+    )
+    return xi_values, xi_counts
 
 
 def fetch_weekly_rankings(
@@ -742,7 +1085,7 @@ def fetch_weekly_rankings(
 def build_datos_json(client: FantasyClient, league_id: str) -> dict[str, Any]:
     """Construye la estructura limpia y completa que consumirá la web."""
     print(f"🏟️  Conectando con la liga {league_id}...")
-    league_name, current_week = detect_league_name_and_week(client, league_id)
+    league_name, current_week, next_week_info = detect_league_name_and_week(client, league_id)
     print(f"📋 Liga detectada: {league_name}")
 
     used_path, ranking_payload = client.get_first_working(
@@ -779,8 +1122,12 @@ def build_datos_json(client: FantasyClient, league_id: str) -> dict[str, Any]:
                 team["valor_plantilla"] = val
             time.sleep(0.12)
 
+    squads_by_team = fetch_squads_by_team(client, league_id)
+    mercado = fetch_market_activity(client, league_id, standings)
+
     weekly = fetch_weekly_rankings(client, league_id, current_week)
     jornadas = sorted(weekly.keys())
+    xi_values_by_team, xi_counts_by_team = fetch_weekly_xi_values(client, standings, jornadas)
 
     points_by_team: dict[str, dict[int, int]] = {}
     points_by_name: dict[str, dict[int, int]] = {}
@@ -798,14 +1145,40 @@ def build_datos_json(client: FantasyClient, league_id: str) -> dict[str, Any]:
             or points_by_name.get(team["manager"].lower())
             or {}
         )
+        team_xi_vals = xi_values_by_team.get(team["equipo_id"], {})
+        team_xi_counts = xi_counts_by_team.get(team["equipo_id"], {})
+
         puntos_por_jornada: dict[str, int] = {}
         puntos_acumulados: dict[str, int] = {}
+        valor_xi_por_jornada: dict[str, int] = {}
+        eficiencia_por_jornada: dict[str, float] = {}
         acumulado = 0
+        sum_pts_con_xi = 0
+        sum_val_xi = 0
+        jornadas_con_xi = 0
+
         for j in jornadas:
             pts = int(team_weeks.get(j, 0))
+            xi_val = int(team_xi_vals.get(j, 0))
             acumulado += pts
             puntos_por_jornada[str(j)] = pts
             puntos_acumulados[str(j)] = acumulado
+            valor_xi_por_jornada[str(j)] = xi_val
+
+            if xi_val > 0 and team_xi_counts.get(j, 0) > 0:
+                eficiencia_por_jornada[str(j)] = round(pts / (xi_val / 10_000_000), 2)
+                sum_pts_con_xi += pts
+                sum_val_xi += xi_val
+                jornadas_con_xi += 1
+            else:
+                eficiencia_por_jornada[str(j)] = 0.0
+
+        valor_medio_xi = int(round(sum_val_xi / jornadas_con_xi)) if jornadas_con_xi else 0
+        eficiencia_xi_temporada = (
+            round(sum_pts_con_xi / (sum_val_xi / 10_000_000), 2)
+            if sum_val_xi > 0
+            else 0.0
+        )
 
         ultima_jornada_pts = (
             puntos_por_jornada.get(str(jornadas[-1]), 0) if jornadas else 0
@@ -818,6 +1191,7 @@ def build_datos_json(client: FantasyClient, league_id: str) -> dict[str, Any]:
         )
         mejor_jornada = max(valores_jornadas) if valores_jornadas else 0
         pos_anterior = team.get("posicion_anterior", pos)
+        plantilla = squads_by_team.get(team["equipo_id"], [])
 
         clasificacion_final.append(
             {
@@ -830,11 +1204,17 @@ def build_datos_json(client: FantasyClient, league_id: str) -> dict[str, Any]:
                 "avatar": team["avatar"],
                 "puntos_totales": team["puntos"],
                 "valor_plantilla": team["valor_plantilla"],
+                "valor_medio_xi": valor_medio_xi,
+                "eficiencia_xi": eficiencia_xi_temporada,
                 "puntos_ultima_jornada": ultima_jornada_pts,
                 "media_por_jornada": media_jornada,
                 "mejor_jornada": mejor_jornada,
+                "num_jugadores": len(plantilla),
+                "plantilla": plantilla,
                 "puntos_por_jornada": puntos_por_jornada,
                 "puntos_acumulados": puntos_acumulados,
+                "valor_xi_por_jornada": valor_xi_por_jornada,
+                "eficiencia_por_jornada": eficiencia_por_jornada,
             }
         )
 
@@ -845,9 +1225,11 @@ def build_datos_json(client: FantasyClient, league_id: str) -> dict[str, Any]:
             "actualizado_en": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "ultima_jornada": jornadas[-1] if jornadas else current_week,
             "total_participantes": len(clasificacion_final),
+            "proxima_jornada": next_week_info,
         },
         "jornadas": jornadas,
         "clasificacion": clasificacion_final,
+        "mercado": mercado,
     }
 
 

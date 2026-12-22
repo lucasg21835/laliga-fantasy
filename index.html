@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LaLiga Fantasy — Clasificación y Estadísticas</title>
-  <meta name="description" content="Panel autónomo de clasificación, evolución por jornada y valor de plantilla de nuestra liga privada de LaLiga Fantasy." />
+  <meta name="description" content="Panel autónomo de clasificación, plantillas, mercado, cara a cara, trofeos y bote de nuestra liga privada de LaLiga Fantasy." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -17,20 +17,37 @@
   <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
 
   <div class="container">
-    <!-- Cabecera principal -->
+    <!-- Cabecera principal con cuenta atrás y botón WhatsApp -->
     <header class="hero">
-      <div class="hero-top">
-        <span class="badge-live">
-          <span class="dot"></span>
-          LALIGA FANTASY
-        </span>
-        <span id="meta-jornada" class="badge-pill">Jornada —</span>
+      <div class="hero-main">
+        <div class="hero-top">
+          <span class="badge-live">
+            <span class="dot"></span>
+            LALIGA FANTASY
+          </span>
+          <span id="meta-jornada" class="badge-pill">Jornada —</span>
+        </div>
+        <h1 id="liga-nombre" class="hero-title">Cargando liga...</h1>
+        <div class="hero-meta">
+          <span id="meta-participantes">Participantes: —</span>
+          <span class="sep">•</span>
+          <span id="meta-actualizado">Actualizado: —</span>
+        </div>
       </div>
-      <h1 id="liga-nombre" class="hero-title">Cargando liga...</h1>
-      <div class="hero-meta">
-        <span id="meta-participantes">Participantes: —</span>
-        <span class="sep">•</span>
-        <span id="meta-actualizado">Actualizado: —</span>
+
+      <div class="hero-actions">
+        <!-- Idea 7: Cuenta atrás próxima jornada -->
+        <div id="countdown-card" class="countdown-card hidden" aria-live="polite">
+          <div id="countdown-label" class="countdown-label">⏳ Próxima jornada</div>
+          <div id="countdown-timer" class="countdown-timer">—</div>
+          <div id="countdown-date" class="countdown-sub">—</div>
+        </div>
+
+        <!-- Idea 5: Botón resumen WhatsApp -->
+        <button type="button" id="btn-whatsapp" class="whatsapp-btn">
+          <span>📲</span>
+          <span id="btn-whatsapp-text">Copiar resumen WhatsApp</span>
+        </button>
       </div>
     </header>
 
@@ -64,12 +81,12 @@
       </article>
     </section>
 
-    <!-- Tabla de clasificación general -->
+    <!-- Tabla de clasificación general (con Idea 1: Estado de forma + Idea 8: Ver plantilla al pulsar) -->
     <section class="card section-card" aria-labelledby="titulo-clasificacion">
       <div class="section-header">
         <div>
           <h2 id="titulo-clasificacion" class="section-title">Clasificación general</h2>
-          <p class="section-subtitle">Pulsa en cualquier columna para ordenar</p>
+          <p class="section-subtitle">Pulsa en un mánager para ver su plantilla 👕 · Pulsa en una columna para ordenar</p>
         </div>
         <div class="jornada-filter">
           <label for="selector-jornada">Ver jornada:</label>
@@ -87,6 +104,7 @@
               <th class="col-manager">Mánager</th>
               <th class="col-num sortable active-sort" data-sort="puntos_totales">Puntos</th>
               <th class="col-num sortable" data-sort="jornada_sel" id="th-jornada">J—</th>
+              <th class="col-num sortable" data-sort="forma_reciente" title="Media de las últimas 5 jornadas">Forma (5J)</th>
               <th class="col-num sortable hide-sm" data-sort="media_por_jornada">Media</th>
               <th class="col-num sortable hide-sm" data-sort="mejor_jornada">Mejor J.</th>
               <th class="col-num sortable" data-sort="valor_plantilla">Valor plantilla</th>
@@ -94,7 +112,7 @@
           </thead>
           <tbody id="tabla-clasificacion">
             <tr>
-              <td colspan="7" class="loading-cell">Cargando datos de la liga...</td>
+              <td colspan="8" class="loading-cell">Cargando datos de la liga...</td>
             </tr>
           </tbody>
         </table>
@@ -153,6 +171,117 @@
           <canvas id="chart-jornada"></canvas>
         </div>
       </article>
+    </section>
+
+    <!-- Idea 3: Eficiencia calidad/precio -->
+    <section class="card section-card" aria-labelledby="titulo-eficiencia">
+      <div class="section-header compact">
+        <div>
+          <h2 id="titulo-eficiencia" class="section-title">🧠 Eficiencia calidad/precio del 11 titular</h2>
+          <p id="subtitulo-eficiencia" class="section-subtitle">Puntos por cada 10 M€ del valor histórico real del 11 alineado cada jornada <span class="rule-note">(solo mánagers activos)</span></p>
+        </div>
+        <div class="segmented-control compact-seg" id="efficiency-mode-control" role="tablist" aria-label="Periodo de eficiencia">
+          <button type="button" class="seg-btn active" data-eff-mode="temporada" role="tab" aria-selected="true">Temporada</button>
+          <button type="button" class="seg-btn" data-eff-mode="jornada" role="tab" aria-selected="false" id="btn-eff-jornada">Jornada —</button>
+        </div>
+      </div>
+      <div class="chart-box chart-box-sm">
+        <canvas id="chart-eficiencia"></canvas>
+      </div>
+    </section>
+
+    <!-- Idea 4: Sala de Trofeos y Récords -->
+    <section class="card section-card" aria-labelledby="titulo-trofeos">
+      <div class="section-header compact">
+        <div>
+          <h2 id="titulo-trofeos" class="section-title">🏆 Sala de Trofeos y Récords</h2>
+          <p class="section-subtitle">Hall of Fame &amp; Shame automático de toda la temporada</p>
+        </div>
+      </div>
+      <div id="trophy-grid" class="trophy-grid"></div>
+    </section>
+
+    <!-- Idea 2: Comparador Cara a Cara (1 vs 1) -->
+    <section class="card section-card" aria-labelledby="titulo-h2h">
+      <div class="section-header">
+        <div>
+          <h2 id="titulo-h2h" class="section-title">⚔️ Comparador Cara a Cara</h2>
+          <p class="section-subtitle">Enfrentamiento directo jornada a jornada entre dos mánagers</p>
+        </div>
+        <div class="h2h-selectors">
+          <select id="h2h-select-a" aria-label="Primer mánager"></select>
+          <span class="vs-pill">VS</span>
+          <select id="h2h-select-b" aria-label="Segundo mánager"></select>
+        </div>
+      </div>
+
+      <div id="h2h-scoreboard" class="h2h-scoreboard"></div>
+      <div id="h2h-stats" class="h2h-stats-grid"></div>
+      <div class="chart-box chart-box-sm">
+        <canvas id="chart-h2h"></canvas>
+      </div>
+    </section>
+
+    <!-- Idea 9: Muro de fichajes y clausulazos -->
+    <section id="market-section" class="card section-card" aria-labelledby="titulo-mercado">
+      <div class="section-header">
+        <div>
+          <h2 id="titulo-mercado" class="section-title">🔄 Muro de fichajes y clausulazos</h2>
+          <p id="subtitulo-mercado" class="section-subtitle">Historial de robos, fichajes y movimientos de la liga</p>
+        </div>
+      </div>
+
+      <div id="record-buyout-banner" class="record-buyout-banner hidden"></div>
+
+      <div class="fines-block">
+        <h3 class="subsection-title">Ranking de clausulazos de la temporada</h3>
+        <div class="table-wrap">
+          <table class="standings-table market-ranking-table">
+            <thead>
+              <tr>
+                <th class="col-manager">Mánager</th>
+                <th class="col-num">⚡ Hechos</th>
+                <th class="col-num">🎯 Sufridos</th>
+                <th class="col-num hide-sm">Gastado</th>
+                <th class="col-num hide-sm">Ingresado</th>
+                <th class="col-num">Fichajes / Ventas</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-clausulazos">
+              <tr>
+                <td colspan="6" class="loading-cell">Cargando actividad...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="fines-block">
+        <div class="breakdown-header">
+          <div>
+            <h3 class="subsection-title">Últimos movimientos</h3>
+            <p class="section-subtitle">Filtra por tipo de operación o por mánager</p>
+          </div>
+          <div class="market-controls">
+            <div class="segmented-control compact-seg" id="market-type-filter" role="tablist" aria-label="Filtrar tipo de movimiento">
+              <button type="button" class="seg-btn active" data-type="todos">Todos</button>
+              <button type="button" class="seg-btn" data-type="clausulazo">⚡ Clausulazos</button>
+              <button type="button" class="seg-btn" data-type="fichaje">📥 Fichajes</button>
+              <button type="button" class="seg-btn" data-type="venta">📤 Ventas</button>
+            </div>
+            <div class="jornada-filter">
+              <select id="filtro-mercado-manager" aria-label="Filtrar movimientos por mánager">
+                <option value="todos">Todos los mánagers</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="market-feed" class="market-feed"></div>
+        <div class="market-more-wrap">
+          <button type="button" id="btn-market-more" class="mini-btn hidden">Ver más movimientos</button>
+        </div>
+      </div>
     </section>
 
     <!-- Sección de bote / multas económicas por jornada -->
@@ -231,6 +360,24 @@
     <footer class="footer">
       <p>Web estática autónoma · Datos cargados únicamente desde <code>datos.json</code></p>
     </footer>
+  </div>
+
+  <!-- Idea 8: Modal de Ficha de Plantilla -->
+  <div id="squad-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-manager-name">
+    <div class="modal-dialog card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span id="modal-avatar" class="avatar"></span>
+          <div>
+            <h2 id="modal-manager-name" class="modal-title">Plantilla</h2>
+            <p id="modal-manager-meta" class="section-subtitle">—</p>
+          </div>
+        </div>
+        <button type="button" id="modal-close" class="modal-close-btn" aria-label="Cerrar ficha">✕</button>
+      </div>
+      <div id="modal-summary-pills" class="modal-summary-pills"></div>
+      <div id="modal-players-list" class="modal-players-list"></div>
+    </div>
   </div>
 </body>
 </html>
