@@ -1,0 +1,25 @@
+# Archivos de credenciales locales (NUNCA subir a GitHub)
+.env
+.env.local
+.env.*.local
+!.env.example
+.pkce.json
+tokens.json
+
+# Archivos temporales de Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+
+# Archivos de depuración local (por si los usamos para diagnosticar)
+debug_*.json
+
+# Archivos del sistema operativo y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

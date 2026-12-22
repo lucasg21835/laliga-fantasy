@@ -1,0 +1,47 @@
+name: Actualizar datos de LaLiga Fantasy
+
+on:
+  # Se ejecuta automáticamente todos los días a las 07:00 UTC (08:00/09:00 hora España)
+  schedule:
+    - cron: "0 7 * * *"
+  # Permite ejecutarlo a mano en cualquier momento desde la pestaña "Actions" de GitHub
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: actualizar-laliga-fantasy
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    name: Descargar clasificación y actualizar datos.json
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Ejecutar fetch_league.py
+        env:
+          LEAGUE_ID: ${{ secrets.LEAGUE_ID }}
+          LALIGA_REFRESH_TOKEN: ${{ secrets.LALIGA_REFRESH_TOKEN }}
+        run: python fetch_league.py
+
+      - name: Guardar y publicar cambios en datos.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add datos.json
+          if git diff --staged --quiet; then
+            echo "No hay cambios nuevos en datos.json."
+          else
+            git commit -m "Actualización automática de datos.json"
+            git push
+          fi

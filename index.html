@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LaLiga Fantasy — Clasificación y Estadísticas</title>
+  <meta name="description" content="Panel autónomo de clasificación, evolución por jornada y valor de plantilla de nuestra liga privada de LaLiga Fantasy." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <div class="container">
+    <!-- Cabecera principal -->
+    <header class="hero">
+      <div class="hero-top">
+        <span class="badge-live">
+          <span class="dot"></span>
+          LALIGA FANTASY
+        </span>
+        <span id="meta-jornada" class="badge-pill">Jornada —</span>
+      </div>
+      <h1 id="liga-nombre" class="hero-title">Cargando liga...</h1>
+      <div class="hero-meta">
+        <span id="meta-participantes">Participantes: —</span>
+        <span class="sep">•</span>
+        <span id="meta-actualizado">Actualizado: —</span>
+      </div>
+    </header>
+
+    <!-- Aviso de error (oculto por defecto) -->
+    <div id="error-banner" class="error-banner hidden" role="alert"></div>
+
+    <!-- Tarjetas de resumen rápido (KPIs) -->
+    <section class="kpi-grid" aria-label="Resumen de la liga">
+      <article class="card kpi-card kpi-gold">
+        <div class="kpi-label">🏆 Líder actual</div>
+        <div id="kpi-lider-nombre" class="kpi-value">—</div>
+        <div id="kpi-lider-sub" class="kpi-sub">—</div>
+      </article>
+
+      <article class="card kpi-card kpi-coral">
+        <div class="kpi-label">🔥 MVP última jornada</div>
+        <div id="kpi-mvp-nombre" class="kpi-value">—</div>
+        <div id="kpi-mvp-sub" class="kpi-sub">—</div>
+      </article>
+
+      <article class="card kpi-card kpi-emerald">
+        <div class="kpi-label">💎 Plantilla más valiosa</div>
+        <div id="kpi-valor-nombre" class="kpi-value">—</div>
+        <div id="kpi-valor-sub" class="kpi-sub">—</div>
+      </article>
+
+      <article class="card kpi-card kpi-blue">
+        <div class="kpi-label">⚡ Récord de jornada</div>
+        <div id="kpi-record-nombre" class="kpi-value">—</div>
+        <div id="kpi-record-sub" class="kpi-sub">—</div>
+      </article>
+    </section>
+
+    <!-- Tabla de clasificación general -->
+    <section class="card section-card" aria-labelledby="titulo-clasificacion">
+      <div class="section-header">
+        <div>
+          <h2 id="titulo-clasificacion" class="section-title">Clasificación general</h2>
+          <p class="section-subtitle">Pulsa en cualquier columna para ordenar</p>
+        </div>
+        <div class="jornada-filter">
+          <label for="selector-jornada">Ver jornada:</label>
+          <select id="selector-jornada" aria-label="Seleccionar jornada">
+            <option value="ultima">Última</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="standings-table">
+          <thead>
+            <tr>
+              <th class="col-pos sortable" data-sort="posicion" title="Ordenar por posición">#</th>
+              <th class="col-manager">Mánager</th>
+              <th class="col-num sortable active-sort" data-sort="puntos_totales">Puntos</th>
+              <th class="col-num sortable" data-sort="jornada_sel" id="th-jornada">J—</th>
+              <th class="col-num sortable hide-sm" data-sort="media_por_jornada">Media</th>
+              <th class="col-num sortable hide-sm" data-sort="mejor_jornada">Mejor J.</th>
+              <th class="col-num sortable" data-sort="valor_plantilla">Valor plantilla</th>
+            </tr>
+          </thead>
+          <tbody id="tabla-clasificacion">
+            <tr>
+              <td colspan="7" class="loading-cell">Cargando datos de la liga...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Gráfica principal: evolución de puntos -->
+    <section class="card section-card" aria-labelledby="titulo-evolucion">
+      <div class="section-header">
+        <div>
+          <h2 id="titulo-evolucion" class="section-title">Evolución por jornada</h2>
+          <p id="subtitulo-evolucion" class="section-subtitle">Puntos acumulados a lo largo de la temporada</p>
+        </div>
+        <div class="segmented-control" role="tablist" aria-label="Modo de gráfica de evolución">
+          <button type="button" class="seg-btn active" data-mode="acumulados" role="tab" aria-selected="true">Acumulados</button>
+          <button type="button" class="seg-btn" data-mode="jornada" role="tab" aria-selected="false">Por jornada</button>
+          <button type="button" class="seg-btn" data-mode="posicion" role="tab" aria-selected="false">Posición</button>
+        </div>
+      </div>
+
+      <div class="chart-toolbar">
+        <div id="manager-chips" class="manager-chips" aria-label="Filtrar mánagers en la gráfica"></div>
+        <div class="chip-actions">
+          <button type="button" id="btn-todos" class="mini-btn">Todos</button>
+          <button type="button" id="btn-top3" class="mini-btn">Top 3</button>
+        </div>
+      </div>
+
+      <div class="chart-box chart-box-lg">
+        <canvas id="chart-evolucion"></canvas>
+      </div>
+    </section>
+
+    <!-- Gráficas secundarias: Valor de plantilla y Puntos de la jornada seleccionada -->
+    <section class="two-col-grid">
+      <article class="card section-card" aria-labelledby="titulo-valor">
+        <div class="section-header compact">
+          <div>
+            <h2 id="titulo-valor" class="section-title">Valor de plantilla</h2>
+            <p class="section-subtitle">Valor actual de mercado en millones de euros (M€)</p>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="chart-valor"></canvas>
+        </div>
+      </article>
+
+      <article class="card section-card" aria-labelledby="titulo-jornada-barras">
+        <div class="section-header compact">
+          <div>
+            <h2 id="titulo-jornada-barras" class="section-title">Puntos de la jornada</h2>
+            <p id="subtitulo-jornada-barras" class="section-subtitle">Comparativa de la última jornada disputada</p>
+          </div>
+        </div>
+        <div class="chart-box">
+          <canvas id="chart-jornada"></canvas>
+        </div>
+      </article>
+    </section>
+
+    <!-- Sección de bote / multas económicas por jornada -->
+    <section class="card section-card fines-section" aria-labelledby="titulo-multas">
+      <div class="section-header">
+        <div>
+          <h2 id="titulo-multas" class="section-title">💸 Bote y cuentas pendientes</h2>
+          <p class="section-subtitle">
+            Último de cada jornada: <strong>1,50 €</strong> · Penúltimo: <strong>0,50 €</strong> (en empates pagan todos).
+            <span class="rule-note">J1–J3 de iniciación excluidas · ALEXSZ___ excluido desde la J8 incluida.</span>
+          </p>
+        </div>
+        <div class="bote-total-pill" aria-label="Bote total acumulado">
+          <span class="bote-label">Bote acumulado</span>
+          <span id="bote-total-valor" class="bote-amount">0,00 €</span>
+        </div>
+      </div>
+
+      <!-- Recuento general por mánager -->
+      <div class="fines-block">
+        <h3 class="subsection-title">Recuento general por mánager</h3>
+        <div class="table-wrap">
+          <table class="standings-table fines-table">
+            <thead>
+              <tr>
+                <th class="col-manager">Mánager</th>
+                <th class="col-num">Último (1,50 €)</th>
+                <th class="col-num">Penúltimo (0,50 €)</th>
+                <th class="col-num">Total debe</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-multas-resumen">
+              <tr>
+                <td colspan="4" class="loading-cell">Calculando recuento...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Desglose jornada a jornada -->
+      <div class="fines-block fines-breakdown-block">
+        <div class="breakdown-header">
+          <div>
+            <h3 class="subsection-title">Desglose por jornadas</h3>
+            <p class="section-subtitle">A quién le tocó pagar en cada jornada disputada</p>
+          </div>
+          <div class="jornada-filter">
+            <label for="filtro-multas-manager">Filtrar mánager:</label>
+            <select id="filtro-multas-manager" aria-label="Filtrar desglose por mánager">
+              <option value="todos">Todos</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="standings-table breakdown-table">
+            <thead>
+              <tr>
+                <th class="col-jornada">Jornada</th>
+                <th>Último (1,50 €)</th>
+                <th>Penúltimo (0,50 €)</th>
+                <th class="col-num">Bote J.</th>
+              </tr>
+            </thead>
+            <tbody id="tabla-multas-jornadas">
+              <tr>
+                <td colspan="4" class="loading-cell">Cargando desglose...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Web estática autónoma · Datos cargados únicamente desde <code>datos.json</code></p>
+    </footer>
+  </div>
+</body>
+</html>
