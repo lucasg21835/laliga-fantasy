@@ -1210,26 +1210,36 @@ body.modal-open {
 }
 
 .achievements-leaderboard {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 16px;
 }
 
 .ach-lb-pill {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 12px;
-  border-radius: 10px;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 12px;
+  border-radius: 9px;
   border: 1px solid var(--border);
-  background: rgba(19, 21, 26, 0.78);
+  background: var(--bg-elevated);
   color: var(--text);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.ach-lb-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ach-lb-pill:hover {
@@ -1237,19 +1247,22 @@ body.modal-open {
 }
 
 .ach-lb-pill.active {
-  border-color: rgba(245, 158, 11, 0.65);
-  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(234, 179, 8, 0.65);
+  background: rgba(234, 179, 8, 0.14);
 }
 
 .ach-lb-count {
-  font-family: "Space Grotesk", "Inter", sans-serif;
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
   font-weight: 700;
-  color: #fde68a;
+  color: #fde047;
 }
 
 .ach-lb-count small {
   font-weight: 600;
-  opacity: 0.78;
+  opacity: 0.72;
 }
 
 .achievements-grid {
@@ -3483,6 +3496,20 @@ body.modal-open {
   .trophy-grid,
   .achievements-grid {
     grid-template-columns: 1fr;
+  }
+
+  .ach-lb-pill {
+    padding: 8px 10px;
+    gap: 6px;
+    font-size: 0.78rem;
+  }
+
+  .ach-lb-count {
+    font-size: 0.76rem;
+  }
+
+  .ach-lb-count small {
+    display: none;
   }
 
   .football-pitch {

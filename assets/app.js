@@ -153,6 +153,21 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
 
+  function isExcludedManager(teamOrObj) {
+    if (!teamOrObj) return false;
+    const tid = String(teamOrObj.equipo_id ?? teamOrObj.id ?? "");
+    if (tid && FINES_CONFIG.inactiveFromWeekById[tid]) return true;
+    const rawName = String(
+      teamOrObj.manager ?? teamOrObj.manager_name ?? teamOrObj.nombre ?? (typeof teamOrObj === "string" ? teamOrObj : "")
+    )
+      .trim()
+      .toUpperCase();
+    if (!rawName) return false;
+    return Object.keys(FINES_CONFIG.inactiveFromWeekByPrefix).some((prefix) =>
+      rawName.startsWith(prefix.toUpperCase())
+    );
+  }
+
   function getInactiveFromWeek(team) {
     const byId = FINES_CONFIG.inactiveFromWeekById[String(team.equipo_id)];
     if (byId) return byId;
@@ -1460,13 +1475,7 @@
   }
 
   function initAchievementsSection() {
-    const sel = document.getElementById("achievements-manager-select");
-    if (!sel) return;
-    sel.innerHTML = state.data.clasificacion
-      .map((t) => `<option value="${escapeHtml(t.equipo_id)}">${escapeHtml(t.manager)}</option>`)
-      .join("");
-    state.achievementsManagerId = state.data.clasificacion[0]?.equipo_id || null;
-    if (state.achievementsManagerId) sel.value = state.achievementsManagerId;
+    state.achievementsManagerId = null;
 
     // Leyenda visual del degradado de niveles 1 (amarillo) -> 9 (morado)
     const legendEl = document.getElementById("achievements-tier-legend");
@@ -1481,18 +1490,12 @@
       `;
     }
 
-    sel.addEventListener("change", () => {
-      state.achievementsManagerId = sel.value;
-      renderAchievementsSection();
-    });
-
     renderAchievementsSection();
   }
 
   function renderAchievementsSection() {
     const lbEl = document.getElementById("achievements-leaderboard");
     const gridEl = document.getElementById("achievements-grid");
-    const sel = document.getElementById("achievements-manager-select");
     if (!lbEl || !gridEl) return;
 
     const ranked = state.data.clasificacion
@@ -1517,7 +1520,7 @@
             class="ach-lb-pill ${String(r.team.equipo_id) === String(state.achievementsManagerId) ? "active" : ""}"
             data-ach-tid="${escapeHtml(r.team.equipo_id)}"
           >
-            <span>${escapeHtml(r.team.manager)}</span>
+            <span class="ach-lb-name">${escapeHtml(r.team.manager)}</span>
             <span class="ach-lb-count">⭐ ${r.totalLevels}/${r.maxLevels} <small>(${r.unlockedCount}/${r.total})</small></span>
           </button>
         `
@@ -1527,7 +1530,6 @@
     lbEl.querySelectorAll(".ach-lb-pill").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.achievementsManagerId = btn.dataset.achTid;
-        if (sel) sel.value = state.achievementsManagerId;
         renderAchievementsSection();
       });
     });
@@ -1672,8 +1674,8 @@
     // 4. Mejor eficiencia calidad/precio del 11 titular
     const effTop = getEfficiencyRanking("temporada")[0];
 
-    // 5. Rey del 1,50 € y 6. Rey del 0,50 €
-    const fines = state.finesResult?.summaryList || [];
+    // 5. Rey del 1,50 € y 6. Rey del 0,50 € (solo mánagers activos)
+    const fines = (state.finesResult?.summaryList || []).filter((r) => !isExcludedManager(r.team));
     const kingLast = [...fines].sort((a, b) => b.lastCount - a.lastCount || b.totalCents - a.totalCents)[0];
     const kingSecond = [...fines].sort((a, b) => b.secondCount - a.secondCount || b.totalCents - a.totalCents)[0];
 
@@ -2951,10 +2953,16 @@
       sbGet("combo_bets?select=*&order=created_at.desc&limit=80").catch(() => []),
     ]);
 
-    state.betting.wallets = Array.isArray(wallets) ? wallets : [];
+    state.betting.wallets = Array.isArray(wallets)
+      ? wallets.filter((w) => !isExcludedManager(w))
+      : [];
     state.betting.markets = Array.isArray(markets) ? markets : [];
-    state.betting.bets = Array.isArray(bets) ? bets : [];
-    state.betting.comboBets = Array.isArray(comboBets) ? comboBets : [];
+    state.betting.bets = Array.isArray(bets)
+      ? bets.filter((b) => !isExcludedManager(b))
+      : [];
+    state.betting.comboBets = Array.isArray(comboBets)
+      ? comboBets.filter((c) => !isExcludedManager(c))
+      : [];
 
     syncBetAuthUi();
     updateBettingNavBadge();
@@ -3785,6 +3793,48 @@
         throw new Error("El formato de datos.json no es válido.");
       }
 
+      // Guardar clasificación completa para el historial real del Bote (incluye a ALEXSZ___ hasta J7)
+      const rawClasificacion = [...data.clasificacion];
+      rawClasificacion.forEach((team, idx) => {
+        state.colors[team.equipo_id] = PALETTE[idx % PALETTE.length];
+      });
+
+      // Excluir a mánagers dados de baja (ALEXSZ___) del resto de estadísticas, gráficas y vistas
+      data.clasificacion = rawClasificacion
+        .filter((team) => !isExcludedManager(team))
+        .map((team, idx) => ({ ...team, posicion: idx + 1 }));
+      if (data.meta) {
+        data.meta.total_participantes = data.clasificacion.length;
+      }
+      if (data.mercado) {
+        if (Array.isArray(data.mercado.resumen_managers)) {
+          data.mercado.resumen_managers = data.mercado.resumen_managers.filter(
+            (r) => !isExcludedManager(r)
+          );
+        }
+        if (Array.isArray(data.mercado.ultimos_movimientos)) {
+          data.mercado.ultimos_movimientos = data.mercado.ultimos_movimientos.filter(
+            (m) =>
+              !isExcludedManager({ equipo_id: m.comprador_id, manager: m.comprador }) &&
+              !isExcludedManager({ equipo_id: m.vendedor_id, manager: m.vendedor })
+          );
+        }
+        if (
+          data.mercado.clausulazo_record &&
+          (isExcludedManager(data.mercado.clausulazo_record.comprador) ||
+            isExcludedManager(data.mercado.clausulazo_record.vendedor))
+        ) {
+          data.mercado.clausulazo_record = null;
+        }
+      }
+      if (Array.isArray(data.mercado_jugadores)) {
+        data.mercado_jugadores = data.mercado_jugadores.map((row) =>
+          Array.isArray(row) && isExcludedManager(row[10])
+            ? [...row.slice(0, 10), "", ...row.slice(11)]
+            : row
+        );
+      }
+
       state.data = data;
       data.clasificacion.forEach((team, idx) => {
         state.colors[team.equipo_id] = PALETTE[idx % PALETTE.length];
@@ -3792,7 +3842,7 @@
       });
 
       state.formMap = computeFormMap(data.clasificacion, data.jornadas);
-      state.finesResult = computeFines(data.clasificacion, data.jornadas);
+      state.finesResult = computeFines(rawClasificacion, data.jornadas);
 
       renderHeaderAndKpis();
       initMainNavigation();
