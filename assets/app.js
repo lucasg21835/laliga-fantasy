@@ -186,16 +186,16 @@
       const seasonAvg = Number(team.media_por_jornada || 0);
       const diff = avgRecent - seasonAvg;
       let status = "steady";
-      let icon = "➡️";
+      let icon = "→";
       if (!isManagerActive(team)) {
         status = "cold";
-        icon = "⏸️";
+        icon = "—";
       } else if (diff >= 5) {
         status = "hot";
-        icon = "🔥";
+        icon = "↗";
       } else if (diff <= -5) {
         status = "cold";
-        icon = "❄️";
+        icon = "↘";
       }
       map[team.equipo_id] = {
         avgRecent: Number(avgRecent.toFixed(1)),
@@ -270,14 +270,14 @@
         const secs = diffSec % 60;
         const pad = (v) => String(v).padStart(2, "0");
 
-        labelEl.textContent = `⏳ Inicio Jornada ${jNum}`;
+        labelEl.textContent = `Inicio Jornada ${jNum}`;
         timerEl.textContent = days > 0
           ? `${days}d ${pad(hours)}h ${pad(mins)}m ${pad(secs)}s`
           : `${pad(hours)}h ${pad(mins)}m ${pad(secs)}s`;
         dateEl.textContent = fmtFechaCorta(info.apertura_iso);
       } else {
         card.classList.remove("is-live");
-        labelEl.textContent = `📅 Jornada ${jNum}`;
+        labelEl.textContent = `Jornada ${jNum}`;
         timerEl.textContent = "Pendiente de actualización";
         dateEl.textContent = info.apertura_iso ? fmtFechaCorta(info.apertura_iso) : "";
       }
@@ -353,10 +353,10 @@
         document.body.removeChild(ta);
       }
       btn.classList.add("copied");
-      txt.textContent = "✅ ¡Copiado! Pégalo en WhatsApp";
+      txt.textContent = "Copiado para WhatsApp";
       setTimeout(() => {
         btn.classList.remove("copied");
-        txt.textContent = "Copiar resumen WhatsApp";
+        txt.textContent = "Resumen WhatsApp";
       }, 2600);
     });
   }
@@ -536,7 +536,7 @@
               <div class="manager-cell">
                 ${renderAvatarHtml(team)}
                 <div class="manager-info">
-                  <span class="manager-name">${escapeHtml(team.manager)}<span class="squad-hint">👕 ${numJug}</span></span>
+                  <span class="manager-name">${escapeHtml(team.manager)}<span class="squad-hint">${numJug} jug.</span></span>
                   <span class="manager-gap">${gapText}</span>
                 </div>
               </div>
@@ -616,7 +616,7 @@
     const fineRec = state.finesResult?.summaryList?.find((r) => r.team.equipo_id === team.equipo_id);
 
     document.getElementById("modal-summary-pills").innerHTML = `
-      <span class="badge-pill">👕 ${players.length} jugadores</span>
+      <span class="badge-pill">${players.length} jugadores</span>
       <span class="badge-pill">Media: ${fmtDec(team.media_por_jornada, 1)} pts/J</span>
       <span class="badge-pill">Forma 5J: ${form ? `${form.icon} ${fmtDec(form.avgRecent, 1)}` : "—"}</span>
       <span class="badge-pill">Cláusulas: ${fmtMillones(totalClausulas)}</span>
@@ -784,7 +784,7 @@
           pointRadius: jornadas.length > 20 ? 2 : 3.5,
           pointHoverRadius: 6,
           pointBackgroundColor: color,
-          pointBorderColor: "#0f172a",
+          pointBorderColor: "#13151a",
           pointBorderWidth: 1.5,
           tension: state.chartMode === "posicion" ? 0.2 : 0.3,
           fill: false,
@@ -805,8 +805,8 @@
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: "rgba(9, 13, 22, 0.94)",
-            borderColor: "rgba(148, 163, 184, 0.25)",
+            backgroundColor: "rgba(19, 21, 26, 0.96)",
+            borderColor: "rgba(255, 255, 255, 0.14)",
             borderWidth: 1,
             padding: 12,
             titleColor: "#f8fafc",
@@ -824,16 +824,16 @@
         },
         scales: {
           x: {
-            grid: { color: "rgba(148, 163, 184, 0.08)" },
-            ticks: { color: "#94a3b8", font: { size: 11 } },
+            grid: { color: "rgba(255, 255, 255, 0.06)" },
+            ticks: { color: "#9ca3af", font: { size: 11 } },
           },
           y: {
             reverse: isPosition,
             min: isPosition ? 1 : undefined,
             max: isPosition ? clasificacion.length : undefined,
-            grid: { color: "rgba(148, 163, 184, 0.09)" },
+            grid: { color: "rgba(255, 255, 255, 0.06)" },
             ticks: {
-              color: "#94a3b8",
+              color: "#9ca3af",
               autoSkip: !isPosition,
               stepSize: isPosition ? 1 : undefined,
               precision: 0,
@@ -905,8 +905,8 @@
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: "rgba(9, 13, 22, 0.94)",
-            borderColor: "rgba(148, 163, 184, 0.25)",
+            backgroundColor: "rgba(19, 21, 26, 0.96)",
+            borderColor: "rgba(255, 255, 255, 0.14)",
             borderWidth: 1,
             padding: 10,
             callbacks: {
@@ -920,8 +920,8 @@
         scales: {
           x: {
             beginAtZero: true,
-            grid: { color: "rgba(148, 163, 184, 0.08)" },
-            ticks: { color: "#94a3b8", callback: (v) => `${v}M` },
+            grid: { color: "rgba(255, 255, 255, 0.06)" },
+            ticks: { color: "#9ca3af", callback: (v) => `${v}M` },
           },
           y: {
             grid: { display: false },
@@ -971,8 +971,8 @@
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: "rgba(9, 13, 22, 0.94)",
-            borderColor: "rgba(148, 163, 184, 0.25)",
+            backgroundColor: "rgba(19, 21, 26, 0.96)",
+            borderColor: "rgba(255, 255, 255, 0.14)",
             borderWidth: 1,
             padding: 10,
             callbacks: {
@@ -983,8 +983,8 @@
         scales: {
           x: {
             beginAtZero: true,
-            grid: { color: "rgba(148, 163, 184, 0.08)" },
-            ticks: { color: "#94a3b8" },
+            grid: { color: "rgba(255, 255, 255, 0.06)" },
+            ticks: { color: "#9ca3af" },
           },
           y: {
             grid: { display: false },
@@ -1071,8 +1071,8 @@
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: "rgba(9, 13, 22, 0.94)",
-            borderColor: "rgba(148, 163, 184, 0.25)",
+            backgroundColor: "rgba(19, 21, 26, 0.96)",
+            borderColor: "rgba(255, 255, 255, 0.14)",
             borderWidth: 1,
             padding: 10,
             callbacks: {
@@ -1089,8 +1089,8 @@
         scales: {
           x: {
             beginAtZero: true,
-            grid: { color: "rgba(148, 163, 184, 0.08)" },
-            ticks: { color: "#94a3b8", callback: (v) => `${v} pts` },
+            grid: { color: "rgba(255, 255, 255, 0.06)" },
+            ticks: { color: "#9ca3af", callback: (v) => `${v} pts` },
           },
           y: {
             grid: { display: false },
@@ -1259,7 +1259,7 @@
 
       subEl.textContent = `11 titular de ${team?.manager || "—"} en la Jornada ${jKey}`;
       pillsHtml = `
-        <span class="badge-pill">👕 ${escapeHtml(team?.manager || "—")} · J${escapeHtml(jKey)}</span>
+        <span class="badge-pill">${escapeHtml(team?.manager || "—")} · J${escapeHtml(jKey)}</span>
         <span class="badge-pill">⚽ Puntos oficiales: ${fmtInt(oficialPts)} pts</span>
         <span class="badge-pill">📐 Formación: ${dCount}-${mCount}-${fCount}</span>
         ${xiVal > 0 ? `<span class="badge-pill">💶 Valor del 11 ese día: ${fmtMillones(xiVal)}</span>` : ""}
@@ -2005,8 +2005,8 @@
         plugins: {
           legend: { labels: { color: "#e2e8f0", boxWidth: 12 } },
           tooltip: {
-            backgroundColor: "rgba(9, 13, 22, 0.94)",
-            borderColor: "rgba(148, 163, 184, 0.25)",
+            backgroundColor: "rgba(19, 21, 26, 0.96)",
+            borderColor: "rgba(255, 255, 255, 0.14)",
             borderWidth: 1,
             padding: 10,
             callbacks: {
@@ -2016,12 +2016,12 @@
         },
         scales: {
           x: {
-            grid: { color: "rgba(148, 163, 184, 0.08)" },
-            ticks: { color: "#94a3b8", font: { size: 11 } },
+            grid: { color: "rgba(255, 255, 255, 0.06)" },
+            ticks: { color: "#9ca3af", font: { size: 11 } },
           },
           y: {
-            grid: { color: "rgba(148, 163, 184, 0.09)" },
-            ticks: { color: "#94a3b8" },
+            grid: { color: "rgba(255, 255, 255, 0.06)" },
+            ticks: { color: "#9ca3af" },
           },
         },
       },
@@ -2559,7 +2559,7 @@
         <div class="record-buyout-left">
           ${thumb}
           <div>
-            <div class="record-buyout-kicker">💥 Clausulazo récord de la temporada</div>
+            <div class="record-buyout-kicker">Clausulazo récord de la temporada</div>
             <div class="record-buyout-title">${escapeHtml(rec.jugador)} · ${escapeHtml(rec.comprador)} se lo robó a ${escapeHtml(rec.vendedor)}</div>
             <div class="record-buyout-meta">${fmtFecha(rec.fecha)}</div>
           </div>
@@ -3158,13 +3158,13 @@
     const comboBtn = document.getElementById("btn-mode-combo");
     const comboCount = Object.keys(state.betting.comboSelections).length;
     if (comboBtn) {
-      comboBtn.textContent = comboCount > 0 ? `🔥 Combinada (${comboCount})` : "🔥 Combinada";
+      comboBtn.textContent = comboCount > 0 ? `Combinada (${comboCount})` : "Combinada";
     }
 
     const catLabels = {
-      liga: "👥 Apuestas de la Liga",
-      partidos: "⚽ Partidos reales de LaLiga",
-      jugadores: "🌟 Jugadores reales de vuestras plantillas",
+      liga: "Apuestas de la Liga",
+      partidos: "Partidos de LaLiga",
+      jugadores: "Jugadores de vuestras plantillas",
     };
     heading.textContent = `${catLabels[activeCat] || "Mercados"} · Jornada ${latestWeek}`;
     sub.textContent = isAnyOpen

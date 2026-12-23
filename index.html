@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>LaLiga Fantasy — Clasificación y Estadísticas</title>
   <meta name="description" content="Panel autónomo de clasificación, plantillas, 11 titular, logros, mercado, bote y Casa de Apuestas de nuestra liga privada de LaLiga Fantasy." />
-  <meta name="theme-color" content="#080c16" />
+  <meta name="theme-color" content="#0b0c0f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Liga Fantasy" />
@@ -14,17 +14,14 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="assets/styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <script src="assets/app.js" defer></script>
 </head>
 <body>
-  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
-  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
-
   <div class="container">
-    <!-- Cabecera principal con cuenta atrás y botón WhatsApp -->
+    <!-- Cabecera principal compacta estilo app deportiva -->
     <header class="hero">
       <div class="hero-main">
         <div class="hero-top">
@@ -37,47 +34,63 @@
         <h1 id="liga-nombre" class="hero-title">Cargando liga...</h1>
         <div class="hero-meta">
           <span id="meta-participantes">Participantes: —</span>
-          <span class="sep">•</span>
+          <span class="sep">·</span>
           <span id="meta-actualizado">Actualizado: —</span>
         </div>
       </div>
 
       <div class="hero-actions">
         <div id="countdown-card" class="countdown-card hidden" aria-live="polite">
-          <div id="countdown-label" class="countdown-label">⏳ Próxima jornada</div>
+          <div id="countdown-label" class="countdown-label">Próxima jornada</div>
           <div id="countdown-timer" class="countdown-timer">—</div>
           <div id="countdown-date" class="countdown-sub">—</div>
         </div>
 
-        <button type="button" id="btn-whatsapp" class="whatsapp-btn">
-          <span>📲</span>
-          <span id="btn-whatsapp-text">Copiar resumen WhatsApp</span>
-        </button>
+        <div class="hero-action-btns">
+          <button type="button" id="btn-whatsapp" class="whatsapp-btn">
+            <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <span id="btn-whatsapp-text">Resumen WhatsApp</span>
+          </button>
 
-        <button type="button" id="btn-install-app" class="install-app-btn" title="Instalar como aplicación gratis en tu móvil">
-          <span>📱</span>
-          <span>Instalar App</span>
-        </button>
+          <button type="button" id="btn-install-app" class="install-app-btn" title="Instalar como aplicación gratis en tu móvil">
+            <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <span>Instalar App</span>
+          </button>
+        </div>
       </div>
     </header>
 
     <!-- Navegación principal por secciones (arriba en PC, barra inferior fija en móvil) -->
     <nav class="main-nav" aria-label="Secciones principales">
       <button type="button" class="nav-tab active" data-page="clasificacion" aria-selected="true">
-        <span class="nav-ico">🏆</span><span class="nav-lbl"><span class="lbl-desktop">Clasificación</span><span class="lbl-mobile">Liga</span></span>
+        <span class="nav-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        </span>
+        <span class="nav-lbl"><span class="lbl-desktop">Clasificación</span><span class="lbl-mobile">Liga</span></span>
       </button>
       <button type="button" class="nav-tab" data-page="analisis" aria-selected="false">
-        <span class="nav-ico">📊</span><span class="nav-lbl">Análisis</span>
+        <span class="nav-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </span>
+        <span class="nav-lbl">Análisis</span>
       </button>
       <button type="button" class="nav-tab" data-page="mercado" aria-selected="false">
-        <span class="nav-ico">🔄</span><span class="nav-lbl">Mercado</span>
+        <span class="nav-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+        </span>
+        <span class="nav-lbl">Mercado</span>
       </button>
       <button type="button" class="nav-tab" data-page="bote" aria-selected="false">
-        <span class="nav-ico">💸</span><span class="nav-lbl">Bote</span>
+        <span class="nav-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>
+        </span>
+        <span class="nav-lbl">Bote</span>
       </button>
       <button type="button" class="nav-tab nav-tab-betting" data-page="apuestas" aria-selected="false" id="nav-tab-apuestas">
         <span class="nav-ico-wrap">
-          <span class="nav-ico">🎰</span>
+          <span class="nav-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+          </span>
           <span id="bet-nav-dot" class="nav-dot hidden" aria-hidden="true"></span>
         </span>
         <span class="nav-lbl">Apuestas</span>
@@ -93,25 +106,25 @@
     <div id="view-clasificacion" class="page-view">
       <section class="kpi-grid" aria-label="Resumen de la liga">
         <article class="card kpi-card kpi-gold">
-          <div class="kpi-label">🏆 Líder actual</div>
+          <div class="kpi-label">Líder actual</div>
           <div id="kpi-lider-nombre" class="kpi-value">—</div>
           <div id="kpi-lider-sub" class="kpi-sub">—</div>
         </article>
 
         <article class="card kpi-card kpi-coral">
-          <div class="kpi-label">🔥 MVP última jornada</div>
+          <div class="kpi-label">MVP última jornada</div>
           <div id="kpi-mvp-nombre" class="kpi-value">—</div>
           <div id="kpi-mvp-sub" class="kpi-sub">—</div>
         </article>
 
         <article class="card kpi-card kpi-emerald">
-          <div class="kpi-label">💎 Plantilla más valiosa</div>
+          <div class="kpi-label">Plantilla más valiosa</div>
           <div id="kpi-valor-nombre" class="kpi-value">—</div>
           <div id="kpi-valor-sub" class="kpi-sub">—</div>
         </article>
 
         <article class="card kpi-card kpi-blue">
-          <div class="kpi-label">⚡ Récord de jornada</div>
+          <div class="kpi-label">Récord de jornada</div>
           <div id="kpi-record-nombre" class="kpi-value">—</div>
           <div id="kpi-record-sub" class="kpi-sub">—</div>
         </article>
@@ -121,10 +134,10 @@
         <div class="section-header">
           <div>
             <h2 id="titulo-clasificacion" class="section-title">Clasificación general</h2>
-            <p class="section-subtitle">Pulsa en un mánager para ver su plantilla 👕 · Pulsa en una columna para ordenar</p>
+            <p class="section-subtitle">Toca un mánager para abrir su plantilla y sus insignias</p>
           </div>
           <div class="jornada-filter">
-            <label for="selector-jornada">Ver jornada:</label>
+            <label for="selector-jornada">Jornada</label>
             <select id="selector-jornada" aria-label="Seleccionar jornada">
               <option value="ultima">Última</option>
             </select>
@@ -158,7 +171,7 @@
         <div class="section-header">
           <div>
             <h2 id="titulo-evolucion" class="section-title">Evolución por jornada</h2>
-            <p id="subtitulo-evolucion" class="section-subtitle">Puntos acumulados a lo largo de la temporada</p>
+            <p id="subtitulo-evolucion" class="section-subtitle">Puntos acumulados durante la temporada</p>
           </div>
           <div class="segmented-control" role="tablist" aria-label="Modo de gráfica de evolución">
             <button type="button" class="seg-btn active" data-mode="acumulados" role="tab" aria-selected="true">Acumulados</button>
@@ -185,7 +198,7 @@
           <div class="section-header compact">
             <div>
               <h2 id="titulo-valor" class="section-title">Valor de plantilla</h2>
-              <p class="section-subtitle">Valor actual de mercado en millones de euros (M€)</p>
+              <p class="section-subtitle">Valor actual de mercado (M€)</p>
             </div>
           </div>
           <div class="chart-box">
@@ -211,17 +224,16 @@
          SECCIÓN 2: ANÁLISIS, CAMPO XI, LOGROS, EFICIENCIA, TROFEOS Y CARA A CARA
          ==================================================================== -->
     <div id="view-analisis" class="page-view hidden">
-      <!-- Idea 2: Campo de fútbol visual con 11 titular y Once Ideal -->
       <section class="card section-card pitch-section" aria-labelledby="titulo-campo">
         <div class="section-header">
           <div>
-            <h2 id="titulo-campo" class="section-title">🏟️ Campo de fútbol · 11 titular y Once Ideal</h2>
-            <p id="subtitulo-campo" class="section-subtitle">Explora el 11 alineado por cualquier mánager o el Once Ideal de la liga en cada jornada</p>
+            <h2 id="titulo-campo" class="section-title">Alineaciones · 11 titular y Once Ideal</h2>
+            <p id="subtitulo-campo" class="section-subtitle">11 alineado por cada mánager o el Once Ideal de la jornada</p>
           </div>
           <div class="pitch-controls">
             <div class="segmented-control compact-seg" id="pitch-mode-control" role="tablist" aria-label="Modo del campo">
-              <button type="button" class="seg-btn active" data-pitch-mode="manager" role="tab" aria-selected="true">👕 11 Mánager</button>
-              <button type="button" class="seg-btn" data-pitch-mode="ideal" role="tab" aria-selected="false">⭐ Once Ideal</button>
+              <button type="button" class="seg-btn active" data-pitch-mode="manager" role="tab" aria-selected="true">11 Mánager</button>
+              <button type="button" class="seg-btn" data-pitch-mode="ideal" role="tab" aria-selected="false">Once Ideal</button>
             </div>
             <div class="jornada-filter">
               <select id="pitch-jornada-select" aria-label="Elegir jornada para el campo"></select>
@@ -234,15 +246,14 @@
         <div id="football-pitch" class="football-pitch" aria-label="Alineación sobre el terreno de juego"></div>
       </section>
 
-      <!-- Idea 4: Sala de Logros e Insignias desbloqueables (9 niveles) -->
       <section class="card section-card" aria-labelledby="titulo-logros">
         <div class="section-header">
           <div>
-            <h2 id="titulo-logros" class="section-title">🏅 Logros e Insignias de la Liga</h2>
-            <p class="section-subtitle">11 insignias con 9 niveles progresivos (del amarillo al morado) según vuestros hitos reales</p>
+            <h2 id="titulo-logros" class="section-title">Logros e Insignias</h2>
+            <p class="section-subtitle">11 categorías en 9 niveles progresivos según hitos de temporada</p>
           </div>
           <div class="jornada-filter">
-            <label for="achievements-manager-select">Ver mánager:</label>
+            <label for="achievements-manager-select">Mánager</label>
             <select id="achievements-manager-select" aria-label="Elegir mánager para ver sus logros"></select>
           </div>
         </div>
@@ -255,8 +266,8 @@
       <section class="card section-card" aria-labelledby="titulo-eficiencia">
         <div class="section-header compact">
           <div>
-            <h2 id="titulo-eficiencia" class="section-title">🧠 Eficiencia calidad/precio del 11 titular</h2>
-            <p id="subtitulo-eficiencia" class="section-subtitle">Puntos por cada 10 M€ del valor histórico real del 11 alineado cada jornada <span class="rule-note">(solo mánagers activos)</span></p>
+            <h2 id="titulo-eficiencia" class="section-title">Eficiencia del 11 titular</h2>
+            <p id="subtitulo-eficiencia" class="section-subtitle">Puntos por cada 10 M€ de valor histórico alineado <span class="rule-note">(mánagers activos)</span></p>
           </div>
           <div class="segmented-control compact-seg" id="efficiency-mode-control" role="tablist" aria-label="Periodo de eficiencia">
             <button type="button" class="seg-btn active" data-eff-mode="temporada" role="tab" aria-selected="true">Temporada</button>
@@ -271,8 +282,8 @@
       <section class="card section-card" aria-labelledby="titulo-trofeos">
         <div class="section-header compact">
           <div>
-            <h2 id="titulo-trofeos" class="section-title">🏆 Sala de Trofeos y Récords</h2>
-            <p class="section-subtitle">Hall of Fame &amp; Shame automático de toda la temporada</p>
+            <h2 id="titulo-trofeos" class="section-title">Sala de Trofeos y Récords</h2>
+            <p class="section-subtitle">Hitos destacados de la temporada</p>
           </div>
         </div>
         <div id="trophy-grid" class="trophy-grid"></div>
@@ -281,8 +292,8 @@
       <section class="card section-card" aria-labelledby="titulo-h2h">
         <div class="section-header">
           <div>
-            <h2 id="titulo-h2h" class="section-title">⚔️ Comparador Cara a Cara</h2>
-            <p class="section-subtitle">Enfrentamiento directo jornada a jornada entre dos mánagers</p>
+            <h2 id="titulo-h2h" class="section-title">Comparador Cara a Cara</h2>
+            <p class="section-subtitle">Enfrentamiento directo jornada a jornada</p>
           </div>
           <div class="h2h-selectors">
             <select id="h2h-select-a" aria-label="Primer mánager"></select>
@@ -303,28 +314,29 @@
          SECCIÓN 3: MERCADO, RADAR DIARIO DE JUGADORES Y CLAUSULAZOS
          ==================================================================== -->
     <div id="view-mercado" class="page-view hidden">
-      <!-- Radar diario de todos los jugadores de LaLiga Fantasy -->
       <section id="radar-section" class="card section-card" aria-labelledby="titulo-radar">
         <div class="section-header">
           <div>
-            <h2 id="titulo-radar" class="section-title">📈 Radar de Jugadores · Variación diaria</h2>
-            <p id="subtitulo-radar" class="section-subtitle">Top 10 según criterio o busca cualquier jugador de LaLiga Fantasy por nombre o club</p>
+            <h2 id="titulo-radar" class="section-title">Radar de Jugadores</h2>
+            <p id="subtitulo-radar" class="section-subtitle">Variación diaria de valor, próximo rival y puntos</p>
           </div>
           <div class="segmented-control compact-seg" id="radar-sort-control" role="tablist" aria-label="Ordenar radar de jugadores">
-            <button type="button" class="seg-btn active" data-radar-sort="subida" role="tab" aria-selected="true">🚀 Más suben</button>
-            <button type="button" class="seg-btn" data-radar-sort="bajada" role="tab" aria-selected="false">📉 Más bajan</button>
-            <button type="button" class="seg-btn" data-radar-sort="valor" role="tab" aria-selected="false">💎 Valor</button>
-            <button type="button" class="seg-btn" data-radar-sort="puntos" role="tab" aria-selected="false">⭐ Puntos</button>
+            <button type="button" class="seg-btn active" data-radar-sort="subida" role="tab" aria-selected="true">Subidas</button>
+            <button type="button" class="seg-btn" data-radar-sort="bajada" role="tab" aria-selected="false">Bajadas</button>
+            <button type="button" class="seg-btn" data-radar-sort="valor" role="tab" aria-selected="false">Valor</button>
+            <button type="button" class="seg-btn" data-radar-sort="puntos" role="tab" aria-selected="false">Puntos</button>
           </div>
         </div>
 
         <div class="radar-toolbar">
           <div class="radar-search-wrap">
-            <span class="radar-search-ico" aria-hidden="true">🔍</span>
+            <span class="radar-search-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </span>
             <input
               type="search"
               id="radar-search-input"
-              placeholder="Buscar jugador, equipo o mánager (ej. Mbappé, Barcelona, Libre)..."
+              placeholder="Buscar jugador, club o mánager..."
               autocomplete="off"
               aria-label="Buscar jugador por nombre o equipo"
             />
@@ -333,8 +345,8 @@
           <div class="radar-filters">
             <select id="radar-owner-filter" aria-label="Filtrar por disponibilidad">
               <option value="todos">Todos los jugadores</option>
-              <option value="libres">🟢 Solo libres</option>
-              <option value="liga">👥 En nuestra liga</option>
+              <option value="libres">Solo libres</option>
+              <option value="liga">En nuestra liga</option>
             </select>
             <select id="radar-pos-filter" aria-label="Filtrar por posición">
               <option value="todas">Todas las pos.</option>
@@ -383,22 +395,22 @@
       <section id="market-section" class="card section-card" aria-labelledby="titulo-mercado">
         <div class="section-header">
           <div>
-            <h2 id="titulo-mercado" class="section-title">🔄 Muro de fichajes y clausulazos</h2>
-            <p id="subtitulo-mercado" class="section-subtitle">Historial de robos, fichajes y movimientos de la liga</p>
+            <h2 id="titulo-mercado" class="section-title">Muro de Fichajes y Clausulazos</h2>
+            <p id="subtitulo-mercado" class="section-subtitle">Historial de operaciones de la liga</p>
           </div>
         </div>
 
         <div id="record-buyout-banner" class="record-buyout-banner hidden"></div>
 
         <div class="fines-block">
-          <h3 class="subsection-title">Ranking de clausulazos de la temporada</h3>
+          <h3 class="subsection-title">Ranking de clausulazos</h3>
           <div class="table-wrap">
             <table class="standings-table market-ranking-table">
               <thead>
                 <tr>
                   <th class="col-manager">Mánager</th>
-                  <th class="col-num">⚡ Hechos</th>
-                  <th class="col-num">🎯 Sufridos</th>
+                  <th class="col-num">Hechos</th>
+                  <th class="col-num">Sufridos</th>
                   <th class="col-num hide-sm">Gastado</th>
                   <th class="col-num hide-sm">Ingresado</th>
                   <th class="col-num">Fichajes / Ventas</th>
@@ -417,14 +429,14 @@
           <div class="breakdown-header">
             <div>
               <h3 class="subsection-title">Últimos movimientos</h3>
-              <p class="section-subtitle">Filtra por tipo de operación o por mánager</p>
+              <p class="section-subtitle">Filtra por tipo de operación o mánager</p>
             </div>
             <div class="market-controls">
               <div class="segmented-control compact-seg" id="market-type-filter" role="tablist" aria-label="Filtrar tipo de movimiento">
                 <button type="button" class="seg-btn active" data-type="todos">Todos</button>
-                <button type="button" class="seg-btn" data-type="clausulazo">⚡ Clausulazos</button>
-                <button type="button" class="seg-btn" data-type="fichaje">📥 Fichajes</button>
-                <button type="button" class="seg-btn" data-type="venta">📤 Ventas</button>
+                <button type="button" class="seg-btn" data-type="clausulazo">Clausulazos</button>
+                <button type="button" class="seg-btn" data-type="fichaje">Fichajes</button>
+                <button type="button" class="seg-btn" data-type="venta">Ventas</button>
               </div>
               <div class="jornada-filter">
                 <select id="filtro-mercado-manager" aria-label="Filtrar movimientos por mánager">
@@ -449,10 +461,10 @@
       <section class="card section-card fines-section" aria-labelledby="titulo-multas">
         <div class="section-header">
           <div>
-            <h2 id="titulo-multas" class="section-title">💸 Bote y cuentas pendientes</h2>
+            <h2 id="titulo-multas" class="section-title">Bote y Cuentas Pendientes</h2>
             <p class="section-subtitle">
-              Último de cada jornada: <strong>1,50 €</strong> · Penúltimo: <strong>0,50 €</strong> (en empates pagan todos).
-              <span class="rule-note">J1–J3 de iniciación excluidas · ALEXSZ___ excluido desde la J8 incluida.</span>
+              Último: <strong>1,50 €</strong> · Penúltimo: <strong>0,50 €</strong> (en empates pagan todos).
+              <span class="rule-note">J1–J3 excluidas · ALEXSZ___ excluido desde J8.</span>
             </p>
           </div>
           <div class="bote-total-pill" aria-label="Bote total acumulado">
@@ -462,7 +474,7 @@
         </div>
 
         <div class="fines-block">
-          <h3 class="subsection-title">Recuento general por mánager</h3>
+          <h3 class="subsection-title">Recuento por mánager</h3>
           <div class="table-wrap">
             <table class="standings-table fines-table">
               <thead>
@@ -486,10 +498,10 @@
           <div class="breakdown-header">
             <div>
               <h3 class="subsection-title">Desglose por jornadas</h3>
-              <p class="section-subtitle">A quién le tocó pagar en cada jornada disputada</p>
+              <p class="section-subtitle">Multas aplicadas en cada jornada</p>
             </div>
             <div class="jornada-filter">
-              <label for="filtro-multas-manager">Filtrar mánager:</label>
+              <label for="filtro-multas-manager">Mánager</label>
               <select id="filtro-multas-manager" aria-label="Filtrar desglose por mánager">
                 <option value="todos">Todos</option>
               </select>
@@ -524,9 +536,9 @@
       <section id="betting-section" class="card section-card betting-section" aria-labelledby="titulo-apuestas">
         <div class="section-header">
           <div>
-            <h2 id="titulo-apuestas" class="section-title">🎰 La Casa de Apuestas</h2>
+            <h2 id="titulo-apuestas" class="section-title">Casa de Apuestas</h2>
             <p class="section-subtitle">
-              Monedas virtuales (1.000 iniciales + 200 cada jornada) · Apuestas individuales y combinadas de Liga, Partidos y Jugadores
+              1.000 monedas iniciales + 200 por jornada · Apuestas individuales y combinadas
             </p>
           </div>
           <div id="bet-auth-bar" class="bet-auth-bar">
@@ -542,17 +554,17 @@
                   autocomplete="off"
                   aria-label="PIN de 4 dígitos"
                 />
-                <button type="button" id="btn-bet-login" class="bet-primary-btn">🔓 Entrar</button>
+                <button type="button" id="btn-bet-login" class="bet-primary-btn">Entrar</button>
               </div>
               <label class="remember-pin-label">
                 <input type="checkbox" id="bet-remember-pin" checked />
-                <span>Recordar mi PIN en este dispositivo</span>
+                <span>Recordar PIN en este dispositivo</span>
               </label>
             </div>
             <div id="bet-user-bar" class="bet-user-bar hidden">
               <div class="bet-user-info">
                 <span id="bet-user-name" class="bet-user-name">—</span>
-                <span id="bet-user-balance" class="bet-user-balance">🪙 —</span>
+                <span id="bet-user-balance" class="bet-user-balance">—</span>
               </div>
               <button type="button" id="btn-bet-logout" class="mini-btn">Salir</button>
             </div>
@@ -565,23 +577,23 @@
         <div class="bet-subnav-row">
           <div class="bet-cat-tabs" id="bet-category-tabs" role="tablist" aria-label="Categorías de apuestas">
             <button type="button" class="bet-cat-btn active" data-bet-cat="liga" role="tab" aria-selected="true">
-              👥 Liga <span class="cat-count" id="count-cat-liga">0</span>
+              Liga <span class="cat-count" id="count-cat-liga">0</span>
             </button>
             <button type="button" class="bet-cat-btn" data-bet-cat="partidos" role="tab" aria-selected="false">
-              ⚽ Partidos <span class="cat-count" id="count-cat-partidos">0</span>
+              Partidos <span class="cat-count" id="count-cat-partidos">0</span>
             </button>
             <button type="button" class="bet-cat-btn" data-bet-cat="jugadores" role="tab" aria-selected="false">
-              🌟 Jugadores <span class="cat-count" id="count-cat-jugadores">0</span>
+              Jugadores <span class="cat-count" id="count-cat-jugadores">0</span>
             </button>
             <button type="button" class="bet-cat-btn" data-bet-cat="historial" role="tab" aria-selected="false">
-              🏆 Ranking &amp; Historial
+              Ranking &amp; Historial
             </button>
           </div>
 
           <div class="bet-mode-bar">
             <div class="segmented-control compact-seg" id="bet-mode-control" role="tablist" aria-label="Tipo de apuesta">
-              <button type="button" class="seg-btn active" data-bet-mode="single" role="tab" aria-selected="true">🎯 Individual</button>
-              <button type="button" class="seg-btn" data-bet-mode="combo" role="tab" aria-selected="false" id="btn-mode-combo">🔥 Combinada</button>
+              <button type="button" class="seg-btn active" data-bet-mode="single" role="tab" aria-selected="true">Individual</button>
+              <button type="button" class="seg-btn" data-bet-mode="combo" role="tab" aria-selected="false" id="btn-mode-combo">Combinada</button>
             </div>
             <button type="button" id="btn-bet-refresh" class="mini-btn">↻ Actualizar</button>
           </div>
@@ -598,14 +610,13 @@
             <div class="loading-cell">Cargando cuotas en vivo...</div>
           </div>
 
-          <!-- Boleto de apuesta combinada (cruza libremente Liga + Partidos + Jugadores) -->
           <div id="combo-slip-panel" class="combo-slip-panel hidden"></div>
         </div>
 
         <!-- Panel de Ranking de Tipsters & Historial -->
         <div id="bet-history-panel" class="hidden">
           <div class="fines-block" style="margin-top:0;padding-top:0;border-top:none;">
-            <h3 class="subsection-title">🏆 Ranking de Tipsters (monedas virtuales)</h3>
+            <h3 class="subsection-title">Ranking de Tipsters</h3>
             <div class="table-wrap">
               <table class="standings-table betting-ranking-table">
                 <thead>
@@ -630,18 +641,18 @@
           <div class="fines-block">
             <div class="breakdown-header">
               <div>
-                <h3 class="subsection-title">📜 Apuestas de la liga</h3>
-                <p class="section-subtitle">Apuestas individuales y combinadas activas e historial liquidado</p>
+                <h3 class="subsection-title">Apuestas de la liga</h3>
+                <p class="section-subtitle">Individuales y combinadas activas e historial</p>
               </div>
               <div class="jornada-filter">
-                <label for="filtro-apuestas-jornada">Jornada:</label>
+                <label for="filtro-apuestas-jornada">Jornada</label>
                 <select id="filtro-apuestas-jornada" aria-label="Filtrar apuestas por jornada">
                   <option value="todas">Todas</option>
                 </select>
               </div>
             </div>
             <div id="bets-feed" class="bets-feed">
-              <div class="loading-cell">Todavía no hay apuestas registradas. ¡Sé el primero!</div>
+              <div class="loading-cell">Todavía no hay apuestas registradas.</div>
             </div>
           </div>
         </div>
@@ -675,26 +686,26 @@
         <div class="modal-title-wrap">
           <img src="assets/icon-192.png?v=2" alt="Icono App" class="install-icon-preview" />
           <div>
-            <h2 id="install-modal-title" class="modal-title">Instalar como App (Gratis)</h2>
-            <p class="section-subtitle">Se abre a pantalla completa y se actualiza sola</p>
+            <h2 id="install-modal-title" class="modal-title">Instalar como App</h2>
+            <p class="section-subtitle">Acceso directo a pantalla completa en tu móvil</p>
           </div>
         </div>
         <button type="button" id="install-modal-close" class="modal-close-btn" aria-label="Cerrar">✕</button>
       </div>
       <div class="install-steps">
         <div class="install-step-card">
-          <strong>🍎 En iPhone (Safari):</strong>
+          <strong>iPhone (Safari)</strong>
           <ol>
-            <li>Abre tu web pública en <strong>Safari</strong>.</li>
+            <li>Abre la web en <strong>Safari</strong>.</li>
             <li>Pulsa el botón <strong>Compartir</strong> (cuadrado con flecha arriba).</li>
-            <li>Baja y toca <strong>«Añadir a pantalla de inicio»</strong> → <strong>Añadir</strong>.</li>
+            <li>Toca <strong>«Añadir a pantalla de inicio»</strong> → <strong>Añadir</strong>.</li>
           </ol>
         </div>
         <div class="install-step-card">
-          <strong>🤖 En Android (Chrome):</strong>
+          <strong>Android (Chrome)</strong>
           <ol>
-            <li>Abre tu web pública en <strong>Chrome</strong>.</li>
-            <li>Pulsa los <strong>3 puntitos (⋮)</strong> arriba a la derecha.</li>
+            <li>Abre la web en <strong>Chrome</strong>.</li>
+            <li>Pulsa los <strong>3 puntos (⋮)</strong> arriba a la derecha.</li>
             <li>Toca <strong>«Instalar aplicación»</strong> o <strong>«Añadir a pantalla de inicio»</strong>.</li>
           </ol>
         </div>
