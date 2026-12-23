@@ -765,6 +765,18 @@ body.modal-open {
   border: 1px solid rgba(34, 197, 94, 0.32);
 }
 
+.pts-jornada.worst {
+  background: rgba(255, 75, 68, 0.16);
+  color: #ff6b65;
+  border: 1px solid rgba(255, 75, 68, 0.36);
+}
+
+.pts-jornada.second-worst {
+  background: rgba(249, 115, 22, 0.16);
+  color: #fb923c;
+  border: 1px solid rgba(249, 115, 22, 0.36);
+}
+
 .pts-jornada.zero {
   background: rgba(255, 255, 255, 0.04);
   color: var(--text-dim);

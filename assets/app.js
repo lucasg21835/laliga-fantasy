@@ -456,7 +456,18 @@
     const list = [...state.data.clasificacion];
     const maxPts = Math.max(...list.map((t) => t.puntos_totales), 0);
     const maxVal = Math.max(...list.map((t) => t.valor_plantilla), 1);
-    const maxJ = jKey ? Math.max(...list.map((t) => t.puntos_por_jornada?.[jKey] ?? 0), 0) : 0;
+    const jNum = jKey ? Number(jKey) : 0;
+    const isTeamActiveForWeek = (team) => {
+      const inactiveFrom = getInactiveFromWeek(team);
+      return !inactiveFrom || !jNum || jNum < inactiveFrom;
+    };
+    const activeWeekScores = jKey
+      ? list.filter(isTeamActiveForWeek).map((t) => Number(t.puntos_por_jornada?.[jKey] ?? 0))
+      : [];
+    const maxJ = activeWeekScores.length ? Math.max(...activeWeekScores, 0) : 0;
+    const uniqueLowScores = [...new Set(activeWeekScores)].sort((a, b) => a - b);
+    const lowestJ = uniqueLowScores.length >= 1 ? uniqueLowScores[0] : null;
+    const secondLowestJ = uniqueLowScores.length >= 2 ? uniqueLowScores[1] : null;
 
     // Diferencia de puntos respecto al puesto inmediatamente anterior en la clasificación general (0 para el 1º)
     const orderedByRank = [...list].sort(
@@ -511,8 +522,20 @@
           ? `Diferencia con ${stepInfo.prevName} (${stepInfo.prevPos}º): ${stepGapText} pts`
           : "1º de la clasificación (0 pts de diferencia)";
 
-        const jPts = jKey ? (team.puntos_por_jornada?.[jKey] ?? 0) : 0;
-        const jBadgeClass = jPts > 0 && jPts === maxJ ? "mvp" : jPts === 0 ? "zero" : "";
+        const jPts = jKey ? Number(team.puntos_por_jornada?.[jKey] ?? 0) : 0;
+        const activeThisWeek = isTeamActiveForWeek(team);
+        let jBadgeClass = "";
+        if (!activeThisWeek) {
+          jBadgeClass = jPts === 0 ? "zero" : "";
+        } else if (jPts > 0 && jPts === maxJ) {
+          jBadgeClass = "mvp";
+        } else if (lowestJ !== null && jPts === lowestJ && lowestJ !== maxJ) {
+          jBadgeClass = "worst";
+        } else if (secondLowestJ !== null && jPts === secondLowestJ && secondLowestJ !== maxJ) {
+          jBadgeClass = "second-worst";
+        } else if (jPts === 0) {
+          jBadgeClass = "zero";
+        }
 
         const form = state.formMap[team.equipo_id];
         const formTooltip = form
