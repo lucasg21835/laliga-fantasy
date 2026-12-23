@@ -1,7 +1,7 @@
 // Service Worker ligero (Network-First) para hacer la web instalable como App (PWA)
 // Siempre prioriza datos frescos de red para que datos.json y las apuestas estén al día.
 
-const CACHE_NAME = "laliga-fantasy-pwa-v12";
+const CACHE_NAME = "laliga-fantasy-pwa-v13";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -33,8 +33,11 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
-  // Nunca cachear llamadas a Supabase
+  // Nunca cachear llamadas a Supabase ni los JSON dinámicos de datos
   if (url.hostname.includes("supabase.co")) return;
+  if (url.pathname.endsWith("/datos.json") || url.pathname.endsWith("/historial_mercado.json")) {
+    return;
+  }
 
   // Network-first para mantener siempre los datos y el código actualizados
   event.respondWith(

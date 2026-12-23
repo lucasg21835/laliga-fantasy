@@ -2,7 +2,7 @@
   "meta": {
     "liga_id": "017807655",
     "liga_nombre": "los herederos de epstein",
-    "actualizado_en": "2026-12-23T11:05:59+00:00",
+    "actualizado_en": "2026-12-23T11:32:00+00:00",
     "ultima_jornada": 17,
     "total_participantes": 7,
     "proxima_jornada": {
@@ -36,6 +36,76 @@
     17
   ],
   "jugadores_meta": {
+    "184": [
+      "David Soria",
+      1,
+      "https://assets-fantasy.llt-services.com/players/t1450/p184/256x256/p184_t1450_1_001_000.png?v=1793109074102"
+    ],
+    "121": [
+      "Bartra",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t185/p121/256x256/p121_t185_1_001_000.png"
+    ],
+    "2300": [
+      "Dela",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t855/p2300/256x256/p2300_t855_1_001_000.png"
+    ],
+    "2604": [
+      "Carreira",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t176/p2604/256x256/p2604_t176_1_001_000.png"
+    ],
+    "2324": [
+      "Giménez",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t180/p2324/256x256/p2324_t180_1_001_000.png?v=1793108044221"
+    ],
+    "3128": [
+      "Guido Rodríguez",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t191/p3128/256x256/p3128_t191_1_001_000.png?v=1793004354640"
+    ],
+    "2862": [
+      "Marchal",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t188/p2862/256x256/p2862_t188_1_001_000.png"
+    ],
+    "2621": [
+      "Gorrotxa",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t188/p2621/256x256/p2621_t188_1_001_000.png"
+    ],
+    "3249": [
+      "Adama Traoré",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t180/p3249/256x256/p3249_t180_1_001_000.png?v=1793038905914"
+    ],
+    "3108": [
+      "Aubameyang",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t180/p3108/256x256/p3108_t180_1_001_000.png"
+    ],
+    "2712": [
+      "Pablo García",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t189/p2712/256x256/p2712_t189_1_001_000.png?v=1793035561043"
+    ],
+    "2999": [
+      "Mantilla",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t189/p2999/256x256/p2999_t189_1_001_000.png"
+    ],
+    "1730": [
+      "Iker Muñoz",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t450/p1730/256x256/p1730_t450_1_001_000.png"
+    ],
+    "2784": [
+      "Marc Bernal",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t178/p2784/256x256/p2784_t178_1_001_000.png"
+    ],
     "3109": [
       "Leo Román",
       1,
@@ -46,30 +116,35 @@
       2,
       "https://assets-fantasy.llt-services.com/players/t185/p2414/256x256/p2414_t185_1_001_000.png"
     ],
+    "2390": [
+      "Starfelt",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t176/p2390/256x256/p2390_t176_1_001_000.png?v=1793008663698"
+    ],
     "2776": [
       "A. Abqar",
       2,
       "https://assets-fantasy.llt-services.com/players/t1450/p2776/256x256/p2776_t1450_1_001_000.png"
+    ],
+    "2479": [
+      "Kike Salas",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t179/p2479/256x256/p2479_t179_1_001_000.png"
     ],
     "2661": [
       "Djene",
       2,
       "https://assets-fantasy.llt-services.com/players/t1450/p2661/256x256/p2661_t1450_1_001_000.png"
     ],
-    "2757": [
-      "Gerard Martín",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t178/p2757/256x256/p2757_t178_1_001_000.png"
-    ],
-    "2530": [
-      "Huijsen",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t186/p2530/256x256/p2530_t186_1_001_000.png?v=1790590540584"
-    ],
     "2995": [
       "Mario Soriano",
       3,
       "https://assets-fantasy.llt-services.com/players/t180/p2995/256x256/p2995_t180_1_001_000.png"
+    ],
+    "3072": [
+      "Larrubia",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t182/p3072/256x256/p3072_t182_1_001_000.png"
     ],
     "1103": [
       "Óscar Valentín",
@@ -81,70 +156,10 @@
       3,
       "https://assets-fantasy.llt-services.com/players/t449/p2473/256x256/p2473_t449_1_001_000.png"
     ],
-    "2850": [
-      "H. González",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t176/p2850/256x256/p2850_t176_1_001_000.png"
-    ],
     "2382": [
       "Isi",
       3,
       "https://assets-fantasy.llt-services.com/players/t184/p2382/256x256/p2382_t184_1_001_000.png?v=1793109776357"
-    ],
-    "1219": [
-      "Agirrezabala",
-      1,
-      "https://assets-fantasy.llt-services.com/players/t189/p1219/256x256/p1219_t189_1_001_000.png"
-    ],
-    "3197": [
-      "Cuti Romero",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t175/p3197/256x256/p3197_t175_1_001_000.png?v=1791552757605"
-    ],
-    "2912": [
-      "Julio Díaz",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t179/p2912/256x256/p2912_t179_1_001_000.png"
-    ],
-    "2324": [
-      "Giménez",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t180/p2324/256x256/p2324_t180_1_001_000.png?v=1793108044221"
-    ],
-    "2549": [
-      "Navarro",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t174/p2549/256x256/p2549_t174_1_001_000.png?v=1790334301663"
-    ],
-    "2626": [
-      "Deossa",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t185/p2626/256x256/p2626_t185_1_001_000.png"
-    ],
-    "2607": [
-      "Ilaix Moriba",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t176/p2607/256x256/p2607_t176_1_001_000.png?v=1793008916811"
-    ],
-    "1565": [
-      "Barrios",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t175/p1565/256x256/p1565_t175_1_001_000.png"
-    ],
-    "3086": [
-      "Moleiro",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t449/p3086/256x256/p3086_t449_1_001_000.png"
-    ],
-    "2387": [
-      "Camello",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t184/p2387/256x256/p2387_t184_1_001_000.png"
-    ],
-    "3255": [
-      "J. David",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t175/p3255/256x256/p3255_t175_1_001_000.png?v=1791552742515"
     ],
     "2541": [
       "Á. Valles",
@@ -155,11 +170,6 @@
       "Eric",
       2,
       "https://assets-fantasy.llt-services.com/players/t178/p2354/256x256/p2354_t178_1_001_000.png"
-    ],
-    "121": [
-      "Bartra",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t185/p121/256x256/p121_t185_1_001_000.png"
     ],
     "1991": [
       "Tárrega",
@@ -191,80 +201,35 @@
       3,
       "https://assets-fantasy.llt-services.com/players/t189/p3234/256x256/p3234_t189_1_001_000.png?v=1793035549376"
     ],
+    "2387": [
+      "Camello",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t184/p2387/256x256/p2387_t184_1_001_000.png"
+    ],
     "2492": [
       "Iago Aspas",
       4,
       "https://assets-fantasy.llt-services.com/players/t176/p2492/256x256/p2492_t176_1_001_000.png"
-    ],
-    "184": [
-      "David Soria",
-      1,
-      "https://assets-fantasy.llt-services.com/players/t1450/p184/256x256/p184_t1450_1_001_000.png?v=1793109074102"
-    ],
-    "2300": [
-      "Dela",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t855/p2300/256x256/p2300_t855_1_001_000.png"
-    ],
-    "2604": [
-      "Carreira",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t176/p2604/256x256/p2604_t176_1_001_000.png"
-    ],
-    "1730": [
-      "Iker Muñoz",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t450/p1730/256x256/p1730_t450_1_001_000.png"
     ],
     "2998": [
       "Patiño",
       3,
       "https://assets-fantasy.llt-services.com/players/t180/p2998/256x256/p2998_t180_1_001_000.png"
     ],
-    "3249": [
-      "Adama Traoré",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t180/p3249/256x256/p3249_t180_1_001_000.png?v=1793038905914"
-    ],
-    "3108": [
-      "Aubameyang",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t180/p3108/256x256/p3108_t180_1_001_000.png"
-    ],
-    "2390": [
-      "Starfelt",
+    "2757": [
+      "Gerard Martín",
       2,
-      "https://assets-fantasy.llt-services.com/players/t176/p2390/256x256/p2390_t176_1_001_000.png?v=1793008663698"
+      "https://assets-fantasy.llt-services.com/players/t178/p2757/256x256/p2757_t178_1_001_000.png"
     ],
-    "2479": [
-      "Kike Salas",
+    "2530": [
+      "Huijsen",
       2,
-      "https://assets-fantasy.llt-services.com/players/t179/p2479/256x256/p2479_t179_1_001_000.png"
+      "https://assets-fantasy.llt-services.com/players/t186/p2530/256x256/p2530_t186_1_001_000.png?v=1790590540584"
     ],
-    "3072": [
-      "Larrubia",
+    "2850": [
+      "H. González",
       3,
-      "https://assets-fantasy.llt-services.com/players/t182/p3072/256x256/p3072_t182_1_001_000.png"
-    ],
-    "3128": [
-      "Guido Rodríguez",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t191/p3128/256x256/p3128_t191_1_001_000.png?v=1793004354640"
-    ],
-    "2862": [
-      "Marchal",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t188/p2862/256x256/p2862_t188_1_001_000.png"
-    ],
-    "2621": [
-      "Gorrotxa",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t188/p2621/256x256/p2621_t188_1_001_000.png"
-    ],
-    "2712": [
-      "Pablo García",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t189/p2712/256x256/p2712_t189_1_001_000.png?v=1793035561043"
+      "https://assets-fantasy.llt-services.com/players/t176/p2850/256x256/p2850_t176_1_001_000.png"
     ],
     "3187": [
       "Gijselhart",
@@ -281,20 +246,50 @@
       4,
       "https://assets-fantasy.llt-services.com/players/t855/p2303/256x256/p2303_t855_1_001_000.png"
     ],
-    "2999": [
-      "Mantilla",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t189/p2999/256x256/p2999_t189_1_001_000.png"
+    "1219": [
+      "Agirrezabala",
+      1,
+      "https://assets-fantasy.llt-services.com/players/t189/p1219/256x256/p1219_t189_1_001_000.png"
     ],
-    "2784": [
-      "Marc Bernal",
+    "3197": [
+      "Cuti Romero",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t175/p3197/256x256/p3197_t175_1_001_000.png?v=1791552757605"
+    ],
+    "2912": [
+      "Julio Díaz",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t179/p2912/256x256/p2912_t179_1_001_000.png"
+    ],
+    "2549": [
+      "Navarro",
       3,
-      "https://assets-fantasy.llt-services.com/players/t178/p2784/256x256/p2784_t178_1_001_000.png"
+      "https://assets-fantasy.llt-services.com/players/t174/p2549/256x256/p2549_t174_1_001_000.png?v=1790334301663"
     ],
-    "2698": [
-      "Pau Navarro",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t449/p2698/256x256/p2698_t449_1_001_000.png"
+    "2626": [
+      "Deossa",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t185/p2626/256x256/p2626_t185_1_001_000.png"
+    ],
+    "2607": [
+      "Ilaix Moriba",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t176/p2607/256x256/p2607_t176_1_001_000.png?v=1793008916811"
+    ],
+    "1565": [
+      "Barrios",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t175/p1565/256x256/p1565_t175_1_001_000.png"
+    ],
+    "3086": [
+      "Moleiro",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t449/p3086/256x256/p3086_t449_1_001_000.png"
+    ],
+    "3255": [
+      "J. David",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t175/p3255/256x256/p3255_t175_1_001_000.png?v=1791552742515"
     ],
     "2613": [
       "M. Dituro",
@@ -351,6 +346,81 @@
       4,
       "https://assets-fantasy.llt-services.com/players/t188/p3091/256x256/p3091_t188_1_001_000.png"
     ],
+    "2934": [
+      "Freeman",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t449/p2934/256x256/p2934_t449_1_001_000.png"
+    ],
+    "1775": [
+      "Cubarsí",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t178/p1775/256x256/p1775_t178_1_001_000.png"
+    ],
+    "2464": [
+      "Pepelu",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t191/p2464/256x256/p2464_t191_1_001_000.png"
+    ],
+    "3182": [
+      "Lemar",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t175/p3182/256x256/p3182_t175_1_001_000.png"
+    ],
+    "3143": [
+      "Diomande",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t186/p3143/256x256/p3143_t186_1_001_000.png"
+    ],
+    "3092": [
+      "Olmo",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t178/p3092/256x256/p3092_t178_1_001_000.png"
+    ],
+    "3161": [
+      "Javi Hernández",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t177/p3161/256x256/p3161_t177_1_001_000.png?v=1793108194882"
+    ],
+    "2770": [
+      "Antony",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t185/p2770/256x256/p2770_t185_1_001_000.png"
+    ],
+    "3152": [
+      "Y. Zabiri",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t189/p3152/256x256/p3152_t189_1_001_000.png"
+    ],
+    "2698": [
+      "Pau Navarro",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t449/p2698/256x256/p2698_t449_1_001_000.png"
+    ],
+    "68": [
+      "Unai Simón",
+      1,
+      "https://assets-fantasy.llt-services.com/players/t174/p68/256x256/p68_t174_1_001_000.png"
+    ],
+    "2329": [
+      "Javi Galán",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t176/p2329/256x256/p2329_t176_1_001_000.png"
+    ],
+    "2078": [
+      "Hugo Alvarez",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t176/p2078/256x256/p2078_t176_1_001_000.png"
+    ],
+    "2534": [
+      "Álex Baena",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t175/p2534/256x256/p2534_t175_1_001_000.png"
+    ],
+    "3237": [
+      "Bryan",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t177/p3237/256x256/p3237_t177_1_001_000.png?v=1793108145697"
+    ],
     "2565": [
       "A. Fortuño",
       1,
@@ -386,56 +456,6 @@
       4,
       "https://assets-fantasy.llt-services.com/players/t179/p3262/256x256/p3262_t179_1_001_000.png"
     ],
-    "68": [
-      "Unai Simón",
-      1,
-      "https://assets-fantasy.llt-services.com/players/t174/p68/256x256/p68_t174_1_001_000.png"
-    ],
-    "2934": [
-      "Freeman",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t449/p2934/256x256/p2934_t449_1_001_000.png"
-    ],
-    "2329": [
-      "Javi Galán",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t176/p2329/256x256/p2329_t176_1_001_000.png"
-    ],
-    "2464": [
-      "Pepelu",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t191/p2464/256x256/p2464_t191_1_001_000.png"
-    ],
-    "2078": [
-      "Hugo Alvarez",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t176/p2078/256x256/p2078_t176_1_001_000.png"
-    ],
-    "2534": [
-      "Álex Baena",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t175/p2534/256x256/p2534_t175_1_001_000.png"
-    ],
-    "3143": [
-      "Diomande",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t186/p3143/256x256/p3143_t186_1_001_000.png"
-    ],
-    "3237": [
-      "Bryan",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t177/p3237/256x256/p3237_t177_1_001_000.png?v=1793108145697"
-    ],
-    "1775": [
-      "Cubarsí",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t178/p1775/256x256/p1775_t178_1_001_000.png"
-    ],
-    "3182": [
-      "Lemar",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t175/p3182/256x256/p3182_t175_1_001_000.png"
-    ],
     "2634": [
       "Joan García",
       1,
@@ -451,85 +471,30 @@
       2,
       "https://assets-fantasy.llt-services.com/players/t450/p1890/256x256/p1890_t450_1_001_000.png"
     ],
-    "3037": [
-      "C. Puga",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t182/p3037/256x256/p3037_t182_1_001_000.png"
-    ],
     "2418": [
       "Marc Roca",
       3,
       "https://assets-fantasy.llt-services.com/players/t185/p2418/256x256/p2418_t185_1_001_000.png"
-    ],
-    "3125": [
-      "Canales",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t189/p3125/256x256/p3125_t189_1_001_000.png"
-    ],
-    "2770": [
-      "Antony",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t185/p2770/256x256/p2770_t185_1_001_000.png"
-    ],
-    "3102": [
-      "Vini Jr.",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t186/p3102/256x256/p3102_t186_1_001_000.png?v=1798023387443"
-    ],
-    "3152": [
-      "Y. Zabiri",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t189/p3152/256x256/p3152_t189_1_001_000.png"
-    ],
-    "3092": [
-      "Olmo",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t178/p3092/256x256/p3092_t178_1_001_000.png"
-    ],
-    "3161": [
-      "Javi Hernández",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t177/p3161/256x256/p3161_t177_1_001_000.png?v=1793108194882"
     ],
     "3088": [
       "Julián Alvarez",
       4,
       "https://assets-fantasy.llt-services.com/players/t175/p3088/256x256/p3088_t175_1_001_000.png?v=1790589800091"
     ],
-    "2680": [
-      "A. Castrín",
+    "3037": [
+      "C. Puga",
       2,
-      "https://assets-fantasy.llt-services.com/players/t179/p2680/256x256/p2680_t179_1_001_000.png"
+      "https://assets-fantasy.llt-services.com/players/t182/p3037/256x256/p3037_t182_1_001_000.png"
     ],
-    "3123": [
-      "Marcos Alonso",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t176/p3123/256x256/p3123_t176_1_001_000.png"
-    ],
-    "302": [
-      "Gayá",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t191/p302/256x256/p302_t191_1_001_000.png"
-    ],
-    "3165": [
-      "Marc Santos",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t855/p3165/256x256/p3165_t855_1_001_000.png"
-    ],
-    "3208": [
-      "Rodri",
+    "3125": [
+      "Canales",
       3,
-      "https://assets-fantasy.llt-services.com/players/t178/p3208/256x256/p3208_t178_1_001_000.png?v=1791551834490"
+      "https://assets-fantasy.llt-services.com/players/t189/p3125/256x256/p3125_t189_1_001_000.png"
     ],
-    "2772": [
-      "C. Soler",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t188/p2772/256x256/p2772_t188_1_001_000.png"
-    ],
-    "2958": [
-      "Morcillo",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t175/p2958/256x256/p2958_t175_1_001_000.png"
+    "3102": [
+      "Vini Jr.",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t186/p3102/256x256/p3102_t186_1_001_000.png?v=1798023387443"
     ],
     "2614": [
       "C. Romero",
@@ -575,6 +540,56 @@
       "De Frutos",
       4,
       "https://assets-fantasy.llt-services.com/players/t184/p886/256x256/p886_t184_1_001_000.png"
+    ],
+    "3195": [
+      "Faye",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t176/p3195/256x256/p3195_t176_1_001_000.png"
+    ],
+    "2430": [
+      "Valverde",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t186/p2430/256x256/p2430_t186_1_001_000.png"
+    ],
+    "856": [
+      "Guridi",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t179/p856/256x256/p856_t179_1_001_000.png"
+    ],
+    "2680": [
+      "A. Castrín",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t179/p2680/256x256/p2680_t179_1_001_000.png"
+    ],
+    "3123": [
+      "Marcos Alonso",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t176/p3123/256x256/p3123_t176_1_001_000.png"
+    ],
+    "302": [
+      "Gayá",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t191/p302/256x256/p302_t191_1_001_000.png"
+    ],
+    "3165": [
+      "Marc Santos",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t855/p3165/256x256/p3165_t855_1_001_000.png"
+    ],
+    "3208": [
+      "Rodri",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t178/p3208/256x256/p3208_t178_1_001_000.png?v=1791551834490"
+    ],
+    "2772": [
+      "C. Soler",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t188/p2772/256x256/p2772_t188_1_001_000.png"
+    ],
+    "2958": [
+      "Morcillo",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t175/p2958/256x256/p2958_t175_1_001_000.png"
     ],
     "2696": [
       "Ruben",
@@ -641,15 +656,20 @@
       2,
       "https://assets-fantasy.llt-services.com/players/t185/p2429/256x256/p2429_t185_1_001_000.png"
     ],
-    "856": [
-      "Guridi",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t179/p856/256x256/p856_t179_1_001_000.png"
+    "2415": [
+      "Llorente",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t185/p2415/256x256/p2415_t185_1_001_000.png"
     ],
     "2383": [
       "Pathé I. Ciss",
       3,
       "https://assets-fantasy.llt-services.com/players/t184/p2383/256x256/p2383_t184_1_001_000.png?v=1793038463608"
+    ],
+    "3002": [
+      "Iñigo Vicente",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t189/p3002/256x256/p3002_t189_1_001_000.png"
     ],
     "2603": [
       "Ferran Jutglà",
@@ -660,26 +680,6 @@
       "A. Bonel",
       4,
       "https://assets-fantasy.llt-services.com/players/t450/p3235/256x256/p3235_t450_1_001_000.png"
-    ],
-    "3195": [
-      "Faye",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t176/p3195/256x256/p3195_t176_1_001_000.png"
-    ],
-    "2430": [
-      "Valverde",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t186/p2430/256x256/p2430_t186_1_001_000.png"
-    ],
-    "2415": [
-      "Llorente",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t185/p2415/256x256/p2415_t185_1_001_000.png"
-    ],
-    "3002": [
-      "Iñigo Vicente",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t189/p3002/256x256/p3002_t189_1_001_000.png"
     ],
     "3040": [
       "A. Herrero",
@@ -726,30 +726,10 @@
       4,
       "https://assets-fantasy.llt-services.com/players/t173/p2768/256x256/p2768_t173_1_001_000.png"
     ],
-    "3130": [
-      "Gulácsi",
-      1,
-      "https://assets-fantasy.llt-services.com/players/t449/p3130/256x256/p3130_t449_1_001_000.png"
-    ],
     "2596": [
       "V. Chust",
       2,
       "https://assets-fantasy.llt-services.com/players/t954/p2596/256x256/p2596_t954_1_001_000.png"
-    ],
-    "2474": [
-      "Denis Suárez",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t173/p2474/256x256/p2474_t173_1_001_000.png?v=1793004275096"
-    ],
-    "3193": [
-      "Kang-In Lee",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t175/p3193/256x256/p3193_t175_1_001_000.png"
-    ],
-    "2933": [
-      "Cepeda",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t954/p2933/256x256/p2933_t954_1_001_000.png"
     ],
     "1337": [
       "Tenaglia",
@@ -776,6 +756,66 @@
       4,
       "https://assets-fantasy.llt-services.com/players/t450/p3183/256x256/p3183_t450_1_001_000.png"
     ],
+    "67": [
+      "Marcos Llorente",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t175/p67/256x256/p67_t175_1_001_000.png"
+    ],
+    "3068": [
+      "Cabrera",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t177/p3068/256x256/p3068_t177_1_001_000.png?v=1793108241718"
+    ],
+    "2949": [
+      "B. Sangare",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t954/p2949/256x256/p2949_t954_1_001_000.png"
+    ],
+    "2318": [
+      "O. Sancet",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t174/p2318/256x256/p2318_t174_1_001_000.png"
+    ],
+    "3077": [
+      "Edu Expósito",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t177/p3077/256x256/p3077_t177_1_001_000.png?v=1793108168293"
+    ],
+    "204": [
+      "Aitor Fdez",
+      1,
+      "https://assets-fantasy.llt-services.com/players/t450/p204/256x256/p204_t450_1_001_000.png"
+    ],
+    "3135": [
+      "Andrés Garcia",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t1450/p3135/256x256/p3135_t1450_1_001_000.png?v=1790332964741"
+    ],
+    "3101": [
+      "Bellingham",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t186/p3101/256x256/p3101_t186_1_001_000.png"
+    ],
+    "3147": [
+      "Fer Niño",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t954/p3147/256x256/p3147_t954_1_001_000.png"
+    ],
+    "2559": [
+      "V. Rosier",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t450/p2559/256x256/p2559_t450_1_001_000.png"
+    ],
+    "3084": [
+      "Budimir",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t450/p3084/256x256/p3084_t450_1_001_000.png"
+    ],
+    "927": [
+      "Berenguer",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t174/p927/256x256/p927_t174_1_001_000.png"
+    ],
     "2443": [
       "Aramburu",
       2,
@@ -801,65 +841,30 @@
       4,
       "https://assets-fantasy.llt-services.com/players/t180/p2962/256x256/p2962_t180_1_001_000.png"
     ],
-    "67": [
-      "Marcos Llorente",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t175/p67/256x256/p67_t175_1_001_000.png"
-    ],
-    "204": [
-      "Aitor Fdez",
+    "3130": [
+      "Gulácsi",
       1,
-      "https://assets-fantasy.llt-services.com/players/t450/p204/256x256/p204_t450_1_001_000.png"
+      "https://assets-fantasy.llt-services.com/players/t449/p3130/256x256/p3130_t449_1_001_000.png"
     ],
-    "3135": [
-      "Andrés Garcia",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t1450/p3135/256x256/p3135_t1450_1_001_000.png?v=1790332964741"
-    ],
-    "3101": [
-      "Bellingham",
+    "2474": [
+      "Denis Suárez",
       3,
-      "https://assets-fantasy.llt-services.com/players/t186/p3101/256x256/p3101_t186_1_001_000.png"
+      "https://assets-fantasy.llt-services.com/players/t173/p2474/256x256/p2474_t173_1_001_000.png?v=1793004275096"
     ],
-    "3147": [
-      "Fer Niño",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t954/p3147/256x256/p3147_t954_1_001_000.png"
-    ],
-    "3068": [
-      "Cabrera",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t177/p3068/256x256/p3068_t177_1_001_000.png?v=1793108241718"
-    ],
-    "2949": [
-      "B. Sangare",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t954/p2949/256x256/p2949_t954_1_001_000.png"
-    ],
-    "2318": [
-      "O. Sancet",
+    "3193": [
+      "Kang-In Lee",
       3,
-      "https://assets-fantasy.llt-services.com/players/t174/p2318/256x256/p2318_t174_1_001_000.png"
+      "https://assets-fantasy.llt-services.com/players/t175/p3193/256x256/p3193_t175_1_001_000.png"
     ],
-    "3077": [
-      "Edu Expósito",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t177/p3077/256x256/p3077_t177_1_001_000.png?v=1793108168293"
-    ],
-    "2559": [
-      "V. Rosier",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t450/p2559/256x256/p2559_t450_1_001_000.png"
-    ],
-    "3084": [
-      "Budimir",
+    "2933": [
+      "Cepeda",
       4,
-      "https://assets-fantasy.llt-services.com/players/t450/p3084/256x256/p3084_t450_1_001_000.png"
+      "https://assets-fantasy.llt-services.com/players/t954/p2933/256x256/p2933_t954_1_001_000.png"
     ],
-    "927": [
-      "Berenguer",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t174/p927/256x256/p927_t174_1_001_000.png"
+    "3267": [
+      "Emil Audero",
+      1,
+      "https://assets-fantasy.llt-services.com/players/t184/p3267/256x256/p3267_t184_1_001_000.png?v=1793037225787"
     ],
     "3081": [
       "Ratiu",
@@ -876,25 +881,10 @@
       3,
       "https://assets-fantasy.llt-services.com/players/t173/p2932/256x256/p2932_t173_1_001_000.png"
     ],
-    "3267": [
-      "Emil Audero",
-      1,
-      "https://assets-fantasy.llt-services.com/players/t184/p3267/256x256/p3267_t184_1_001_000.png?v=1793037225787"
-    ],
     "581": [
       "Rioja",
       3,
       "https://assets-fantasy.llt-services.com/players/t191/p581/256x256/p581_t191_1_001_000.png"
-    ],
-    "2348": [
-      "M. Aguado",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t954/p2348/256x256/p2348_t954_1_001_000.png"
-    ],
-    "2520": [
-      "Roberto",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t177/p2520/256x256/p2520_t177_1_001_000.png?v=1793108339144"
     ],
     "255": [
       "Le Normand",
@@ -906,15 +896,35 @@
       3,
       "https://assets-fantasy.llt-services.com/players/t182/p3036/256x256/p3036_t182_1_001_000.png"
     ],
-    "1029": [
-      "Álvaro García",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t184/p1029/256x256/p1029_t184_1_001_000.png?v=1790332572795"
+    "2448": [
+      "Oskarsson",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t188/p2448/256x256/p2448_t188_1_001_000.png"
     ],
     "1191": [
       "Hugo Duro",
       4,
       "https://assets-fantasy.llt-services.com/players/t191/p1191/256x256/p1191_t191_1_001_000.png"
+    ],
+    "2348": [
+      "M. Aguado",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t954/p2348/256x256/p2348_t954_1_001_000.png"
+    ],
+    "2520": [
+      "Roberto",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t177/p2520/256x256/p2520_t177_1_001_000.png?v=1793108339144"
+    ],
+    "1029": [
+      "Álvaro García",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t184/p1029/256x256/p1029_t184_1_001_000.png?v=1790332572795"
+    ],
+    "3174": [
+      "Mandi",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t855/p3174/256x256/p3174_t855_1_001_000.png"
     ],
     "3042": [
       "Einar",
@@ -931,25 +941,10 @@
       2,
       "https://assets-fantasy.llt-services.com/players/t1450/p2452/256x256/p2452_t1450_1_001_000.png?v=1791553536929"
     ],
-    "2448": [
-      "Oskarsson",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t188/p2448/256x256/p2448_t188_1_001_000.png"
-    ],
-    "3174": [
-      "Mandi",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t855/p3174/256x256/p3174_t855_1_001_000.png"
-    ],
     "274": [
       "Remiro",
       1,
       "https://assets-fantasy.llt-services.com/players/t188/p274/256x256/p274_t188_1_001_000.png"
-    ],
-    "3041": [
-      "Rafita",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t182/p3041/256x256/p3041_t182_1_001_000.png"
     ],
     "2939": [
       "G. Villar",
@@ -961,35 +956,10 @@
       4,
       "https://assets-fantasy.llt-services.com/players/t179/p2746/256x256/p2746_t179_1_001_000.png"
     ],
-    "140": [
-      "Iván Villar",
-      1,
-      "https://assets-fantasy.llt-services.com/players/t176/p140/256x256/p140_t176_1_001_000.png"
-    ],
-    "3155": [
-      "Grimaldo",
+    "3041": [
+      "Rafita",
       2,
-      "https://assets-fantasy.llt-services.com/players/t175/p3155/256x256/p3155_t175_1_001_000.png"
-    ],
-    "2728": [
-      "Renato Veiga",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t449/p2728/256x256/p2728_t449_1_001_000.png"
-    ],
-    "3265": [
-      "Fofana",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t179/p3265/256x256/p3265_t179_1_001_000.png"
-    ],
-    "3166": [
-      "Manel Usedo",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t855/p3166/256x256/p3166_t855_1_001_000.png"
-    ],
-    "2217": [
-      "Cucho",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t185/p2217/256x256/p2217_t185_1_001_000.png"
+      "https://assets-fantasy.llt-services.com/players/t182/p3041/256x256/p3041_t182_1_001_000.png"
     ],
     "3149": [
       "Bright Ede",
@@ -1016,10 +986,50 @@
       4,
       "https://assets-fantasy.llt-services.com/players/t175/p2332/256x256/p2332_t175_1_001_000.png"
     ],
-    "3196": [
-      "Bayindir",
+    "77": [
+      "Yeray",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t174/p77/256x256/p77_t174_1_001_000.png"
+    ],
+    "3166": [
+      "Manel Usedo",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t855/p3166/256x256/p3166_t855_1_001_000.png"
+    ],
+    "140": [
+      "Iván Villar",
       1,
-      "https://assets-fantasy.llt-services.com/players/t176/p3196/256x256/p3196_t176_1_001_000.png"
+      "https://assets-fantasy.llt-services.com/players/t176/p140/256x256/p140_t176_1_001_000.png"
+    ],
+    "3155": [
+      "Grimaldo",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t175/p3155/256x256/p3155_t175_1_001_000.png"
+    ],
+    "2728": [
+      "Renato Veiga",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t449/p2728/256x256/p2728_t449_1_001_000.png"
+    ],
+    "3265": [
+      "Fofana",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t179/p3265/256x256/p3265_t179_1_001_000.png"
+    ],
+    "2217": [
+      "Cucho",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t185/p2217/256x256/p2217_t185_1_001_000.png"
+    ],
+    "2759": [
+      "Vlachodimos",
+      1,
+      "https://assets-fantasy.llt-services.com/players/t179/p2759/256x256/p2759_t179_1_001_000.png"
+    ],
+    "2609": [
+      "Valentín Gómez",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t185/p2609/256x256/p2609_t185_1_001_000.png"
     ],
     "637": [
       "Moncayola",
@@ -1036,20 +1046,15 @@
       4,
       "https://assets-fantasy.llt-services.com/players/t178/p2522/256x256/p2522_t178_1_001_000.png?v=1791555622995"
     ],
+    "3196": [
+      "Bayindir",
+      1,
+      "https://assets-fantasy.llt-services.com/players/t176/p3196/256x256/p3196_t176_1_001_000.png"
+    ],
     "3087": [
       "Pepe",
       4,
       "https://assets-fantasy.llt-services.com/players/t449/p3087/256x256/p3087_t449_1_001_000.png"
-    ],
-    "2759": [
-      "Vlachodimos",
-      1,
-      "https://assets-fantasy.llt-services.com/players/t179/p2759/256x256/p2759_t179_1_001_000.png"
-    ],
-    "2609": [
-      "Valentín Gómez",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t185/p2609/256x256/p2609_t185_1_001_000.png"
     ],
     "3107": [
       "Konaté",
@@ -1070,11 +1075,6 @@
       "Bernardo Silva",
       3,
       "https://assets-fantasy.llt-services.com/players/t186/p3116/256x256/p3116_t186_1_001_000.png?v=1790590380826"
-    ],
-    "77": [
-      "Yeray",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t174/p77/256x256/p77_t174_1_001_000.png"
     ],
     "2366": [
       "Diego Rico",
@@ -1151,6 +1151,11 @@
       3,
       "https://assets-fantasy.llt-services.com/players/t173/p2569/256x256/p2569_t173_1_001_000.png"
     ],
+    "873": [
+      "Torró",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t450/p873/256x256/p873_t450_1_001_000.png?v=1790332941515"
+    ],
     "3209": [
       "Adeyemi",
       4,
@@ -1166,70 +1171,45 @@
       3,
       "https://assets-fantasy.llt-services.com/players/t191/p3250/256x256/p3250_t191_1_001_000.png"
     ],
-    "873": [
-      "Torró",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t450/p873/256x256/p873_t450_1_001_000.png?v=1790332941515"
-    ],
     "2552": [
       "Jonny Otto",
       2,
       "https://assets-fantasy.llt-services.com/players/t173/p2552/256x256/p2552_t173_1_001_000.png"
-    ],
-    "3054": [
-      "Recio",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t182/p3054/256x256/p3054_t182_1_001_000.png"
-    ],
-    "3121": [
-      "Dieng",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t191/p3121/256x256/p3121_t191_1_001_000.png"
-    ],
-    "3244": [
-      "G. Bouaré",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t184/p3244/256x256/p3244_t184_1_001_000.png?v=1797342216309"
     ],
     "3213": [
       "Johaneko",
       2,
       "https://assets-fantasy.llt-services.com/players/t174/p3213/256x256/p3213_t174_1_001_000.png"
     ],
+    "3121": [
+      "Dieng",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t191/p3121/256x256/p3121_t191_1_001_000.png"
+    ],
     "2454": [
       "Ejuke",
       4,
       "https://assets-fantasy.llt-services.com/players/t179/p2454/256x256/p2454_t179_1_001_000.png"
     ],
-    "2963": [
-      "Quagliata",
+    "3054": [
+      "Recio",
       2,
-      "https://assets-fantasy.llt-services.com/players/t180/p2963/256x256/p2963_t180_1_001_000.png"
+      "https://assets-fantasy.llt-services.com/players/t182/p3054/256x256/p3054_t182_1_001_000.png"
     ],
-    "2358": [
-      "F. De Jong",
+    "3244": [
+      "G. Bouaré",
       3,
-      "https://assets-fantasy.llt-services.com/players/t178/p2358/256x256/p2358_t178_1_001_000.png"
-    ],
-    "3225": [
-      "Abdelkarim",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t178/p3225/256x256/p3225_t178_1_001_000.png"
-    ],
-    "3076": [
-      "Yeremay",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t180/p3076/256x256/p3076_t180_1_001_000.png"
-    ],
-    "3079": [
-      "Lookman",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t175/p3079/256x256/p3079_t175_1_001_000.png"
+      "https://assets-fantasy.llt-services.com/players/t184/p3244/256x256/p3244_t184_1_001_000.png?v=1797342216309"
     ],
     "74": [
       "Yuri",
       2,
       "https://assets-fantasy.llt-services.com/players/t174/p74/256x256/p74_t174_1_001_000.png"
+    ],
+    "2963": [
+      "Quagliata",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t180/p2963/256x256/p2963_t180_1_001_000.png"
     ],
     "1070": [
       "De Galarreta",
@@ -1261,6 +1241,26 @@
       3,
       "https://assets-fantasy.llt-services.com/players/no-player/no-player-sq_256.png"
     ],
+    "2358": [
+      "F. De Jong",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t178/p2358/256x256/p2358_t178_1_001_000.png"
+    ],
+    "3225": [
+      "Abdelkarim",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t178/p3225/256x256/p3225_t178_1_001_000.png"
+    ],
+    "3076": [
+      "Yeremay",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t180/p3076/256x256/p3076_t180_1_001_000.png"
+    ],
+    "3079": [
+      "Lookman",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t175/p3079/256x256/p3079_t175_1_001_000.png"
+    ],
     "3178": [
       "Lozano",
       2,
@@ -1276,50 +1276,40 @@
       4,
       "https://assets-fantasy.llt-services.com/players/t182/p3045/256x256/p3045_t182_1_001_000.png"
     ],
-    "1056": [
-      "Pedrosa",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t184/p1056/256x256/p1056_t184_1_001_000.png?v=1791555129008"
-    ],
     "3078": [
       "T. Martínez",
       4,
       "https://assets-fantasy.llt-services.com/players/t173/p3078/256x256/p3078_t173_1_001_000.png"
+    ],
+    "1056": [
+      "Pedrosa",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t184/p1056/256x256/p1056_t184_1_001_000.png?v=1791555129008"
     ],
     "1251": [
       "Carmona",
       2,
       "https://assets-fantasy.llt-services.com/players/t179/p1251/256x256/p1251_t179_1_001_000.png"
     ],
-    "1300": [
-      "Camavinga",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t186/p1300/256x256/p1300_t186_1_001_000.png"
-    ],
     "2394": [
       "Williot",
       3,
       "https://assets-fantasy.llt-services.com/players/t176/p2394/256x256/p2394_t176_1_001_000.png?v=1790332812845"
     ],
-    "3114": [
-      "Hjulmand",
+    "1300": [
+      "Camavinga",
       3,
-      "https://assets-fantasy.llt-services.com/players/t175/p3114/256x256/p3114_t175_1_001_000.png"
+      "https://assets-fantasy.llt-services.com/players/t186/p1300/256x256/p1300_t186_1_001_000.png"
     ],
     "2923": [
       "Raúl Moro",
       4,
       "https://assets-fantasy.llt-services.com/players/t450/p2923/256x256/p2923_t450_1_001_000.png"
     ],
-    "3172": [
-      "Jose Angel",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t177/p3172/256x256/p3172_t177_1_001_000.png"
-    ],
-    "3151": [
-      "Buonanotte",
+    "3114": [
+      "Hjulmand",
       3,
-      "https://assets-fantasy.llt-services.com/players/t954/p3151/256x256/p3151_t954_1_001_000.png"
+      "https://assets-fantasy.llt-services.com/players/t175/p3114/256x256/p3114_t175_1_001_000.png"
     ],
     "3266": [
       "Stassin",
@@ -1346,25 +1336,35 @@
       3,
       "https://assets-fantasy.llt-services.com/players/t175/p2480/256x256/p2480_t175_1_001_000.png"
     ],
-    "3231": [
-      "Parrott",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t185/p3231/256x256/p3231_t185_1_001_000.png?v=1792766914377"
-    ],
-    "2477": [
-      "I. Akhomach",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t449/p2477/256x256/p2477_t449_1_001_000.png"
-    ],
     "1210": [
       "Giuliano",
       4,
       "https://assets-fantasy.llt-services.com/players/t175/p1210/256x256/p1210_t175_1_001_000.png"
     ],
-    "2876": [
-      "Iker Muñoz",
+    "3231": [
+      "Parrott",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t185/p3231/256x256/p3231_t185_1_001_000.png?v=1792766914377"
+    ],
+    "3172": [
+      "Jose Angel",
       2,
-      "https://assets-fantasy.llt-services.com/players/t179/p2876/256x256/p2876_t179_1_001_000.png"
+      "https://assets-fantasy.llt-services.com/players/t177/p3172/256x256/p3172_t177_1_001_000.png"
+    ],
+    "3151": [
+      "Buonanotte",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t954/p3151/256x256/p3151_t954_1_001_000.png"
+    ],
+    "2656": [
+      "Jon Martin",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t188/p2656/256x256/p2656_t188_1_001_000.png"
+    ],
+    "3162": [
+      "Hinojo",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t177/p3162/256x256/p3162_t177_1_001_000.png"
     ],
     "2965": [
       "M. Loureiro",
@@ -1376,10 +1376,20 @@
       3,
       "https://assets-fantasy.llt-services.com/players/t449/p1031/256x256/p1031_t449_1_001_000.png"
     ],
+    "2477": [
+      "I. Akhomach",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t449/p2477/256x256/p2477_t449_1_001_000.png"
+    ],
     "2434": [
       "Rodrygo",
       4,
       "https://assets-fantasy.llt-services.com/players/t186/p2434/256x256/p2434_t186_1_001_000.png"
+    ],
+    "2876": [
+      "Iker Muñoz",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t179/p2876/256x256/p2876_t179_1_001_000.png"
     ],
     "3103": [
       "Mbappé",
@@ -1390,16 +1400,6 @@
       "Arda Güler",
       3,
       "https://assets-fantasy.llt-services.com/players/t186/p1674/256x256/p1674_t186_1_001_000.png?v=1790590196364"
-    ],
-    "2656": [
-      "Jon Martin",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t188/p2656/256x256/p2656_t188_1_001_000.png"
-    ],
-    "3162": [
-      "Hinojo",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t177/p3162/256x256/p3162_t177_1_001_000.png"
     ],
     "1959": [
       "Mouriño",
@@ -1416,15 +1416,15 @@
       4,
       "https://assets-fantasy.llt-services.com/players/t177/p3131/256x256/p3131_t177_1_001_000.png?v=1793108264983"
     ],
-    "3154": [
-      "Enes Ünal",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t1450/p3154/256x256/p3154_t1450_1_001_000.png?v=1791555326470"
-    ],
     "2453": [
       "Agoumé",
       3,
       "https://assets-fantasy.llt-services.com/players/t179/p2453/256x256/p2453_t179_1_001_000.png"
+    ],
+    "3154": [
+      "Enes Ünal",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t1450/p3154/256x256/p3154_t1450_1_001_000.png?v=1791555326470"
     ],
     "2040": [
       "Jauregizar",
@@ -10479,20 +10479,6 @@
       "t179/p3211/256x256/p3211_t179_1_001_000.png"
     ],
     [
-      "2635",
-      "Rashford",
-      4,
-      4,
-      53706955,
-      52941,
-      140466,
-      0,
-      0,
-      0,
-      "",
-      "t178/p2635/256x256/p2635_t178_1_001_000.png"
-    ],
-    [
       "2467",
       "Júnior R.",
       1,
@@ -10563,20 +10549,6 @@
       "t177/p3098/256x256/p3098_t177_1_001_000.png?v=1793008029408"
     ],
     [
-      "2799",
-      "Amrabat",
-      3,
-      5,
-      20074982,
-      19791,
-      52510,
-      0,
-      0,
-      0,
-      "",
-      "t185/p2799/256x256/p2799_t185_1_001_000.png"
-    ],
-    [
       "1614",
       "Cardona",
       2,
@@ -10591,76 +10563,6 @@
       "t449/p1614/256x256/p1614_t449_1_001_000.png"
     ],
     [
-      "2756",
-      "Ramazani",
-      4,
-      18,
-      16061171,
-      15833,
-      42008,
-      0,
-      0,
-      0,
-      "",
-      "t191/p2756/256x256/p2756_t191_1_001_000.png"
-    ],
-    [
-      "2782",
-      "Nico Gonzalez",
-      3,
-      2,
-      15057942,
-      14843,
-      39382,
-      0,
-      0,
-      0,
-      "",
-      "t175/p2782/256x256/p2782_t175_1_001_000.png"
-    ],
-    [
-      "2389",
-      "O. Mingueza",
-      2,
-      6,
-      15056479,
-      14843,
-      39382,
-      0,
-      0,
-      0,
-      "",
-      "t176/p2389/256x256/p2389_t176_1_001_000.png"
-    ],
-    [
-      "2929",
-      "Fer López",
-      3,
-      6,
-      15056479,
-      14843,
-      39382,
-      0,
-      0,
-      0,
-      "",
-      "t176/p2929/256x256/p2929_t176_1_001_000.png"
-    ],
-    [
-      "2490",
-      "Brais Méndez",
-      3,
-      16,
-      15055894,
-      14843,
-      39382,
-      0,
-      0,
-      0,
-      "",
-      "t188/p2490/256x256/p2490_t188_1_001_000.png"
-    ],
-    [
       "3177",
       "Vanja Drkusic",
       2,
@@ -10673,20 +10575,6 @@
       0,
       "",
       "t177/p3177/256x256/p3177_t177_1_001_000.png?v=1793008043999"
-    ],
-    [
-      "2708",
-      "André Silva",
-      4,
-      7,
-      12046505,
-      11874,
-      31505,
-      0,
-      0,
-      0,
-      "",
-      "t954/p2708/256x256/p2708_t954_1_001_000.png"
     ],
     [
       "856",
@@ -10717,132 +10605,6 @@
       "t185/p3090/256x256/p3090_t185_1_001_000.png"
     ],
     [
-      "2718",
-      "F. Mastantuono",
-      4,
-      15,
-      10037262,
-      9895,
-      26254,
-      0,
-      0,
-      0,
-      "",
-      "t186/p2718/256x256/p2718_t186_1_001_000.png"
-    ],
-    [
-      "2925",
-      "Luis Vázquez",
-      4,
-      9,
-      9034879,
-      8906,
-      23629,
-      0,
-      0,
-      0,
-      "",
-      "t1450/p2925/256x256/p2925_t1450_1_001_000.png"
-    ],
-    [
-      "2802",
-      "Lucas Beltrán",
-      3,
-      18,
-      9034408,
-      8906,
-      23629,
-      0,
-      0,
-      0,
-      "",
-      "t191/p2802/256x256/p2802_t191_1_001_000.png"
-    ],
-    [
-      "2669",
-      "Matías Moreno",
-      2,
-      11,
-      9033768,
-      8906,
-      23629,
-      0,
-      0,
-      0,
-      "",
-      "t855/p2669/256x256/p2669_t855_1_001_000.png"
-    ],
-    [
-      "2630",
-      "Rodríguez",
-      2,
-      5,
-      9033741,
-      8906,
-      23629,
-      0,
-      0,
-      0,
-      "",
-      "t185/p2630/256x256/p2630_t185_1_001_000.png"
-    ],
-    [
-      "2496",
-      "Thierry Correia",
-      2,
-      18,
-      8030584,
-      7916,
-      21003,
-      0,
-      0,
-      0,
-      "",
-      "t191/p2496/256x256/p2496_t191_1_001_000.png"
-    ],
-    [
-      "2575",
-      "Thomas Partey",
-      3,
-      20,
-      8030584,
-      7916,
-      21003,
-      0,
-      0,
-      0,
-      "",
-      "t449/p2575/256x256/p2575_t449_1_001_000.png"
-    ],
-    [
-      "1356",
-      "Marcelino",
-      5,
-      20,
-      8030121,
-      7916,
-      21003,
-      0,
-      0,
-      0,
-      "",
-      "t449/man1356/256x256/man1356_t449_1_001_000.png"
-    ],
-    [
-      "673",
-      "Domingos Duarte",
-      2,
-      9,
-      8021003,
-      7916,
-      21003,
-      0,
-      0,
-      0,
-      "",
-      "t1450/p673/256x256/p673_t1450_1_001_000.png"
-    ],
-    [
       "2454",
       "Ejuke",
       4,
@@ -10855,20 +10617,6 @@
       0,
       "",
       "t179/p2454/256x256/p2454_t179_1_001_000.png"
-    ],
-    [
-      "2702",
-      "Rafa Mir",
-      4,
-      7,
-      7027127,
-      6926,
-      18377,
-      0,
-      0,
-      0,
-      "",
-      "t954/p2702/256x256/p2702_t954_1_001_000.png"
     ],
     [
       "2419",
@@ -10885,34 +10633,6 @@
       "t185/p2419/256x256/p2419_t185_1_001_000.png"
     ],
     [
-      "2379",
-      "A. Mumin",
-      2,
-      14,
-      6022356,
-      5937,
-      15752,
-      0,
-      0,
-      0,
-      "",
-      "t184/p2379/256x256/p2379_t184_1_001_000.png"
-    ],
-    [
-      "2833",
-      "N. Mendy",
-      2,
-      14,
-      6022356,
-      5937,
-      15752,
-      0,
-      0,
-      0,
-      "",
-      "t184/p2833/256x256/p2833_t184_1_001_000.png"
-    ],
-    [
       "3162",
       "Hinojo",
       2,
@@ -10925,272 +10645,6 @@
       0,
       "",
       "t177/p3162/256x256/p3162_t177_1_001_000.png"
-    ],
-    [
-      "2421",
-      "Chimy Ávila",
-      4,
-      5,
-      5614701,
-      5541,
-      14701,
-      0,
-      0,
-      0,
-      "",
-      "t185/p2421/256x256/p2421_t185_1_001_000.png"
-    ],
-    [
-      "2943",
-      "Diabate",
-      4,
-      21,
-      4015452,
-      4951,
-      15452,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3009",
-      "Castro",
-      2,
-      49,
-      5018630,
-      4947,
-      13126,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "1481",
-      "Ernesto Valverde",
-      5,
-      3,
-      4918256,
-      4848,
-      12863,
-      0,
-      0,
-      0,
-      "",
-      "t174/man1481/256x256/man1481_t174_1_001_000.png"
-    ],
-    [
-      "2420",
-      "Bakambu",
-      4,
-      5,
-      4215745,
-      4156,
-      11026,
-      0,
-      0,
-      0,
-      "",
-      "t185/p2420/256x256/p2420_t185_1_001_000.png"
-    ],
-    [
-      "3043",
-      "Montero",
-      2,
-      12,
-      4115370,
-      4057,
-      10764,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "2351",
-      "Iñaki Peña",
-      1,
-      7,
-      4015501,
-      3958,
-      10501,
-      0,
-      0,
-      0,
-      "",
-      "t954/p2351/256x256/p2351_t954_1_001_000.png"
-    ],
-    [
-      "2801",
-      "Alexis Sánchez",
-      4,
-      17,
-      3860920,
-      3806,
-      -143634,
-      0,
-      0,
-      0,
-      "",
-      "t179/p2801/256x256/p2801_t179_1_001_000.png"
-    ],
-    [
-      "2462",
-      "Cömert",
-      2,
-      18,
-      3714144,
-      3661,
-      9713,
-      0,
-      0,
-      0,
-      "",
-      "t191/p2462/256x256/p2462_t191_1_001_000.png"
-    ],
-    [
-      "2437",
-      "Aritz",
-      2,
-      16,
-      3713786,
-      3661,
-      9713,
-      0,
-      0,
-      0,
-      "",
-      "t188/p2437/256x256/p2437_t188_1_001_000.png"
-    ],
-    [
-      "2380",
-      "Pacha",
-      2,
-      14,
-      3513040,
-      3463,
-      9188,
-      0,
-      0,
-      0,
-      "",
-      "t184/p2380/256x256/p2380_t184_1_001_000.png"
-    ],
-    [
-      "3046",
-      "Aaron Ochoa",
-      3,
-      12,
-      3513040,
-      3463,
-      9188,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "2674",
-      "A. J. Morales",
-      4,
-      11,
-      3212005,
-      3166,
-      8400,
-      0,
-      0,
-      0,
-      "",
-      "t855/p2674/256x256/p2674_t855_1_001_000.png"
-    ],
-    [
-      "2538",
-      "I. Lekue",
-      2,
-      3,
-      3183051,
-      3138,
-      -120563,
-      0,
-      0,
-      0,
-      "",
-      "t174/p2538/256x256/p2538_t174_1_001_000.png"
-    ],
-    [
-      "2631",
-      "Léo Pétrot",
-      2,
-      7,
-      3011625,
-      2968,
-      7875,
-      0,
-      0,
-      0,
-      "",
-      "t954/p2631/256x256/p2631_t954_1_001_000.png"
-    ],
-    [
-      "2334",
-      "Juan Cruz",
-      2,
-      13,
-      3011603,
-      2968,
-      7875,
-      0,
-      0,
-      0,
-      "",
-      "t450/p2334/256x256/p2334_t450_1_001_000.png"
-    ],
-    [
-      "2682",
-      "Januzaj",
-      3,
-      17,
-      2810664,
-      2770,
-      7349,
-      0,
-      0,
-      0,
-      "",
-      "t179/p2682/256x256/p2682_t179_1_001_000.png"
-    ],
-    [
-      "2528",
-      "Aidoo Jr",
-      2,
-      6,
-      2810540,
-      2770,
-      7349,
-      0,
-      0,
-      0,
-      "",
-      "t176/p2528/256x256/p2528_t176_1_001_000.png"
-    ],
-    [
-      "2396",
-      "Franco Cervi",
-      4,
-      6,
-      2810540,
-      2770,
-      7349,
-      0,
-      0,
-      0,
-      "",
-      "t176/p2396/256x256/p2396_t176_1_001_000.png"
     ],
     [
       "2898",
@@ -11221,328 +10675,6 @@
       "t173/p2831/256x256/p2831_t173_1_001_000.png"
     ],
     [
-      "3005",
-      "Sangalli",
-      4,
-      49,
-      2509314,
-      2473,
-      6562,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "2803",
-      "Kamara",
-      4,
-      9,
-      2409281,
-      2374,
-      6299,
-      0,
-      0,
-      0,
-      "",
-      "t1450/p2803/256x256/p2803_t1450_1_001_000.png"
-    ],
-    [
-      "2773",
-      "Mendy",
-      3,
-      17,
-      2409140,
-      2374,
-      6299,
-      0,
-      0,
-      0,
-      "",
-      "t179/p2773/256x256/p2773_t179_1_001_000.png"
-    ],
-    [
-      "2911",
-      "Raghouber",
-      3,
-      11,
-      2406299,
-      2374,
-      6299,
-      0,
-      0,
-      0,
-      "",
-      "t855/p2911/256x256/p2911_t855_1_001_000.png"
-    ],
-    [
-      "2536",
-      "Gumbau",
-      3,
-      14,
-      2308659,
-      2276,
-      6038,
-      0,
-      0,
-      0,
-      "",
-      "t184/p2536/256x256/p2536_t184_1_001_000.png"
-    ],
-    [
-      "2641",
-      "A. Liso",
-      4,
-      9,
-      2208509,
-      2177,
-      5775,
-      0,
-      0,
-      0,
-      "",
-      "t1450/p2641/256x256/p2641_t1450_1_001_000.png"
-    ],
-    [
-      "2499",
-      "Vencedor",
-      3,
-      11,
-      2208253,
-      2177,
-      5775,
-      0,
-      0,
-      0,
-      "",
-      "t855/p2499/256x256/p2499_t855_1_001_000.png"
-    ],
-    [
-      "2937",
-      "Ngonge",
-      4,
-      8,
-      2007497,
-      1979,
-      5250,
-      0,
-      0,
-      0,
-      "",
-      "t177/p2937/256x256/p2937_t177_1_001_000.png"
-    ],
-    [
-      "2413",
-      "Adrián",
-      1,
-      5,
-      1907121,
-      1880,
-      4987,
-      0,
-      0,
-      0,
-      "",
-      "t185/p2413/256x256/p2413_t185_1_001_000.png"
-    ],
-    [
-      "1682",
-      "Altimira",
-      3,
-      5,
-      1907121,
-      1880,
-      4987,
-      0,
-      0,
-      0,
-      "",
-      "t185/p1682/256x256/p1682_t185_1_001_000.png"
-    ],
-    [
-      "2637",
-      "Alessio Lisci",
-      5,
-      13,
-      1806855,
-      1781,
-      4724,
-      0,
-      0,
-      0,
-      "",
-      "t450/man2637/256x256/man2637_t450_1_001_000.png"
-    ],
-    [
-      "3031",
-      "Diego Diaz",
-      4,
-      49,
-      476033,
-      1750,
-      -9833,
-      0,
-      0,
-      0,
-      "",
-      "t189/p3031/256x256/p3031_t189_1_001_000.png"
-    ],
-    [
-      "2620",
-      "Calebe",
-      3,
-      21,
-      1305021,
-      1609,
-      5021,
-      0,
-      0,
-      0,
-      "",
-      "t173/p2620/256x256/p2620_t173_1_001_000.png"
-    ],
-    [
-      "2947",
-      "Birma",
-      4,
-      9,
-      1505812,
-      1484,
-      3937,
-      0,
-      0,
-      0,
-      "",
-      "t1450/p2947/256x256/p2947_t1450_1_001_000.png"
-    ],
-    [
-      "2817",
-      "Nyom",
-      2,
-      9,
-      1505801,
-      1484,
-      3937,
-      0,
-      0,
-      0,
-      "",
-      "t1450/p2817/256x256/p2817_t1450_1_001_000.png"
-    ],
-    [
-      "2950",
-      "Saravia",
-      2,
-      18,
-      1505733,
-      1484,
-      3937,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "2760",
-      "Pickel",
-      3,
-      8,
-      1505622,
-      1484,
-      3937,
-      0,
-      0,
-      0,
-      "",
-      "t177/p2760/256x256/p2760_t177_1_001_000.png"
-    ],
-    [
-      "3019",
-      "Mata",
-      4,
-      49,
-      1505588,
-      1484,
-      3937,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "2778",
-      "Álex Sancris",
-      4,
-      9,
-      482539,
-      1467,
-      -12076,
-      0,
-      0,
-      0,
-      "",
-      "t1450/p2778/256x256/p2778_t1450_1_001_000.png"
-    ],
-    [
-      "3051",
-      "Victor",
-      2,
-      12,
-      1254684,
-      1236,
-      3280,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "2567",
-      "Raúl Fernández",
-      1,
-      21,
-      903475,
-      1114,
-      3475,
-      0,
-      0,
-      0,
-      "",
-      "t173/p2567/256x256/p2567_t173_1_001_000.png"
-    ],
-    [
-      "2663",
-      "Ismael",
-      2,
-      9,
-      1104254,
-      1088,
-      2887,
-      0,
-      0,
-      0,
-      "",
-      "t1450/p2663/256x256/p2663_t1450_1_001_000.png"
-    ],
-    [
-      "2667",
-      "A. Primo",
-      1,
-      11,
-      1104126,
-      1088,
-      2887,
-      -1,
-      -0.2,
-      0,
-      "",
-      "t855/p2667/256x256/p2667_t855_1_001_000.png"
-    ],
-    [
       "3061",
       "Andrés",
       1,
@@ -11550,48 +10682,6 @@
       708047,
       1040,
       11574,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "2597",
-      "Marc Vidal",
-      1,
-      6,
-      1003764,
-      989,
-      2625,
-      0,
-      0,
-      0,
-      "",
-      "t176/p2597/256x256/p2597_t176_1_001_000.png"
-    ],
-    [
-      "2996",
-      "Escudero",
-      2,
-      26,
-      1003764,
-      989,
-      2625,
-      0,
-      0,
-      0,
-      "",
-      "t180/p2996/256x256/p2996_t180_1_001_000.png"
-    ],
-    [
-      "3052",
-      "Darko",
-      3,
-      12,
-      1003725,
-      989,
-      2625,
       0,
       0,
       0,
@@ -12201,48 +11291,6 @@
       "t1450/p2662/256x256/p2662_t1450_1_001_000.png"
     ],
     [
-      "2971",
-      "Rios",
-      1,
-      26,
-      903386,
-      890,
-      2361,
-      0,
-      0,
-      0,
-      "",
-      "t180/p2971/256x256/p2971_t180_1_001_000.png"
-    ],
-    [
-      "2391",
-      "Ristic",
-      2,
-      6,
-      903386,
-      890,
-      2361,
-      0,
-      0,
-      0,
-      "",
-      "t176/p2391/256x256/p2391_t176_1_001_000.png"
-    ],
-    [
-      "3014",
-      "Diego Fuentes",
-      3,
-      49,
-      903351,
-      890,
-      2361,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
       "2987",
       "Comas",
       2,
@@ -12565,34 +11613,6 @@
       "t182/p3048/256x256/p3048_t182_1_001_000.png"
     ],
     [
-      "2951",
-      "Sánchez Flores",
-      5,
-      21,
-      712401,
-      859,
-      10135,
-      42,
-      2.5,
-      0,
-      "",
-      "t173/man2951/256x256/man2951_t173_1_001_000.png?v=1790333072066"
-    ],
-    [
-      "2959",
-      "Luis García",
-      5,
-      17,
-      712401,
-      859,
-      10135,
-      50,
-      2.9,
-      0,
-      "",
-      "t179/man2959/256x256/man2959_t179_1_001_000.png"
-    ],
-    [
       "2790",
       "Cardoso",
       2,
@@ -12703,20 +11723,6 @@
       0,
       "",
       "t180/p3186/256x256/p3186_t180_1_001_000.png"
-    ],
-    [
-      "3004",
-      "José Alberto",
-      5,
-      49,
-      712929,
-      836,
-      9960,
-      36,
-      2.1,
-      0,
-      "",
-      "t189/man3004/256x256/man3004_t189_1_001_000.png?v=1791561767993"
     ],
     [
       "140",
@@ -12999,104 +12005,6 @@
       "t184/p1121/256x256/p1121_t184_1_001_000.png?v=1790333214212"
     ],
     [
-      "2716",
-      "Albert",
-      2,
-      7,
-      803099,
-      791,
-      2099,
-      0,
-      0,
-      0,
-      "",
-      "t954/p2716/256x256/p2716_t954_1_001_000.png"
-    ],
-    [
-      "2978",
-      "Cristian H.",
-      4,
-      26,
-      803010,
-      791,
-      2099,
-      0,
-      0,
-      0,
-      "",
-      "t180/p2978/256x256/p2978_t180_1_001_000.png"
-    ],
-    [
-      "2867",
-      "Valdepeñas",
-      2,
-      15,
-      802997,
-      791,
-      2099,
-      0,
-      0,
-      0,
-      "",
-      "t186/p2867/256x256/p2867_t186_1_001_000.png"
-    ],
-    [
-      "3013",
-      "Calera",
-      2,
-      49,
-      802979,
-      791,
-      2099,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3030",
-      "Aitor Crespo",
-      2,
-      49,
-      802979,
-      791,
-      2099,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "2908",
-      "Palacios",
-      3,
-      15,
-      802979,
-      791,
-      2099,
-      0,
-      0,
-      0,
-      "",
-      "t186/p2908/256x256/p2908_t186_1_001_000.png"
-    ],
-    [
-      "2572",
-      "Fortea",
-      2,
-      15,
-      802099,
-      791,
-      2099,
-      0,
-      0,
-      0,
-      "",
-      "t186/p2572/256x256/p2572_t186_1_001_000.png"
-    ],
-    [
       "2780",
       "Grady Diangana",
       4,
@@ -13167,20 +12075,6 @@
       "t182/p3203/256x256/p3203_t182_1_001_000.png"
     ],
     [
-      "2877",
-      "Luís Castro",
-      5,
-      11,
-      714517,
-      770,
-      9435,
-      24,
-      1.4,
-      0,
-      "",
-      "t855/man2877/256x256/man2877_t855_1_001_000.png"
-    ],
-    [
       "2678",
       "J. Vertrouwd",
       2,
@@ -13193,20 +12087,6 @@
       0,
       "Samu 1",
       "t184/p2678/256x256/p2678_t184_1_001_000.png?v=1793038256409"
-    ],
-    [
-      "2573",
-      "Diego Aguado",
-      2,
-      15,
-      774109,
-      763,
-      -26757,
-      0,
-      0,
-      0,
-      "",
-      "t186/p2573/256x256/p2573_t186_1_001_000.png"
     ],
     [
       "2677",
@@ -13265,48 +12145,6 @@
       "t180/p2989/256x256/p2989_t180_1_001_000.png"
     ],
     [
-      "2791",
-      "Montero",
-      1,
-      21,
-      602316,
-      742,
-      2316,
-      0,
-      0,
-      0,
-      "",
-      "t173/p2791/256x256/p2791_t173_1_001_000.png"
-    ],
-    [
-      "2852",
-      "Egoitz M.l.",
-      2,
-      21,
-      602316,
-      742,
-      2316,
-      0,
-      0,
-      0,
-      "",
-      "t173/p2852/256x256/p2852_t173_1_001_000.png"
-    ],
-    [
-      "2880",
-      "Bujan",
-      4,
-      3,
-      602316,
-      742,
-      2316,
-      0,
-      0,
-      0,
-      "",
-      "t174/p2880/256x256/p2880_t174_1_001_000.png"
-    ],
-    [
       "1787",
       "Prados",
       3,
@@ -13319,20 +12157,6 @@
       2,
       "",
       "t174/p1787/256x256/p1787_t174_1_001_000.png"
-    ],
-    [
-      "2832",
-      "Morcillo",
-      3,
-      21,
-      581757,
-      717,
-      -18243,
-      0,
-      0,
-      0,
-      "",
-      "t173/p2832/256x256/p2832_t173_1_001_000.png"
     ],
     [
       "2438",
@@ -13389,300 +12213,6 @@
       0,
       "",
       "t1450/p3134/256x256/p3134_t1450_1_001_000.png"
-    ],
-    [
-      "3097",
-      "Beñat",
-      5,
-      14,
-      716303,
-      696,
-      8843,
-      36,
-      2.1,
-      0,
-      "",
-      "t184/man3097/256x256/man3097_t184_1_001_000.png"
-    ],
-    [
-      "2986",
-      "Antonio Hidalgo",
-      5,
-      26,
-      716404,
-      692,
-      8809,
-      34,
-      2,
-      0,
-      "",
-      "t180/man2986/256x256/man2986_t180_1_001_000.png"
-    ],
-    [
-      "2649",
-      "Guille Fernández",
-      3,
-      4,
-      702705,
-      692,
-      1836,
-      0,
-      0,
-      0,
-      "",
-      "t178/p2649/256x256/p2649_t178_1_001_000.png"
-    ],
-    [
-      "2871",
-      "Jon Garcia",
-      3,
-      13,
-      702705,
-      692,
-      1836,
-      0,
-      0,
-      0,
-      "",
-      "t450/p2871/256x256/p2871_t450_1_001_000.png"
-    ],
-    [
-      "2960",
-      "Spina",
-      2,
-      2,
-      702702,
-      692,
-      1836,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "2585",
-      "Kostis",
-      2,
-      2,
-      702674,
-      692,
-      1836,
-      0,
-      0,
-      0,
-      "",
-      "t175/p2585/256x256/p2585_t175_1_001_000.png"
-    ],
-    [
-      "2747",
-      "Alberto F.",
-      1,
-      17,
-      702633,
-      692,
-      1836,
-      0,
-      0,
-      0,
-      "",
-      "t179/p2747/256x256/p2747_t179_1_001_000.png"
-    ],
-    [
-      "2979",
-      "Samu",
-      2,
-      26,
-      702633,
-      692,
-      1836,
-      0,
-      0,
-      0,
-      "",
-      "t180/p2979/256x256/p2979_t180_1_001_000.png"
-    ],
-    [
-      "2969",
-      "Fabi",
-      3,
-      26,
-      702633,
-      692,
-      1836,
-      0,
-      0,
-      0,
-      "",
-      "t180/p2969/256x256/p2969_t180_1_001_000.png"
-    ],
-    [
-      "2993",
-      "Diego Gómez",
-      3,
-      26,
-      702633,
-      692,
-      1836,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "2672",
-      "Pampin",
-      3,
-      11,
-      702624,
-      692,
-      1836,
-      0,
-      0,
-      0,
-      "",
-      "t855/p2672/256x256/p2672_t855_1_001_000.png"
-    ],
-    [
-      "2793",
-      "Germán",
-      1,
-      5,
-      702622,
-      692,
-      1836,
-      0,
-      0,
-      0,
-      "",
-      "t185/p2793/256x256/p2793_t185_1_001_000.png"
-    ],
-    [
-      "2874",
-      "Joan Martínez",
-      2,
-      15,
-      702622,
-      692,
-      1836,
-      0,
-      0,
-      0,
-      "",
-      "t186/p2874/256x256/p2874_t186_1_001_000.png"
-    ],
-    [
-      "2710",
-      "D. Pérez",
-      3,
-      5,
-      702622,
-      692,
-      1836,
-      0,
-      0,
-      0,
-      "",
-      "t185/p2710/256x256/p2710_t185_1_001_000.png"
-    ],
-    [
-      "2792",
-      "Folgado",
-      1,
-      16,
-      702606,
-      692,
-      1836,
-      0,
-      0,
-      0,
-      "",
-      "t188/p2792/256x256/p2792_t188_1_001_000.png"
-    ],
-    [
-      "2809",
-      "M. Santos",
-      1,
-      3,
-      702606,
-      692,
-      1836,
-      0,
-      0,
-      0,
-      "",
-      "t174/p2809/256x256/p2809_t174_1_001_000.png"
-    ],
-    [
-      "2907",
-      "Manuel Ángel",
-      3,
-      15,
-      702606,
-      692,
-      1836,
-      0,
-      0,
-      0,
-      "",
-      "t186/p2907/256x256/p2907_t186_1_001_000.png"
-    ],
-    [
-      "2917",
-      "Meso",
-      3,
-      15,
-      702606,
-      692,
-      1836,
-      0,
-      0,
-      0,
-      "",
-      "t186/p2917/256x256/p2917_t186_1_001_000.png"
-    ],
-    [
-      "3032",
-      "Izan",
-      3,
-      49,
-      702606,
-      692,
-      1836,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "2957",
-      "Yañez",
-      4,
-      15,
-      702606,
-      692,
-      1836,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3025",
-      "S. Franco",
-      4,
-      49,
-      702606,
-      692,
-      1836,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
     ],
     [
       "2644",
@@ -13769,62 +12299,6 @@
       "t954/p2922/256x256/p2922_t954_1_001_000.png"
     ],
     [
-      "2647",
-      "Kochen",
-      1,
-      4,
-      677941,
-      668,
-      -22898,
-      0,
-      0,
-      0,
-      "",
-      "t178/p2647/256x256/p2647_t178_1_001_000.png"
-    ],
-    [
-      "2722",
-      "Mestre",
-      1,
-      15,
-      677860,
-      668,
-      -22898,
-      0,
-      0,
-      0,
-      "",
-      "t186/p2722/256x256/p2722_t186_1_001_000.png"
-    ],
-    [
-      "2566",
-      "Carlos Corberán",
-      5,
-      18,
-      501424,
-      655,
-      -18519,
-      2,
-      0.4,
-      0,
-      "",
-      "t191/man2566/256x256/man2566_t191_1_001_000.png"
-    ],
-    [
-      "2853",
-      "Nordin Al-Lal",
-      4,
-      7,
-      696997,
-      645,
-      17630,
-      0,
-      0,
-      0,
-      "",
-      "t954/p2853/256x256/p2853_t954_1_001_000.png"
-    ],
-    [
       "2435",
       "Marrero",
       1,
@@ -13865,34 +12339,6 @@
       0,
       "",
       "t855/p2395/256x256/p2395_t855_1_001_000.png"
-    ],
-    [
-      "2851",
-      "Álvaro García",
-      2,
-      21,
-      501929,
-      618,
-      1929,
-      0,
-      0,
-      0,
-      "",
-      "t173/p2851/256x256/p2851_t173_1_001_000.png"
-    ],
-    [
-      "2704",
-      "L. Pinillos",
-      3,
-      21,
-      501929,
-      618,
-      1929,
-      0,
-      0,
-      0,
-      "",
-      "t173/p2704/256x256/p2704_t173_1_001_000.png"
     ],
     [
       "3017",
@@ -13937,720 +12383,6 @@
       "t182/p3039/256x256/p3039_t182_1_001_000.png"
     ],
     [
-      "2844",
-      "David Delgado",
-      2,
-      7,
-      602324,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t954/p2844/256x256/p2844_t954_1_001_000.png"
-    ],
-    [
-      "2914",
-      "Bema Sina",
-      2,
-      7,
-      602324,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t954/p2914/256x256/p2914_t954_1_001_000.png"
-    ],
-    [
-      "2816",
-      "A. Martinez",
-      3,
-      7,
-      602324,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t954/p2816/256x256/p2816_t954_1_001_000.png"
-    ],
-    [
-      "2915",
-      "Álex Sánchez",
-      3,
-      7,
-      602324,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t954/p2915/256x256/p2915_t954_1_001_000.png"
-    ],
-    [
-      "2920",
-      "A. Riquelme",
-      3,
-      9,
-      602324,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t1450/p2920/256x256/p2920_t1450_1_001_000.png"
-    ],
-    [
-      "2719",
-      "Stamatakis",
-      1,
-      13,
-      602319,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t450/p2719/256x256/p2719_t450_1_001_000.png"
-    ],
-    [
-      "2820",
-      "J. Benito",
-      1,
-      9,
-      602319,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t1450/p2820/256x256/p2820_t1450_1_001_000.png"
-    ],
-    [
-      "2648",
-      "Jofre",
-      2,
-      4,
-      602319,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t178/p2648/256x256/p2648_t178_1_001_000.png"
-    ],
-    [
-      "2872",
-      "Mikel",
-      2,
-      13,
-      602319,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t450/p2872/256x256/p2872_t450_1_001_000.png"
-    ],
-    [
-      "2889",
-      "Tommy Marqués",
-      2,
-      4,
-      602319,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t178/p2889/256x256/p2889_t178_1_001_000.png"
-    ],
-    [
-      "2890",
-      "Montes",
-      2,
-      9,
-      602319,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t1450/p2890/256x256/p2890_t1450_1_001_000.png"
-    ],
-    [
-      "2830",
-      "Pedroarena",
-      3,
-      13,
-      602319,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t450/p2830/256x256/p2830_t450_1_001_000.png"
-    ],
-    [
-      "2891",
-      "Solozabal",
-      3,
-      9,
-      602319,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t1450/p2891/256x256/p2891_t1450_1_001_000.png"
-    ],
-    [
-      "2650",
-      "Toni Fernández",
-      4,
-      4,
-      602319,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t178/p2650/256x256/p2650_t178_1_001_000.png"
-    ],
-    [
-      "2821",
-      "Mykyta",
-      4,
-      9,
-      602319,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t1450/p2821/256x256/p2821_t1450_1_001_000.png"
-    ],
-    [
-      "2847",
-      "R. Arroyo",
-      4,
-      13,
-      602319,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t450/p2847/256x256/p2847_t450_1_001_000.png"
-    ],
-    [
-      "2810",
-      "Taufik Seidu",
-      3,
-      2,
-      602316,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t175/p2810/256x256/p2810_t175_1_001_000.png"
-    ],
-    [
-      "2692",
-      "Rubo",
-      2,
-      18,
-      602292,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t191/p2692/256x256/p2692_t191_1_001_000.png"
-    ],
-    [
-      "2839",
-      "Sierra",
-      2,
-      20,
-      602292,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t449/p2839/256x256/p2839_t449_1_001_000.png"
-    ],
-    [
-      "2864",
-      "Marc Jurado",
-      2,
-      18,
-      602292,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t191/p2864/256x256/p2864_t191_1_001_000.png"
-    ],
-    [
-      "2840",
-      "Barry",
-      3,
-      20,
-      602292,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t449/p2840/256x256/p2840_t449_1_001_000.png"
-    ],
-    [
-      "2903",
-      "J. Gaitán",
-      3,
-      20,
-      602292,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t449/p2903/256x256/p2903_t449_1_001_000.png"
-    ],
-    [
-      "2701",
-      "Cabanes",
-      4,
-      20,
-      602292,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t449/p2701/256x256/p2701_t449_1_001_000.png"
-    ],
-    [
-      "2788",
-      "Alex Costa",
-      4,
-      17,
-      602284,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t179/p2788/256x256/p2788_t179_1_001_000.png"
-    ],
-    [
-      "2737",
-      "Jon De Luis",
-      2,
-      3,
-      602257,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t174/p2737/256x256/p2737_t174_1_001_000.png"
-    ],
-    [
-      "2968",
-      "Quique T.",
-      2,
-      26,
-      602257,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t180/p2968/256x256/p2968_t180_1_001_000.png"
-    ],
-    [
-      "2972",
-      "Damián",
-      2,
-      26,
-      602257,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t180/p2972/256x256/p2972_t180_1_001_000.png"
-    ],
-    [
-      "2845",
-      "Selton",
-      3,
-      3,
-      602257,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t174/p2845/256x256/p2845_t174_1_001_000.png"
-    ],
-    [
-      "2878",
-      "Eder García",
-      3,
-      3,
-      602257,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t174/p2878/256x256/p2878_t174_1_001_000.png"
-    ],
-    [
-      "2884",
-      "A. Arcos",
-      3,
-      6,
-      602257,
-      593,
-      1574,
-      5,
-      1.7,
-      0,
-      "",
-      "t176/p2884/256x256/p2884_t176_1_001_000.png?v=1793008642771"
-    ],
-    [
-      "2899",
-      "Astiazaran",
-      3,
-      16,
-      602257,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t188/p2899/256x256/p2899_t188_1_001_000.png"
-    ],
-    [
-      "2900",
-      "Aguirre",
-      3,
-      16,
-      602257,
-      593,
-      1574,
-      2,
-      1,
-      0,
-      "",
-      "t188/p2900/256x256/p2900_t188_1_001_000.png"
-    ],
-    [
-      "2828",
-      "Adrián",
-      4,
-      3,
-      602257,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t174/p2828/256x256/p2828_t174_1_001_000.png"
-    ],
-    [
-      "2849",
-      "Óscar Marcos",
-      4,
-      6,
-      602257,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t176/p2849/256x256/p2849_t176_1_001_000.png?v=1793008705402"
-    ],
-    [
-      "2879",
-      "Asier Hierro",
-      4,
-      3,
-      602257,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t174/p2879/256x256/p2879_t174_1_001_000.png"
-    ],
-    [
-      "2668",
-      "Cayetano",
-      1,
-      11,
-      602249,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t855/p2668/256x256/p2668_t855_1_001_000.png"
-    ],
-    [
-      "2741",
-      "Martin Krug",
-      2,
-      11,
-      602249,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t855/p2741/256x256/p2741_t855_1_001_000.png"
-    ],
-    [
-      "2743",
-      "Joan Ruiz",
-      3,
-      11,
-      602249,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t855/p2743/256x256/p2743_t855_1_001_000.png"
-    ],
-    [
-      "2859",
-      "Roson",
-      3,
-      11,
-      602249,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t855/p2859/256x256/p2859_t855_1_001_000.png"
-    ],
-    [
-      "2807",
-      "D. Jiménez",
-      2,
-      15,
-      602248,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t186/p2807/256x256/p2807_t186_1_001_000.png"
-    ],
-    [
-      "2811",
-      "Bladi",
-      2,
-      5,
-      602248,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t185/p2811/256x256/p2811_t185_1_001_000.png"
-    ],
-    [
-      "2739",
-      "Iván",
-      3,
-      5,
-      602248,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t185/p2739/256x256/p2739_t185_1_001_000.png"
-    ],
-    [
-      "2893",
-      "Ferri",
-      3,
-      8,
-      602248,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "2744",
-      "Juanpe Gil",
-      1,
-      14,
-      602234,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t184/p2744/256x256/p2744_t184_1_001_000.png"
-    ],
-    [
-      "3016",
-      "Alvaro J.",
-      1,
-      49,
-      602234,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3029",
-      "Laro",
-      1,
-      49,
-      602234,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "2836",
-      "Lebarbier",
-      3,
-      16,
-      602234,
-      593,
-      1574,
-      2,
-      0.3,
-      0,
-      "",
-      "t188/p2836/256x256/p2836_t188_1_001_000.png"
-    ],
-    [
-      "2918",
-      "Pol Fortuny",
-      3,
-      15,
-      602234,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t186/p2918/256x256/p2918_t186_1_001_000.png"
-    ],
-    [
-      "3033",
-      "M. Solorzano",
-      3,
-      49,
-      602234,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3021",
-      "Andreev",
-      1,
-      49,
-      601574,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "2919",
-      "Mestanza",
-      3,
-      9,
-      601574,
-      593,
-      1574,
-      0,
-      0,
-      0,
-      "",
-      "t1450/p2919/256x256/p2919_t1450_1_001_000.png"
-    ],
-    [
       "2977",
       "Riki",
       3,
@@ -14693,62 +12425,6 @@
       "t178/p2823/256x256/p2823_t178_1_001_000.png?v=1791552180885"
     ],
     [
-      "2740",
-      "Vilaplana",
-      2,
-      9,
-      582013,
-      573,
-      -18707,
-      0,
-      0,
-      0,
-      "",
-      "t1450/p2740/256x256/p2740_t1450_1_001_000.png"
-    ],
-    [
-      "2901",
-      "Fontanet",
-      2,
-      18,
-      581987,
-      573,
-      -18707,
-      0,
-      0,
-      0,
-      "",
-      "t191/p2901/256x256/p2901_t191_1_001_000.png"
-    ],
-    [
-      "3056",
-      "Juanpe",
-      3,
-      12,
-      581931,
-      573,
-      -18707,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "2970",
-      "Nájera",
-      3,
-      26,
-      581622,
-      573,
-      -19038,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
       "3188",
       "E. Ponce",
       4,
@@ -14775,34 +12451,6 @@
       2,
       "",
       "t180/p2974/256x256/p2974_t180_1_001_000.png"
-    ],
-    [
-      "1849",
-      "Iñigo Perez",
-      5,
-      20,
-      720141,
-      536,
-      7573,
-      46,
-      2.7,
-      0,
-      "",
-      "t449/man1849/256x256/man1849_t449_1_001_000.png"
-    ],
-    [
-      "1851",
-      "Claudio Giraldez",
-      5,
-      6,
-      720196,
-      534,
-      7556,
-      26,
-      1.5,
-      0,
-      "",
-      "t176/man1851/256x256/man1851_t176_1_001_000.png"
     ],
     [
       "2546",
@@ -14875,174 +12523,6 @@
       "t180/p2980/256x256/p2980_t180_1_001_000.png"
     ],
     [
-      "2720",
-      "R. Chasco",
-      2,
-      13,
-      501932,
-      494,
-      1311,
-      0,
-      0,
-      0,
-      "",
-      "t450/p2720/256x256/p2720_t450_1_001_000.png"
-    ],
-    [
-      "2854",
-      "Lucas Laso",
-      2,
-      9,
-      501932,
-      494,
-      1311,
-      0,
-      0,
-      0,
-      "",
-      "t1450/p2854/256x256/p2854_t1450_1_001_000.png"
-    ],
-    [
-      "2855",
-      "Yassin T.",
-      2,
-      9,
-      501932,
-      494,
-      1311,
-      0,
-      0,
-      0,
-      "",
-      "t1450/p2855/256x256/p2855_t1450_1_001_000.png"
-    ],
-    [
-      "2733",
-      "Jano",
-      3,
-      2,
-      501929,
-      494,
-      1311,
-      0,
-      0,
-      0,
-      "",
-      "t175/p2733/256x256/p2733_t175_1_001_000.png"
-    ],
-    [
-      "2795",
-      "Navarro",
-      2,
-      18,
-      501909,
-      494,
-      1311,
-      0,
-      0,
-      0,
-      "",
-      "t191/p2795/256x256/p2795_t191_1_001_000.png"
-    ],
-    [
-      "2796",
-      "Lucas Núñez",
-      3,
-      18,
-      501909,
-      494,
-      1311,
-      0,
-      0,
-      0,
-      "",
-      "t191/p2796/256x256/p2796_t191_1_001_000.png"
-    ],
-    [
-      "2966",
-      "Bachmann",
-      1,
-      26,
-      501880,
-      494,
-      1311,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "2982",
-      "I.vidal",
-      2,
-      26,
-      501880,
-      494,
-      1311,
-      0,
-      0,
-      0,
-      "",
-      "t180/p2982/256x256/p2982_t180_1_001_000.png"
-    ],
-    [
-      "2984",
-      "Rubén López",
-      3,
-      26,
-      501880,
-      494,
-      1311,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "2829",
-      "Ibon Sánchez",
-      4,
-      3,
-      501880,
-      494,
-      1311,
-      0,
-      0,
-      0,
-      "",
-      "t174/p2829/256x256/p2829_t174_1_001_000.png"
-    ],
-    [
-      "2858",
-      "Huseini",
-      2,
-      11,
-      501874,
-      494,
-      1311,
-      0,
-      0,
-      0,
-      "",
-      "t855/p2858/256x256/p2858_t855_1_001_000.png"
-    ],
-    [
-      "2658",
-      "Tristán",
-      1,
-      8,
-      501872,
-      494,
-      1311,
-      0,
-      0,
-      0,
-      "",
-      "t177/p2658/256x256/p2658_t177_1_001_000.png"
-    ],
-    [
       "3215",
       "Córdoba",
       2,
@@ -15055,34 +12535,6 @@
       0,
       "",
       "t191/p3215/256x256/p3215_t191_1_001_000.png"
-    ],
-    [
-      "2797",
-      "Hugo Lopez",
-      3,
-      20,
-      485400,
-      478,
-      -15179,
-      0,
-      0,
-      0,
-      "",
-      "t449/p2797/256x256/p2797_t449_1_001_000.png"
-    ],
-    [
-      "2848",
-      "P. Meixus",
-      2,
-      6,
-      485372,
-      478,
-      -15179,
-      0,
-      0,
-      0,
-      "",
-      "t176/p2848/256x256/p2848_t176_1_001_000.png"
     ],
     [
       "3190",
@@ -15239,34 +12691,6 @@
       "t185/p2651/256x256/p2651_t185_1_001_000.png"
     ],
     [
-      "3020",
-      "Carlos Sánchez",
-      2,
-      49,
-      507130,
-      418,
-      -20407,
-      0,
-      0,
-      0,
-      "",
-      "t189/p3020/256x256/p3020_t189_1_001_000.png"
-    ],
-    [
-      "2653",
-      "Manuel Fernández",
-      2,
-      6,
-      396748,
-      407,
-      -1623,
-      0,
-      0,
-      0,
-      "",
-      "t176/p2653/256x256/p2653_t176_1_001_000.png"
-    ],
-    [
       "3196",
       "Bayindir",
       1,
@@ -15293,76 +12717,6 @@
       0,
       "",
       "t173/p2342/256x256/p2342_t173_1_001_000.png"
-    ],
-    [
-      "3058",
-      "Gabilondo",
-      2,
-      12,
-      401498,
-      395,
-      1049,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3062",
-      "Arriaza",
-      2,
-      12,
-      401498,
-      395,
-      1049,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3063",
-      "M. Santaella",
-      2,
-      12,
-      401498,
-      395,
-      1049,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3064",
-      "Moussa",
-      2,
-      12,
-      401498,
-      395,
-      1049,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3060",
-      "Luismi",
-      3,
-      12,
-      401489,
-      395,
-      1049,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
     ],
     [
       "2398",
@@ -15405,20 +12759,6 @@
       0,
       "",
       "t855/p3229/256x256/p3229_t855_1_001_000.png?v=1790332742369"
-    ],
-    [
-      "2638",
-      "Manolo González",
-      5,
-      8,
-      607831,
-      359,
-      7751,
-      14,
-      1.4,
-      0,
-      "",
-      "t177/man2638/256x256/man2638_t177_1_001_000.png"
     ],
     [
       "3276",
@@ -15617,20 +12957,6 @@
       "t184/p3198/256x256/p3198_t184_1_001_000.png"
     ],
     [
-      "2869",
-      "Matarazzo",
-      5,
-      16,
-      727917,
-      212,
-      5002,
-      40,
-      2.4,
-      0,
-      "",
-      "t188/man2869/256x256/man2869_t188_1_001_000.png"
-    ],
-    [
       "2378",
       "D. Cárdenas",
       1,
@@ -15757,20 +13083,6 @@
       "t450/p2336/256x256/p2336_t450_1_001_000.png"
     ],
     [
-      "2998",
-      "Patiño",
-      3,
-      26,
-      459319,
-      134,
-      -15628,
-      0,
-      0,
-      0,
-      "",
-      "t180/p2998/256x256/p2998_t180_1_001_000.png"
-    ],
-    [
       "873",
       "Torró",
       3,
@@ -15783,20 +13095,6 @@
       0,
       "",
       "t450/p873/256x256/p873_t450_1_001_000.png?v=1790332941515"
-    ],
-    [
-      "2580",
-      "Pellegrini",
-      5,
-      5,
-      731038,
-      82,
-      3969,
-      53,
-      3.1,
-      0,
-      "",
-      "t185/man2580/256x256/man2580_t185_1_001_000.png"
     ],
     [
       "2783",
@@ -15853,608 +13151,6 @@
       1,
       "",
       "t184/p2798/256x256/p2798_t184_1_001_000.png?v=1790589516408"
-    ],
-    [
-      "3124",
-      "Damián",
-      3,
-      6,
-      1300000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3280",
-      "Kinareikin",
-      1,
-      20,
-      1000000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3298",
-      "Alvaro Fdez",
-      2,
-      49,
-      1000000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3310",
-      "Guillem Victor",
-      2,
-      4,
-      1000000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3313",
-      "Tamiou K.",
-      2,
-      17,
-      1000000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3320",
-      "M. De Aramaiona",
-      2,
-      21,
-      1000000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3323",
-      "Larrea",
-      2,
-      3,
-      1000000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3309",
-      "Ebrima Tunkara",
-      3,
-      4,
-      1000000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3311",
-      "Romeo",
-      3,
-      2,
-      1000000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3317",
-      "Mady Macalou",
-      3,
-      9,
-      1000000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3319",
-      "Aldiyar",
-      3,
-      11,
-      1000000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3287",
-      "Imga",
-      4,
-      3,
-      1000000,
-      0,
-      0,
-      2,
-      0.3,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3289",
-      "Martín",
-      4,
-      26,
-      1000000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3301",
-      "Junior Bita",
-      4,
-      49,
-      950000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3300",
-      "Gaby",
-      2,
-      49,
-      900000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3318",
-      "B. Gassama",
-      2,
-      9,
-      900000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3214",
-      "Manuel Ángel",
-      3,
-      17,
-      900000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3308",
-      "Barrera",
-      3,
-      20,
-      900000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3316",
-      "Diaz",
-      3,
-      16,
-      900000,
-      0,
-      0,
-      11,
-      2.2,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3302",
-      "Laso",
-      4,
-      49,
-      900000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3303",
-      "Conde",
-      4,
-      3,
-      900000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3314",
-      "Scuri",
-      4,
-      17,
-      900000,
-      0,
-      0,
-      7,
-      1.8,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3315",
-      "Makar",
-      4,
-      8,
-      900000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3291",
-      "Alex Campos",
-      2,
-      4,
-      850000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3307",
-      "Mauro Roca",
-      3,
-      20,
-      850000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3321",
-      "Jesuly",
-      4,
-      17,
-      850000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3269",
-      "Rodrigo Gamón",
-      2,
-      18,
-      800000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3299",
-      "Hector",
-      2,
-      49,
-      800000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3312",
-      "Óscar",
-      2,
-      12,
-      800000,
-      0,
-      0,
-      -2,
-      -0.7,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3245",
-      "Moha",
-      3,
-      9,
-      800000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3288",
-      "Jesús Martínez",
-      3,
-      9,
-      800000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3292",
-      "Yayo",
-      3,
-      26,
-      800000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3293",
-      "Jesús Cruz",
-      4,
-      17,
-      800000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3286",
-      "Bermejo",
-      1,
-      13,
-      750000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3233",
-      "A. De Pablo",
-      1,
-      5,
-      700000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "t185/p3233/256x256/p3233_t185_1_001_000.png?v=1792766931061"
-    ],
-    [
-      "3223",
-      "Cortés",
-      2,
-      4,
-      700000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3322",
-      "Adrian",
-      2,
-      17,
-      700000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3218",
-      "Curro",
-      2,
-      9,
-      600000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3226",
-      "Jordi Pesquer",
-      2,
-      4,
-      600000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3241",
-      "Ribes",
-      2,
-      6,
-      600000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3118",
-      "Moldovan",
-      1,
-      2,
-      500000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
-      "3282",
-      "Iker Rodriguez",
-      1,
-      4,
-      450000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "t178/p3282/256x256/p3282_t178_1_001_000.png?v=1791552249830"
-    ],
-    [
-      "3066",
-      "Dorrio O.",
-      3,
-      12,
-      400000,
-      0,
-      0,
-      0,
-      0,
-      0,
-      "",
-      "t182/p3066/256x256/p3066_t182_1_001_000.png"
     ],
     [
       "2991",
@@ -16597,20 +13293,6 @@
       "t180/p2994/256x256/p2994_t180_1_001_000.png"
     ],
     [
-      "3095",
-      "Ramis",
-      5,
-      13,
-      624350,
-      -227,
-      9896,
-      14,
-      1.8,
-      0,
-      "",
-      "t450/man3095/256x256/man3095_t450_1_001_000.png"
-    ],
-    [
       "3195",
       "Faye",
       2,
@@ -16709,20 +13391,6 @@
       "t179/p1251/256x256/p1251_t179_1_001_000.png"
     ],
     [
-      "2527",
-      "Simeone",
-      5,
-      2,
-      741081,
-      -337,
-      648,
-      64,
-      3.6,
-      0,
-      "",
-      "t175/man2527/256x256/man2527_t175_1_001_000.png"
-    ],
-    [
       "3175",
       "Guillén",
       3,
@@ -16805,20 +13473,6 @@
       0,
       "",
       "t175/p3273/256x256/p3273_t175_1_001_000.png"
-    ],
-    [
-      "3096",
-      "Martín Anselmi",
-      5,
-      7,
-      712720,
-      -416,
-      3845,
-      20,
-      1.3,
-      0,
-      "",
-      "t954/man3096/256x256/man3096_t954_1_001_000.png"
     ],
     [
       "3290",
@@ -16947,20 +13601,6 @@
       "t179/p2754/256x256/p2754_t179_1_001_000.png"
     ],
     [
-      "3094",
-      "Edin Terzic",
-      5,
-      3,
-      748054,
-      -627,
-      -1658,
-      47,
-      2.8,
-      0,
-      "",
-      "t174/man3094/256x256/man3094_t174_1_001_000.png"
-    ],
-    [
       "2671",
       "Jeremy Toljan",
       2,
@@ -17003,20 +13643,6 @@
       "t189/p3008/256x256/p3008_t189_1_001_000.png"
     ],
     [
-      "2619",
-      "Karrikaburu",
-      4,
-      16,
-      490040,
-      -717,
-      -28820,
-      0,
-      0,
-      0,
-      "",
-      "t188/p2619/256x256/p2619_t188_1_001_000.png"
-    ],
-    [
       "3253",
       "Aaron",
       2,
@@ -17043,20 +13669,6 @@
       0,
       "",
       "t450/p2339/256x256/p2339_t450_1_001_000.png?v=1790333800807"
-    ],
-    [
-      "3283",
-      "Javier Aguirre",
-      5,
-      18,
-      756670,
-      -986,
-      -4509,
-      23,
-      2.3,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
     ],
     [
       "3297",
@@ -17101,20 +13713,6 @@
       "t182/p3038/256x256/p3038_t182_1_001_000.png"
     ],
     [
-      "2983",
-      "Eric Puerto",
-      1,
-      26,
-      367523,
-      -1094,
-      -2801,
-      0,
-      0,
-      0,
-      "",
-      "t180/p2983/256x256/p2983_t180_1_001_000.png"
-    ],
-    [
       "2640",
       "Mario Martín",
       3,
@@ -17155,20 +13753,6 @@
       0,
       "",
       "t173/p3156/256x256/p3156_t173_1_001_000.png?v=1791553192083"
-    ],
-    [
-      "3053",
-      "Funes",
-      5,
-      12,
-      708216,
-      -1355,
-      2954,
-      10,
-      0.7,
-      0,
-      "",
-      "t182/man3053/256x256/man3053_t182_1_001_000.png"
     ],
     [
       "1730",
@@ -17255,34 +13839,6 @@
       "t191/p2458/256x256/p2458_t191_1_001_000.png"
     ],
     [
-      "3285",
-      "Arrasate",
-      5,
-      13,
-      775693,
-      -1779,
-      -10801,
-      19,
-      2.1,
-      0,
-      "",
-      "t450/man3285/256x256/man3285_t450_1_001_000.png"
-    ],
-    [
-      "2775",
-      "Javi Muñoz",
-      3,
-      9,
-      521115,
-      -2012,
-      -39100,
-      0,
-      0,
-      0,
-      "",
-      "t1450/p2775/256x256/p2775_t1450_1_001_000.png"
-    ],
-    [
       "3127",
       "Moscardo",
       3,
@@ -17367,20 +13923,6 @@
       "t189/p3234/256x256/p3234_t189_1_001_000.png?v=1793035549376"
     ],
     [
-      "2545",
-      "Adama",
-      2,
-      3,
-      447202,
-      -2578,
-      -11528,
-      1,
-      0.3,
-      0,
-      "",
-      "t174/p2545/256x256/p2545_t174_1_001_000.png"
-    ],
-    [
       "2776",
       "A. Abqar",
       2,
@@ -17451,48 +13993,6 @@
       "t182/p3035/256x256/p3035_t182_1_001_000.png"
     ],
     [
-      "3093",
-      "Mourinho",
-      5,
-      15,
-      805641,
-      -3027,
-      -20708,
-      72,
-      4,
-      0,
-      "",
-      "t186/man3093/256x256/man3093_t186_1_001_000.png"
-    ],
-    [
-      "1976",
-      "Hansi Flick",
-      5,
-      4,
-      806180,
-      -3049,
-      -20884,
-      85,
-      4.7,
-      0,
-      "",
-      "t178/man1976/256x256/man1976_t178_1_001_000.png"
-    ],
-    [
-      "3294",
-      "Eder Sarabia",
-      5,
-      8,
-      808526,
-      -3147,
-      -21660,
-      16,
-      3.2,
-      0,
-      "",
-      "t177/man3294/256x256/man3294_t177_1_001_000.png"
-    ],
-    [
       "1938",
       "Pol Lozano",
       3,
@@ -17519,20 +14019,6 @@
       2,
       "",
       "t450/p204/256x256/p204_t450_1_001_000.png"
-    ],
-    [
-      "2293",
-      "John C.",
-      2,
-      7,
-      555213,
-      -3432,
-      -50377,
-      0,
-      0,
-      0,
-      "",
-      "t954/p2293/256x256/p2293_t954_1_001_000.png"
     ],
     [
       "3304",
@@ -17577,20 +14063,6 @@
       "t182/p3037/256x256/p3037_t182_1_001_000.png"
     ],
     [
-      "2812",
-      "Javi Serrano",
-      3,
-      2,
-      429199,
-      -3664,
-      -25586,
-      0,
-      0,
-      0,
-      "",
-      "t175/p2812/256x256/p2812_t175_1_001_000.png"
-    ],
-    [
       "3151",
       "Buonanotte",
       3,
@@ -17617,34 +14089,6 @@
       0,
       "",
       "t450/p2846/256x256/p2846_t450_1_001_000.png"
-    ],
-    [
-      "2883",
-      "Purić",
-      2,
-      2,
-      434872,
-      -3900,
-      -27463,
-      0,
-      0,
-      0,
-      "",
-      "t175/p2883/256x256/p2883_t175_1_001_000.png"
-    ],
-    [
-      "2953",
-      "Gattoni",
-      2,
-      17,
-      435131,
-      -3911,
-      -27550,
-      0,
-      0,
-      0,
-      "",
-      "t179/p2953/256x256/p2953_t179_1_001_000.png"
     ],
     [
       "2400",
@@ -17689,20 +14133,6 @@
       "t954/p3268/256x256/p3268_t954_1_001_000.png?v=1791554377059"
     ],
     [
-      "2882",
-      "J. Boñar",
-      2,
-      2,
-      445140,
-      -4328,
-      -30859,
-      0,
-      0,
-      0,
-      "",
-      "t175/p2882/256x256/p2882_t175_1_001_000.png"
-    ],
-    [
       "3274",
       "Cajuste",
       3,
@@ -17729,20 +14159,6 @@
       0,
       "",
       "t186/p2735/256x256/p2735_t186_1_001_000.png?v=1793110032175"
-    ],
-    [
-      "2526",
-      "Miguel Rubio",
-      2,
-      8,
-      511776,
-      -4385,
-      -39666,
-      0,
-      0,
-      0,
-      "",
-      "t177/p2526/256x256/p2526_t177_1_001_000.png"
     ],
     [
       "1103",
@@ -17813,20 +14229,6 @@
       2,
       "",
       "t855/p2628/256x256/p2628_t855_1_001_000.png"
-    ],
-    [
-      "2997",
-      "Pablo",
-      2,
-      26,
-      468964,
-      -5341,
-      -38157,
-      0,
-      0,
-      0,
-      "",
-      "t180/p2997/256x256/p2997_t180_1_001_000.png"
     ],
     [
       "3034",
@@ -17927,20 +14329,6 @@
       "t191/p3217/256x256/p3217_t191_1_001_000.png"
     ],
     [
-      "2557",
-      "I. Benito",
-      4,
-      13,
-      537305,
-      -6847,
-      -65605,
-      0,
-      0,
-      0,
-      "",
-      "t450/p2557/256x256/p2557_t450_1_001_000.png"
-    ],
-    [
       "2335",
       "Areso",
       2,
@@ -18011,34 +14399,6 @@
       "t189/p3247/256x256/p3247_t189_1_001_000.png?v=1793035499544"
     ],
     [
-      "1611",
-      "Bordalás",
-      5,
-      9,
-      927072,
-      -8086,
-      -60871,
-      28,
-      1.6,
-      0,
-      "",
-      "t1450/man1611/256x256/man1611_t1450_1_001_000.png"
-    ],
-    [
-      "3248",
-      "Xavi Grande",
-      2,
-      11,
-      716988,
-      -8327,
-      -89821,
-      0,
-      0,
-      0,
-      "",
-      "t855/p3248/256x256/p3248_t855_1_001_000.png"
-    ],
-    [
       "3105",
       "Cala",
       4,
@@ -18051,34 +14411,6 @@
       2,
       "",
       "t177/p3105/256x256/p3105_t177_1_001_000.png?v=1793108112647"
-    ],
-    [
-      "3047",
-      "Dani Sánchez",
-      2,
-      12,
-      598317,
-      -8395,
-      -66847,
-      0,
-      0,
-      0,
-      "",
-      "t182/p3047/256x256/p3047_t182_1_001_000.png"
-    ],
-    [
-      "3003",
-      "Aldasoro",
-      3,
-      49,
-      607842,
-      -8482,
-      -73927,
-      0,
-      0,
-      0,
-      "",
-      "t189/p3003/256x256/p3003_t189_1_001_000.png"
     ],
     [
       "1484",
@@ -18095,20 +14427,6 @@
       "t174/p1484/256x256/p1484_t174_1_001_000.png"
     ],
     [
-      "2786",
-      "Jordán",
-      3,
-      17,
-      562079,
-      -8790,
-      -69225,
-      0,
-      0,
-      0,
-      "",
-      "t179/p2786/256x256/p2786_t179_1_001_000.png"
-    ],
-    [
       "2761",
       "Oluwaseyi",
       4,
@@ -18121,20 +14439,6 @@
       0,
       "",
       "t449/p2761/256x256/p2761_t449_1_001_000.png?v=1790333965224"
-    ],
-    [
-      "2992",
-      "Jose Angel",
-      3,
-      26,
-      638301,
-      -8887,
-      -76084,
-      0,
-      0,
-      0,
-      "",
-      "t180/p2992/256x256/p2992_t180_1_001_000.png"
     ],
     [
       "2397",
@@ -18165,20 +14469,6 @@
       "t185/p3089/256x256/p3089_t185_1_001_000.png"
     ],
     [
-      "2563",
-      "A. Roca",
-      3,
-      8,
-      492679,
-      -9224,
-      -7321,
-      0,
-      0,
-      0,
-      "",
-      "t177/p2563/256x256/p2563_t177_1_001_000.png"
-    ],
-    [
       "2624",
       "Manu Sánchez",
       2,
@@ -18191,20 +14481,6 @@
       2,
       "",
       "t855/p2624/256x256/p2624_t855_1_001_000.png"
-    ],
-    [
-      "3192",
-      "Umaru",
-      4,
-      7,
-      592826,
-      -9936,
-      -62051,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
     ],
     [
       "3252",
@@ -18291,20 +14567,6 @@
       "t186/p3112/256x256/p3112_t186_1_001_000.png"
     ],
     [
-      "3110",
-      "C. Pérez",
-      4,
-      6,
-      705094,
-      -11670,
-      -98176,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
       "2698",
       "Pau Navarro",
       2,
@@ -18345,20 +14607,6 @@
       0,
       "",
       "t1450/p2452/256x256/p2452_t1450_1_001_000.png?v=1791553536929"
-    ],
-    [
-      "2392",
-      "C. Dominguez",
-      2,
-      6,
-      683567,
-      -12716,
-      -109699,
-      0,
-      0,
-      0,
-      "",
-      "t176/p2392/256x256/p2392_t176_1_001_000.png"
     ],
     [
       "3042",
@@ -18543,20 +14791,6 @@
       "t189/p3261/256x256/p3261_t189_1_001_000.png?v=1793035530332"
     ],
     [
-      "3141",
-      "Owono",
-      1,
-      21,
-      743690,
-      -15790,
-      -111680,
-      0,
-      0,
-      0,
-      "",
-      "t173/p3141/256x256/p3141_t173_1_001_000.png"
-    ],
-    [
       "3183",
       "Dubasin",
       4,
@@ -18583,20 +14817,6 @@
       2,
       "",
       "t176/p3259/256x256/p3259_t176_1_001_000.png?v=1793008740809"
-    ],
-    [
-      "3006",
-      "Mario García",
-      2,
-      49,
-      733895,
-      -16705,
-      -122079,
-      0,
-      0,
-      0,
-      "",
-      "t189/p3006/256x256/p3006_t189_1_001_000.png"
     ],
     [
       "1056",
@@ -18711,20 +14931,6 @@
       "t191/p2403/256x256/p2403_t191_1_001_000.png"
     ],
     [
-      "3010",
-      "Suleiman",
-      2,
-      49,
-      954892,
-      -19853,
-      -127703,
-      0,
-      0,
-      0,
-      "",
-      "t189/p3010/256x256/p3010_t189_1_001_000.png"
-    ],
-    [
       "3250",
       "Harvey Elliott",
       3,
@@ -18737,48 +14943,6 @@
       0,
       "",
       "t191/p3250/256x256/p3250_t191_1_001_000.png"
-    ],
-    [
-      "2842",
-      "Juan Hernández",
-      3,
-      4,
-      581760,
-      -19941,
-      -18960,
-      0,
-      0,
-      0,
-      "",
-      "t178/p2842/256x256/p2842_t178_1_001_000.png"
-    ],
-    [
-      "2981",
-      "Enrique",
-      3,
-      26,
-      581700,
-      -19941,
-      -18960,
-      0,
-      0,
-      0,
-      "",
-      "t180/p2981/256x256/p2981_t180_1_001_000.png"
-    ],
-    [
-      "2794",
-      "Manu G.",
-      1,
-      5,
-      581691,
-      -19941,
-      -18960,
-      0,
-      0,
-      0,
-      "",
-      "t185/p2794/256x256/p2794_t185_1_001_000.png"
     ],
     [
       "3260",
@@ -18809,62 +14973,6 @@
       "t184/p2519/256x256/p2519_t184_1_001_000.png?v=1793037050623"
     ],
     [
-      "2471",
-      "Kambwala",
-      2,
-      20,
-      898601,
-      -22245,
-      -156154,
-      0,
-      0,
-      0,
-      "",
-      "t449/p2471/256x256/p2471_t449_1_001_000.png"
-    ],
-    [
-      "2967",
-      "Mané",
-      3,
-      26,
-      677966,
-      -23947,
-      -22803,
-      0,
-      0,
-      0,
-      "",
-      "t180/p2967/256x256/p2967_t180_1_001_000.png"
-    ],
-    [
-      "2875",
-      "Mariezkurrena",
-      4,
-      16,
-      677966,
-      -23947,
-      -22803,
-      0,
-      0,
-      0,
-      "",
-      "t188/p2875/256x256/p2875_t188_1_001_000.png"
-    ],
-    [
-      "2952",
-      "Lamini",
-      2,
-      15,
-      677955,
-      -23947,
-      -22803,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
       "3185",
       "Gerenabarrena",
       3,
@@ -18893,20 +15001,6 @@
       "no-player/no-player-sq_256.png"
     ],
     [
-      "3279",
-      "Bonafé",
-      3,
-      20,
-      1057681,
-      -24507,
-      -78282,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
       "3242",
       "Saliba",
       3,
@@ -18919,34 +15013,6 @@
       2,
       "",
       "t449/p3242/256x256/p3242_t449_1_001_000.png"
-    ],
-    [
-      "3202",
-      "Goti",
-      3,
-      16,
-      1118373,
-      -25051,
-      -222585,
-      0,
-      0,
-      0,
-      "",
-      "t188/p3202/256x256/p3202_t188_1_001_000.png"
-    ],
-    [
-      "3158",
-      "Diarra",
-      2,
-      21,
-      1006795,
-      -25414,
-      -179185,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
     ],
     [
       "2930",
@@ -19075,20 +15141,6 @@
       "t188/p3238/256x256/p3238_t188_1_001_000.png?v=1793108538107"
     ],
     [
-      "2646",
-      "Izeta",
-      4,
-      3,
-      1060915,
-      -30912,
-      -244038,
-      0,
-      0,
-      0,
-      "",
-      "t174/p2646/256x256/p2646_t174_1_001_000.png"
-    ],
-    [
       "1215",
       "Turrientes",
       3,
@@ -19187,20 +15239,6 @@
       "t176/p3071/256x256/p3071_t176_1_001_000.png"
     ],
     [
-      "3187",
-      "Gijselhart",
-      3,
-      26,
-      1256424,
-      -34343,
-      -256915,
-      2,
-      1,
-      0,
-      "",
-      "t180/p3187/256x256/p3187_t180_1_001_000.png"
-    ],
-    [
       "3073",
       "Andrés Martín",
       4,
@@ -19227,20 +15265,6 @@
       0,
       "More_665",
       "t180/p2362/256x256/p2362_t180_1_001_000.png?v=1793108054586"
-    ],
-    [
-      "2964",
-      "Gragera",
-      3,
-      8,
-      1195313,
-      -35484,
-      -261762,
-      0,
-      0,
-      0,
-      "",
-      "t180/p2964/256x256/p2964_t180_1_001_000.png"
     ],
     [
       "2415",
@@ -19313,20 +15337,6 @@
       "t176/p2850/256x256/p2850_t176_1_001_000.png"
     ],
     [
-      "3277",
-      "Oscar Sánchez",
-      5,
-      18,
-      1389050,
-      -38851,
-      -307831,
-      5,
-      2.5,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
-    ],
-    [
       "1218",
       "Álex Balde",
       2,
@@ -19341,20 +15351,6 @@
       "t178/p1218/256x256/p1218_t178_1_001_000.png"
     ],
     [
-      "2629",
-      "Elgezabal",
-      2,
-      11,
-      1420696,
-      -39650,
-      -294703,
-      0,
-      0,
-      0,
-      "",
-      "t855/p2629/256x256/p2629_t855_1_001_000.png"
-    ],
-    [
       "3103",
       "Mbappé",
       4,
@@ -19367,20 +15363,6 @@
       0,
       "",
       "t186/p3103/256x256/p3103_t186_1_001_000.png"
-    ],
-    [
-      "2766",
-      "Arriaga",
-      3,
-      11,
-      2543981,
-      -40604,
-      -335464,
-      0,
-      0,
-      0,
-      "",
-      "t855/p2766/256x256/p2766_t855_1_001_000.png"
     ],
     [
       "2005",
@@ -19409,34 +15391,6 @@
       0,
       "",
       "t191/p3206/256x256/p3206_t191_1_001_000.png"
-    ],
-    [
-      "2331",
-      "Carlos Martín",
-      3,
-      2,
-      1444464,
-      -41859,
-      -297461,
-      2,
-      0.7,
-      0,
-      "",
-      "t175/p2331/256x256/p2331_t175_1_001_000.png"
-    ],
-    [
-      "92",
-      "Vesga",
-      3,
-      3,
-      1566041,
-      -41872,
-      -331954,
-      0,
-      0,
-      0,
-      "",
-      "t174/p92/256x256/p92_t174_1_001_000.png"
     ],
     [
       "2985",
@@ -19523,20 +15477,6 @@
       "t189/p3026/256x256/p3026_t189_1_001_000.png"
     ],
     [
-      "2450",
-      "Nianzou",
-      2,
-      17,
-      1673795,
-      -44702,
-      -359608,
-      0,
-      0,
-      0,
-      "",
-      "t179/p2450/256x256/p2450_t179_1_001_000.png"
-    ],
-    [
       "3199",
       "F. Bernal",
       3,
@@ -19563,20 +15503,6 @@
       0,
       "",
       "t176/p2078/256x256/p2078_t176_1_001_000.png"
-    ],
-    [
-      "2945",
-      "Vecino",
-      3,
-      6,
-      1640026,
-      -46669,
-      -346811,
-      0,
-      0,
-      0,
-      "",
-      "t176/p2945/256x256/p2945_t176_1_001_000.png"
     ],
     [
       "3120",
@@ -19745,20 +15671,6 @@
       0,
       "",
       "t180/p2973/256x256/p2973_t180_1_001_000.png"
-    ],
-    [
-      "3136",
-      "Neyou",
-      3,
-      9,
-      1760294,
-      -56995,
-      -420668,
-      0,
-      0,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
     ],
     [
       "302",
@@ -20069,20 +15981,6 @@
       "t174/p3023/256x256/p3023_t174_1_001_000.png"
     ],
     [
-      "1754",
-      "Juanlu",
-      3,
-      17,
-      2730959,
-      -68146,
-      -400100,
-      0,
-      0,
-      0,
-      "",
-      "t179/p1754/256x256/p1754_t179_1_001_000.png"
-    ],
-    [
       "2426",
       "E. Militão",
       2,
@@ -20097,20 +15995,6 @@
       "t186/p2426/256x256/p2426_t186_1_001_000.png"
     ],
     [
-      "2317",
-      "Unai G.",
-      3,
-      3,
-      2277228,
-      -69274,
-      -533441,
-      0,
-      0,
-      0,
-      "",
-      "t174/p2317/256x256/p2317_t174_1_001_000.png"
-    ],
-    [
       "2609",
       "Valentín Gómez",
       2,
@@ -20123,20 +16007,6 @@
       2,
       "",
       "t185/p2609/256x256/p2609_t185_1_001_000.png"
-    ],
-    [
-      "2323",
-      "Lenglet",
-      2,
-      2,
-      2906079,
-      -72581,
-      -573410,
-      0,
-      0,
-      0,
-      "",
-      "t175/p2323/256x256/p2323_t175_1_001_000.png"
     ],
     [
       "3135",
@@ -20167,20 +16037,6 @@
       "t954/p2596/256x256/p2596_t954_1_001_000.png"
     ],
     [
-      "2610",
-      "Pau López",
-      1,
-      5,
-      2634421,
-      -73608,
-      -536620,
-      0,
-      0,
-      0,
-      "",
-      "t185/p2610/256x256/p2610_t185_1_001_000.png"
-    ],
-    [
       "2604",
       "Carreira",
       2,
@@ -20207,20 +16063,6 @@
       0,
       "",
       "t449/p2470/256x256/p2470_t449_1_001_000.png"
-    ],
-    [
-      "2325",
-      "Molina",
-      2,
-      2,
-      3996790,
-      -75278,
-      -573835,
-      0,
-      0,
-      0,
-      "",
-      "t175/p2325/256x256/p2325_t175_1_001_000.png"
     ],
     [
       "255",
@@ -20349,20 +16191,6 @@
       "t173/p2552/256x256/p2552_t173_1_001_000.png"
     ],
     [
-      "2586",
-      "Santamaría",
-      3,
-      18,
-      2927468,
-      -90517,
-      -686251,
-      0,
-      0,
-      0,
-      "",
-      "t191/p2586/256x256/p2586_t191_1_001_000.png"
-    ],
-    [
       "2448",
       "Oskarsson",
       4,
@@ -20389,20 +16217,6 @@
       0,
       "",
       "t1450/p2924/256x256/p2924_t1450_1_001_000.png"
-    ],
-    [
-      "2767",
-      "Alan Matturro",
-      2,
-      11,
-      2411763,
-      -95032,
-      -90943,
-      0,
-      0,
-      0,
-      "",
-      "t855/p2767/256x256/p2767_t855_1_001_000.png"
     ],
     [
       "1197",
@@ -20447,20 +16261,6 @@
       "t182/p3036/256x256/p3036_t182_1_001_000.png"
     ],
     [
-      "1694",
-      "Sow",
-      3,
-      17,
-      8403008,
-      -100115,
-      -177399,
-      0,
-      0,
-      0,
-      "",
-      "t179/p1694/256x256/p1694_t179_1_001_000.png"
-    ],
-    [
       "3080",
       "Dumfries",
       2,
@@ -20487,20 +16287,6 @@
       0,
       "",
       "t855/p2445/256x256/p2445_t855_1_001_000.png"
-    ],
-    [
-      "2574",
-      "Gonzalo",
-      4,
-      15,
-      3832043,
-      -103771,
-      -601717,
-      0,
-      0,
-      0,
-      "",
-      "t186/p2574/256x256/p2574_t186_1_001_000.png"
     ],
     [
       "3264",
@@ -20559,34 +16345,6 @@
       "t449/p2477/256x256/p2477_t449_1_001_000.png"
     ],
     [
-      "2532",
-      "Ruggeri",
-      2,
-      2,
-      5846056,
-      -110314,
-      -901252,
-      0,
-      0,
-      0,
-      "",
-      "t175/p2532/256x256/p2532_t175_1_001_000.png"
-    ],
-    [
-      "2606",
-      "V. Parada",
-      2,
-      21,
-      3775868,
-      -110322,
-      -741282,
-      0,
-      0,
-      0,
-      "",
-      "t173/p2606/256x256/p2606_t173_1_001_000.png"
-    ],
-    [
       "644",
       "Sergio Herrera",
       1,
@@ -20627,20 +16385,6 @@
       0,
       "",
       "t186/p1480/256x256/p1480_t186_1_001_000.png?v=1790333014790"
-    ],
-    [
-      "3001",
-      "Jokin Ezkieta",
-      1,
-      49,
-      5949251,
-      -122357,
-      -949646,
-      0,
-      0,
-      0,
-      "",
-      "t189/p3001/256x256/p3001_t189_1_001_000.png"
     ],
     [
       "2939",
@@ -20783,20 +16527,6 @@
       "t449/p356/256x256/p356_t449_1_001_000.png"
     ],
     [
-      "2356",
-      "R. Araujo",
-      2,
-      4,
-      4635257,
-      -140093,
-      -929598,
-      0,
-      0,
-      0,
-      "",
-      "t178/p2356/256x256/p2356_t178_1_001_000.png"
-    ],
-    [
       "3072",
       "Larrubia",
       3,
@@ -20825,34 +16555,6 @@
       "t191/p2457/256x256/p2457_t191_1_001_000.png"
     ],
     [
-      "2602",
-      "Álvaro",
-      4,
-      7,
-      10283491,
-      -146249,
-      245378,
-      0,
-      0,
-      0,
-      "",
-      "t954/p2602/256x256/p2602_t954_1_001_000.png"
-    ],
-    [
-      "2758",
-      "Arnau Tenas",
-      1,
-      20,
-      6597370,
-      -147126,
-      -1189897,
-      0,
-      0,
-      0,
-      "",
-      "t449/p2758/256x256/p2758_t449_1_001_000.png"
-    ],
-    [
       "1890",
       "Boyomo",
       2,
@@ -20865,20 +16567,6 @@
       3,
       "",
       "t450/p1890/256x256/p1890_t450_1_001_000.png"
-    ],
-    [
-      "2553",
-      "Almada",
-      3,
-      2,
-      5800439,
-      -151969,
-      -1128636,
-      0,
-      0,
-      0,
-      "",
-      "t175/p2553/256x256/p2553_t175_1_001_000.png"
     ],
     [
       "2548",
@@ -21117,20 +16805,6 @@
       2,
       "",
       "t175/p3114/256x256/p3114_t175_1_001_000.png"
-    ],
-    [
-      "2905",
-      "K. Tunde",
-      3,
-      11,
-      6665784,
-      -209701,
-      -1580007,
-      1,
-      1,
-      0,
-      "",
-      "no-player/no-player-sq_256.png"
     ],
     [
       "1219",
@@ -21511,20 +17185,6 @@
       "t449/p2504/256x256/p2504_t449_1_001_000.png"
     ],
     [
-      "1535",
-      "Chavarría",
-      2,
-      14,
-      17526407,
-      -330115,
-      -2108322,
-      0,
-      0,
-      0,
-      "",
-      "t184/p1535/256x256/p1535_t184_1_001_000.png"
-    ],
-    [
       "3085",
       "Guedes",
       4,
@@ -21579,62 +17239,6 @@
       2,
       "",
       "t184/p3082/256x256/p3082_t184_1_001_000.png"
-    ],
-    [
-      "2542",
-      "Rafa Marín",
-      2,
-      20,
-      9647743,
-      -380127,
-      -363768,
-      0,
-      0,
-      0,
-      "",
-      "t449/p2542/256x256/p2542_t449_1_001_000.png"
-    ],
-    [
-      "3028",
-      "G. Puerta",
-      3,
-      49,
-      12816999,
-      -395929,
-      -1570613,
-      9,
-      3,
-      0,
-      "",
-      "t189/p3028/256x256/p3028_t189_1_001_000.png"
-    ],
-    [
-      "2789",
-      "Oso",
-      2,
-      17,
-      13827919,
-      -402883,
-      1381905,
-      18,
-      9,
-      0,
-      "",
-      "t179/p2789/256x256/p2789_t179_1_001_000.png"
-    ],
-    [
-      "2616",
-      "C. Alvarez",
-      3,
-      11,
-      13010918,
-      -425598,
-      -2913396,
-      0,
-      0,
-      0,
-      "",
-      "t855/p2616/256x256/p2616_t855_1_001_000.png"
     ],
     [
       "2324",
@@ -21847,20 +17451,6 @@
       "t174/p91/256x256/p91_t174_1_001_000.png"
     ],
     [
-      "3067",
-      "Affengruber",
-      2,
-      7,
-      23124950,
-      -765397,
-      -4645461,
-      0,
-      0,
-      0,
-      "",
-      "t954/p3067/256x256/p3067_t954_1_001_000.png"
-    ],
-    [
       "2543",
       "Natan",
       2,
@@ -22027,20 +17617,6 @@
       1,
       "",
       "t175/p3088/256x256/p3088_t175_1_001_000.png?v=1790589800091"
-    ],
-    [
-      "2359",
-      "Ferran",
-      4,
-      4,
-      53492240,
-      -1676477,
-      -12909413,
-      0,
-      0,
-      0,
-      "",
-      "t178/p2359/256x256/p2359_t178_1_001_000.png"
     ],
     [
       "3102",

@@ -1,11 +1,19 @@
 name: Actualizar datos de LaLiga Fantasy
 
 on:
-  # Se ejecuta automáticamente todos los días a las 07:00 UTC (08:00/09:00 hora España)
+  # Se ejecuta automáticamente 1 vez por hora en el minuto :23 (fuera de :00 para evitar
+  # saturación en GitHub Actions). El historial completo del mercado de jugadores activos
+  # se actualiza automáticamente solo 1 vez al día cuando LaLiga publica nuevos valores.
   schedule:
-    - cron: "0 7 * * *"
+    - cron: "23 * * * *"
   # Permite ejecutarlo a mano en cualquier momento desde la pestaña "Actions" de GitHub
   workflow_dispatch:
+    inputs:
+      forzar_mercado:
+        description: "Forzar descarga completa del historial de mercado (jugadores activos)"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
@@ -35,7 +43,12 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-        run: python fetch_league.py
+        run: |
+          if [ "${{ inputs.forzar_mercado }}" = "true" ]; then
+            python fetch_league.py --forzar-mercado
+          else
+            python fetch_league.py
+          fi
 
       - name: Guardar y publicar cambios en datos.json
         run: |
@@ -46,5 +59,6 @@ jobs:
             echo "No hay cambios nuevos en datos.json."
           else
             git commit -m "Actualización automática de datos.json"
+            git pull --rebase --autostash origin main
             git push
           fi

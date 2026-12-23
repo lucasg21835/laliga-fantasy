@@ -30,7 +30,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import webbrowser
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -1582,7 +1582,14 @@ def _resolve_real_market(
         if not m or m.get("localScore") is None or m.get("visitorScore") is None:
             return False, [], False
         all_p = extract_list(client.get_first_working([cmp("/players?x-lang=es")])[1])
-        club_pids = [str(p["id"]) for p in all_p if isinstance(p, dict) and to_int(p.get("teamId"), 0) in (lid, vid)]
+        club_pids = [
+            str(p["id"])
+            for p in all_p
+            if isinstance(p, dict)
+            and to_int(p.get("teamId"), 0) in (lid, vid)
+            and str(p.get("playerStatus") or "").strip().lower() != "out_of_league"
+            and to_int(p.get("positionId"), 0) in (1, 2, 3, 4)
+        ]
         red_found = False
         with ThreadPoolExecutor(max_workers=8) as pool:
             futs = {pool.submit(_fetch_player_detail, client, pid): pid for pid in club_pids if pid not in player_cache}
@@ -2279,23 +2286,105 @@ ESTADO_TO_CODE = {
 }
 
 
+def _today_madrid_iso() -> str:
+    """Devuelve la fecha actual YYYY-MM-DD en hora de España (con fallback UTC+1)."""
+    try:
+        from zoneinfo import ZoneInfo
+
+        return datetime.now(ZoneInfo("Europe/Madrid")).date().isoformat()
+    except Exception:
+        return datetime.now(timezone(timedelta(hours=1))).date().isoformat()
+
+
+def load_market_history_json(
+    input_path: Path,
+) -> tuple[dict[str, list[tuple[str, int]]], str]:
+    """
+    Carga el historial diario previamente guardado en historial_mercado.json.
+    Devuelve (histories_by_pid, ultima_fecha_iso). Si no existe o es inválido, devuelve ({}, "").
+    """
+    if not input_path.is_file():
+        return {}, ""
+    try:
+        payload = json.loads(input_path.read_text(encoding="utf-8"))
+        fechas = payload.get("fechas") or []
+        jugadores = payload.get("jugadores") or {}
+        if not isinstance(fechas, list) or not isinstance(jugadores, dict) or not fechas:
+            return {}, ""
+        histories: dict[str, list[tuple[str, int]]] = {}
+        n_fechas = len(fechas)
+        for pid, pairs in jugadores.items():
+            if not isinstance(pairs, list):
+                continue
+            rows: list[tuple[str, int]] = []
+            for pair in pairs:
+                if isinstance(pair, list) and len(pair) >= 2:
+                    idx = to_int(pair[0], -1)
+                    mv = to_int(pair[1], 0)
+                    if 0 <= idx < n_fechas and mv > 0:
+                        rows.append((str(fechas[idx]), mv))
+            if rows:
+                histories[str(pid)] = rows
+        last_date = str(fechas[-1]) if fechas else ""
+        return histories, last_date
+    except Exception as exc:
+        print(f"⚠️  No se pudo leer caché '{input_path.name}' ({exc}); se descargará de nuevo.")
+        return {}, ""
+
+
+def _fetch_single_player_mv(
+    client: FantasyClient, pid: str
+) -> tuple[str, list[tuple[str, int]]]:
+    """Descarga el historial diario de valor de mercado de un jugador."""
+    raw = client.get_json(
+        cmp(f"/player/{pid}/market-value?x-lang=es"),
+        allow_not_found=True,
+    )
+    rows: list[tuple[str, int]] = []
+    if isinstance(raw, list):
+        for entry in raw:
+            if not isinstance(entry, dict):
+                continue
+            dstr = str(entry.get("date") or "")[:10]
+            mv = to_int(entry.get("marketValue"), 0)
+            if dstr and mv > 0:
+                rows.append((dstr, mv))
+        rows.sort(key=lambda x: x[0])
+    return pid, rows
+
+
 def fetch_all_players_market_radar(
     client: FantasyClient,
     squads_by_team: dict[str, list[dict[str, Any]]],
     standings: list[dict[str, Any]],
-    existing_histories: dict[str, list[tuple[str, int]]] | None = None,
-) -> tuple[list[list[Any]], dict[str, list[tuple[str, int]]]]:
+    fresh_histories: dict[str, list[tuple[str, int]]] | None = None,
+    cached_histories: dict[str, list[tuple[str, int]]] | None = None,
+    cached_last_date: str = "",
+    force_refresh_market: bool = False,
+    preserve_history_pids: set[str] | None = None,
+) -> tuple[list[list[Any]], dict[str, list[tuple[str, int]]], bool]:
     """
-    Descarga todos los jugadores de LaLiga Fantasy y su variación diaria (24h) y semanal (7d)
-    de valor de mercado. Reutiliza existing_histories para evitar peticiones duplicadas.
+    Descarga los jugadores activos de LaLiga Fantasy y su variación diaria (24h) y semanal (7d)
+    de valor de mercado. Excluye jugadores fuera de liga (playerStatus='out_of_league') y
+    entrenadores (positionId=5) salvo que algún mánager tenga uno en plantilla.
+
+    Optimización horaria:
+      - El historial completo de valores (~578 jugadores activos) solo se descarga 1 vez al día,
+        justo cuando LaLiga publica los valores de una nueva fecha (detectado mediante una
+        sonda de 3 jugadores top al cambiar de día), o si se pasa --forzar-mercado.
+      - En las demás ejecuciones horarias del mismo día reutiliza historial_mercado.json,
+        actualizando igualmente propietarios, puntos, media y estado físico de /players.
+
     Formato compacto por jugador:
       [id, nombre, pos_id, club_id, valor, delta_24h, delta_7d, puntos, media, estado_code, owner, img_rel]
     """
-    print("📊 Descargando radar diario de mercado (todos los jugadores de LaLiga)...")
+    print("📊 Actualizando radar de mercado (jugadores activos de LaLiga)...")
     _, raw_players = client.get_first_working([cmp("/players?x-lang=es")])
-    all_players = [p for p in extract_list(raw_players) if isinstance(p, dict) and p.get("id")]
-    if not all_players:
-        return [], existing_histories or {}
+    raw_list = [p for p in extract_list(raw_players) if isinstance(p, dict) and p.get("id")]
+    if not raw_list:
+        fallback = dict(cached_histories or {})
+        fallback.update(fresh_histories or {})
+        return [], fallback, False
 
     # Mapa jugador_id -> nombre del mánager propietario en vuestra liga
     team_name_by_id = {str(t["equipo_id"]): t["manager"] for t in standings}
@@ -2307,29 +2396,122 @@ def fetch_all_players_market_radar(
             if pid and mname:
                 owner_by_pid[pid] = mname
 
-    histories: dict[str, list[tuple[str, int]]] = dict(existing_histories or {})
-    missing_pids = [str(p["id"]) for p in all_players if str(p["id"]) not in histories]
+    # Filtrar jugadores fuera de LaLiga ('out_of_league') y entrenadores (positionId=5) no usados
+    all_players: list[dict[str, Any]] = []
+    skipped_out_of_league = 0
+    skipped_coaches = 0
+    for p in raw_list:
+        pid = str(p["id"])
+        status_str = str(p.get("playerStatus") or "ok").strip().lower()
+        pos_id = to_int(p.get("positionId"), 0)
+        if status_str == "out_of_league":
+            skipped_out_of_league += 1
+            continue
+        if pos_id not in (1, 2, 3, 4) and pid not in owner_by_pid:
+            skipped_coaches += 1
+            continue
+        all_players.append(p)
 
-    def _fetch_mv(pid: str) -> tuple[str, list[tuple[str, int]]]:
-        raw = client.get_json(cmp(f"/player/{pid}/market-value?x-lang=es"), allow_not_found=True)
-        rows: list[tuple[str, int]] = []
-        if isinstance(raw, list):
-            for entry in raw:
-                if not isinstance(entry, dict):
-                    continue
-                dstr = str(entry.get("date") or "")[:10]
-                mv = to_int(entry.get("marketValue"), 0)
-                if dstr and mv > 0:
-                    rows.append((dstr, mv))
-            rows.sort(key=lambda x: x[0])
-        return pid, rows
+    if skipped_out_of_league or skipped_coaches:
+        print(
+            f"   🧹 Filtrados {skipped_out_of_league} jugadores fuera de LaLiga y "
+            f"{skipped_coaches} entrenadores ({len(all_players)} jugadores activos)"
+        )
 
-    if missing_pids:
-        with ThreadPoolExecutor(max_workers=16) as pool:
-            futs = [pool.submit(_fetch_mv, pid) for pid in missing_pids]
-            for fut in as_completed(futs):
-                pid, rows = fut.result()
-                histories[pid] = rows
+    all_pids_set = {str(p["id"]) for p in all_players}
+    keep_pids = all_pids_set | set(preserve_history_pids or set())
+
+    cached_map = dict(cached_histories or {})
+    fresh_map = dict(fresh_histories or {})
+    today_str = _today_madrid_iso()
+
+    need_full_refresh = False
+    refresh_reason = ""
+    probed_histories: dict[str, list[tuple[str, int]]] = {}
+
+    if force_refresh_market:
+        need_full_refresh = True
+        refresh_reason = "forzado con --forzar-mercado"
+    elif not cached_map or len(cached_map) < 100 or not cached_last_date:
+        need_full_refresh = True
+        refresh_reason = "sin caché previa válida en historial_mercado.json"
+    elif cached_last_date >= today_str:
+        need_full_refresh = False
+        print(
+            f"   ⚡ Historial de mercado ya actualizado hoy ({cached_last_date}); "
+            f"reutilizando caché ({len(all_pids_set & set(cached_map.keys()))} jugadores activos, 0 peticiones extra)."
+        )
+    else:
+        # Cambió el día: sondeamos 3 jugadores activos de alto valor para ver si LaLiga
+        # ya ha publicado los nuevos valores del día antes de lanzar las ~578 peticiones.
+        candidates = sorted(
+            [
+                p
+                for p in all_players
+                if str(p["id"]) in cached_map
+                and cached_map[str(p["id"])]
+                and cached_map[str(p["id"])][-1][0] == cached_last_date
+            ],
+            key=lambda p: to_int(p.get("marketValue"), 0),
+            reverse=True,
+        )[:3]
+        if not candidates:
+            need_full_refresh = True
+            refresh_reason = "sin jugadores sonda activos en caché"
+        else:
+            newest_probed_date = cached_last_date
+            for cand in candidates:
+                pid_c = str(cand["id"])
+                _, rows_c = _fetch_single_player_mv(client, pid_c)
+                if rows_c:
+                    probed_histories[pid_c] = rows_c
+                    if rows_c[-1][0] > newest_probed_date:
+                        newest_probed_date = rows_c[-1][0]
+            if newest_probed_date > cached_last_date:
+                need_full_refresh = True
+                refresh_reason = f"LaLiga publicó nuevos valores ({cached_last_date} -> {newest_probed_date})"
+            else:
+                need_full_refresh = False
+                print(
+                    f"   ⚡ LaLiga aún mantiene los valores del {cached_last_date} "
+                    f"(sonda de {len(candidates)} jugadores); reutilizando caché hasta la actualización diaria."
+                )
+
+    if need_full_refresh:
+        print(f"   🔄 Descargando historial diario completo ({refresh_reason})...")
+        histories: dict[str, list[tuple[str, int]]] = {
+            pid: rows for pid, rows in cached_map.items() if pid in keep_pids and pid not in all_pids_set
+        }
+        histories.update({pid: rows for pid, rows in fresh_map.items() if pid in keep_pids})
+        histories.update(probed_histories)
+        missing_pids = [str(p["id"]) for p in all_players if str(p["id"]) not in histories]
+        if missing_pids:
+            with ThreadPoolExecutor(max_workers=16) as pool:
+                futs = [pool.submit(_fetch_single_player_mv, client, pid) for pid in missing_pids]
+                for fut in as_completed(futs):
+                    pid, rows = fut.result()
+                    histories[pid] = rows
+        market_refreshed = True
+    else:
+        pruned_count = sum(1 for pid in cached_map if pid not in keep_pids)
+        histories = {pid: rows for pid, rows in cached_map.items() if pid in keep_pids}
+        histories.update({pid: rows for pid, rows in fresh_map.items() if pid in keep_pids})
+        histories.update(probed_histories)
+        # Si faltan jugadores activos nuevos que no estaban en la caché, descargar solo esos pocos
+        new_active_missing = [pid for pid in all_pids_set if pid not in histories]
+        if new_active_missing:
+            with ThreadPoolExecutor(max_workers=10) as pool:
+                futs = [pool.submit(_fetch_single_player_mv, client, pid) for pid in new_active_missing]
+                for fut in as_completed(futs):
+                    pid, rows = fut.result()
+                    if rows:
+                        histories[pid] = rows
+        market_refreshed = pruned_count > 0 or bool(new_active_missing)
+
+    max_hist_date = max(
+        (rows[-1][0] for pid, rows in histories.items() if pid in all_pids_set and rows),
+        default="",
+    )
 
     compact_rows: list[list[Any]] = []
     for p in all_players:
@@ -2349,7 +2531,7 @@ def fetch_all_players_market_radar(
         hist = histories.get(pid) or []
         delta_24h = 0
         delta_7d = 0
-        if len(hist) >= 2:
+        if len(hist) >= 2 and (not max_hist_date or hist[-1][0] == max_hist_date):
             latest_val = hist[-1][1]
             delta_24h = latest_val - hist[-2][1]
             idx_7 = max(0, len(hist) - 8)
@@ -2362,8 +2544,9 @@ def fetch_all_players_market_radar(
         )
 
     compact_rows.sort(key=lambda r: (-r[5], -r[4]))
-    print(f"   ✓ Radar diario generado ({len(compact_rows)} jugadores)")
-    return compact_rows, histories
+    modo_txt = "actualización diaria completa" if need_full_refresh else "caché diaria reutilizada"
+    print(f"   ✓ Radar generado ({len(compact_rows)} jugadores activos, {modo_txt})")
+    return compact_rows, histories, market_refreshed
 
 
 def save_market_history_json(
@@ -2457,6 +2640,7 @@ def fetch_weekly_xi_values(
     client: FantasyClient,
     standings: list[dict[str, Any]],
     jornadas: list[int],
+    cached_histories: dict[str, list[tuple[str, int]]] | None = None,
 ) -> tuple[
     dict[str, dict[int, int]],
     dict[str, dict[int, int]],
@@ -2467,7 +2651,8 @@ def fetch_weekly_xi_values(
     """
     Para cada equipo y jornada jugada, descarga el 11 titular alineado y calcula
     su valor histórico real en la fecha exacta de esa jornada.
-    Devuelve (valor_xi_por_equipo, num_titulares_por_equipo, alineaciones_por_equipo, jugadores_meta).
+    Reutiliza cached_histories (de historial_mercado.json) cuando ya cubre las fechas necesarias.
+    Devuelve (valor_xi_por_equipo, num_titulares_por_equipo, alineaciones_por_equipo, jugadores_meta, fresh_histories).
     """
     if not jornadas or not standings:
         return {}, {}, {}, {}, {}
@@ -2478,6 +2663,7 @@ def fetch_weekly_xi_values(
     tasks = [(team["equipo_id"], wk) for team in standings for wk in jornadas]
     lineup_records: dict[tuple[str, int], dict[str, Any]] = {}
     unique_player_ids: set[str] = set()
+    needed_date_by_pid: dict[str, str] = {}
     jugadores_meta: dict[str, list[Any]] = {}
 
     def _fetch_one_lineup(team_id: str, wk: int) -> tuple[str, int, Any]:
@@ -2495,6 +2681,8 @@ def fetch_weekly_xi_values(
             tid, wk, data = fut.result()
             if not isinstance(data, dict):
                 continue
+            snap = str(data.get("teamSnapshotTookOn") or "")
+            snap_date = snap[:10] if len(snap) >= 10 else ""
             formation = data.get("formation") or {}
             starters: list[tuple[str, int, int]] = []
             for line_key in ("goalkeeper", "defender", "midfield", "striker"):
@@ -2512,45 +2700,41 @@ def fetch_weekly_xi_values(
                     )
                     if pid:
                         unique_player_ids.add(pid)
+                        if snap_date and snap_date > needed_date_by_pid.get(pid, ""):
+                            needed_date_by_pid[pid] = snap_date
                         if pid not in jugadores_meta:
                             pos_id = to_int(pm.get("positionId"), line_pos_fallback[line_key]) or line_pos_fallback[line_key]
                             nombre = str(pm.get("nickname") or pm.get("name") or f"Jugador #{pid}").strip()
                             img = extract_player_image(pm)
                             jugadores_meta[pid] = [nombre, pos_id, img]
                     starters.append((pid, fallback_mv, wk_pts))
-            snap = str(data.get("teamSnapshotTookOn") or "")
-            snap_date = snap[:10] if len(snap) >= 10 else ""
             lineup_records[(tid, wk)] = {
                 "date": snap_date,
                 "starters": starters,
                 "fallback_team_value": to_int(data.get("teamValue"), 0),
             }
 
-    # 2. Descargar historial diario de marketValue para todos los jugadores alineados
+    # 2. Reutilizar historial diario en caché y descargar solo los que falten o estén desactualizados
+    cached_map = cached_histories or {}
     player_histories: dict[str, list[tuple[str, int]]] = {}
+    fresh_histories: dict[str, list[tuple[str, int]]] = {}
+    pids_to_fetch: list[str] = []
 
-    def _fetch_player_mv(pid: str) -> tuple[str, list[tuple[str, int]]]:
-        raw = client.get_json(
-            cmp(f"/player/{pid}/market-value?x-lang=es"),
-            allow_not_found=True,
-        )
-        rows: list[tuple[str, int]] = []
-        if isinstance(raw, list):
-            for entry in raw:
-                if not isinstance(entry, dict):
-                    continue
-                dstr = str(entry.get("date") or "")[:10]
-                mv = to_int(entry.get("marketValue"), 0)
-                if dstr and mv > 0:
-                    rows.append((dstr, mv))
-            rows.sort(key=lambda x: x[0])
-        return pid, rows
+    for pid in unique_player_ids:
+        cached_rows = cached_map.get(pid)
+        need_date = needed_date_by_pid.get(pid, "")
+        if cached_rows and (not need_date or cached_rows[-1][0] >= need_date):
+            player_histories[pid] = cached_rows
+        else:
+            pids_to_fetch.append(pid)
 
-    with ThreadPoolExecutor(max_workers=10) as pool:
-        futures = [pool.submit(_fetch_player_mv, pid) for pid in unique_player_ids]
-        for fut in as_completed(futures):
-            pid, rows = fut.result()
-            player_histories[pid] = rows
+    if pids_to_fetch:
+        with ThreadPoolExecutor(max_workers=10) as pool:
+            futures = [pool.submit(_fetch_single_player_mv, client, pid) for pid in pids_to_fetch]
+            for fut in as_completed(futures):
+                pid, rows = fut.result()
+                player_histories[pid] = rows
+                fresh_histories[pid] = rows
 
     # 3. Sumar el valor histórico del 11 titular y guardar alineación compacta [pid, pts]
     xi_values: dict[str, dict[int, int]] = {t["equipo_id"]: {} for t in standings}
@@ -2571,11 +2755,12 @@ def fetch_weekly_xi_values(
         xi_counts.setdefault(tid, {})[wk] = len(starters)
         xi_lineups.setdefault(tid, {})[wk] = compact_xi
 
+    reused_count = len(unique_player_ids) - len(pids_to_fetch)
     print(
         f"   ✓ 11 titulares procesados ({len(lineup_records)} alineaciones, "
-        f"{len(unique_player_ids)} jugadores históricos)"
+        f"{len(pids_to_fetch)} historiales descargados, {reused_count} reutilizados de caché)"
     )
-    return xi_values, xi_counts, xi_lineups, jugadores_meta, player_histories
+    return xi_values, xi_counts, xi_lineups, jugadores_meta, fresh_histories
 
 
 def fetch_weekly_rankings(
@@ -2618,7 +2803,11 @@ def fetch_weekly_rankings(
     return weekly_data
 
 
-def build_datos_json(client: FantasyClient, league_id: str) -> dict[str, Any]:
+def build_datos_json(
+    client: FantasyClient,
+    league_id: str,
+    force_refresh_market: bool = False,
+) -> dict[str, Any]:
     """Construye la estructura limpia y completa que consumirá la web."""
     print(f"🏟️  Conectando con la liga {league_id}...")
     league_name, current_week, next_week_info = detect_league_name_and_week(client, league_id)
@@ -2661,15 +2850,25 @@ def build_datos_json(client: FantasyClient, league_id: str) -> dict[str, Any]:
     squads_by_team = fetch_squads_by_team(client, league_id)
     mercado = fetch_market_activity(client, league_id, standings)
 
+    cached_histories, cached_last_date = load_market_history_json(HISTORY_OUTPUT_PATH)
+
     weekly = fetch_weekly_rankings(client, league_id, current_week)
     jornadas = sorted(weekly.keys())
-    xi_values_by_team, xi_counts_by_team, xi_lineups_by_team, jugadores_meta, player_histories = fetch_weekly_xi_values(
-        client, standings, jornadas
+    xi_values_by_team, xi_counts_by_team, xi_lineups_by_team, jugadores_meta, fresh_xi_histories = fetch_weekly_xi_values(
+        client, standings, jornadas, cached_histories=cached_histories
     )
-    mercado_jugadores, full_histories = fetch_all_players_market_radar(
-        client, squads_by_team, standings, existing_histories=player_histories
+    mercado_jugadores, full_histories, market_refreshed = fetch_all_players_market_radar(
+        client,
+        squads_by_team,
+        standings,
+        fresh_histories=fresh_xi_histories,
+        cached_histories=cached_histories,
+        cached_last_date=cached_last_date,
+        force_refresh_market=force_refresh_market,
+        preserve_history_pids=set(jugadores_meta.keys()),
     )
-    save_market_history_json(full_histories, HISTORY_OUTPUT_PATH)
+    if market_refreshed or not HISTORY_OUTPUT_PATH.is_file():
+        save_market_history_json(full_histories, HISTORY_OUTPUT_PATH)
 
     next_week_num = to_int((next_week_info or {}).get("numero"), 0) or (
         (jornadas[-1] + 1) if jornadas else (current_week + 1)
@@ -2832,6 +3031,11 @@ def main() -> int:
         help="Recalcula en Supabase las cuotas de la próxima jornada con el motor Monte Carlo (si no hay apuestas)",
     )
     parser.add_argument(
+        "--forzar-mercado",
+        action="store_true",
+        help="Fuerza la descarga completa del historial diario de mercado de los ~894 jugadores",
+    )
+    parser.add_argument(
         "--debug",
         action="store_true",
         help="Guarda las respuestas crudas de la API en debug_api.json (ignorado por Git)",
@@ -2944,7 +3148,7 @@ def main() -> int:
                 print("ℹ️  No has rellenado LEAGUE_ID todavía. Te muestro tus ligas disponibles:")
             return list_leagues(client)
 
-        datos = build_datos_json(client, league_id)
+        datos = build_datos_json(client, league_id, force_refresh_market=args.forzar_mercado)
         if not is_placeholder(sb_url) and not is_placeholder(sb_anon):
             # Solo guardamos en datos.json la URL y la clave pública (publishable/anon), NUNCA la service_role
             datos["meta"]["supabase"] = {
