@@ -441,7 +441,6 @@
     select.addEventListener("change", () => {
       state.selectedJornada = select.value;
       renderTable();
-      renderJornadaBarChart();
       renderEfficiencyChart();
     });
   }
@@ -895,126 +894,6 @@
         btn.setAttribute("aria-selected", "true");
         renderEfficiencyChart();
       });
-    });
-  }
-
-  // ---------- Gráfica 2: Valor de plantilla ----------
-  function renderValueChart() {
-    const ctx = document.getElementById("chart-valor").getContext("2d");
-    const sorted = [...state.data.clasificacion].sort((a, b) => b.valor_plantilla - a.valor_plantilla);
-
-    if (state.charts.valor) state.charts.valor.destroy();
-
-    state.charts.valor = new Chart(ctx, {
-      type: "bar",
-      data: {
-        labels: sorted.map((t) => t.manager),
-        datasets: [
-          {
-            label: "Valor (M€)",
-            data: sorted.map((t) => Number((t.valor_plantilla / 1_000_000).toFixed(2))),
-            backgroundColor: sorted.map((t) => state.colors[t.equipo_id] + "cc"),
-            borderColor: sorted.map((t) => state.colors[t.equipo_id]),
-            borderWidth: 1.5,
-            borderRadius: 8,
-            borderSkipped: false,
-          },
-        ],
-      },
-      options: {
-        indexAxis: "y",
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            backgroundColor: "rgba(19, 21, 26, 0.96)",
-            borderColor: "rgba(255, 255, 255, 0.14)",
-            borderWidth: 1,
-            padding: 10,
-            callbacks: {
-              label: (context) => {
-                const raw = sorted[context.dataIndex].valor_plantilla;
-                return ` ${fmtMillones(raw)} (${fmtInt(raw)} €)`;
-              },
-            },
-          },
-        },
-        scales: {
-          x: {
-            beginAtZero: true,
-            grid: { color: "rgba(255, 255, 255, 0.06)" },
-            ticks: { color: "#9ca3af", callback: (v) => `${v}M` },
-          },
-          y: {
-            grid: { display: false },
-            ticks: { color: "#f8fafc", font: { weight: "600", size: 12 } },
-          },
-        },
-      },
-    });
-  }
-
-  // ---------- Gráfica 3: Puntos de la jornada seleccionada ----------
-  function renderJornadaBarChart() {
-    const ctx = document.getElementById("chart-jornada").getContext("2d");
-    const jKey = state.selectedJornada;
-    document.getElementById("subtitulo-jornada-barras").textContent = jKey
-      ? `Puntuación obtenida por cada equipo en la Jornada ${jKey}`
-      : "Sin jornadas registradas";
-
-    const sorted = [...state.data.clasificacion].sort((a, b) => {
-      const pa = jKey ? (a.puntos_por_jornada?.[jKey] ?? 0) : 0;
-      const pb = jKey ? (b.puntos_por_jornada?.[jKey] ?? 0) : 0;
-      return pb - pa;
-    });
-
-    if (state.charts.jornada) state.charts.jornada.destroy();
-
-    state.charts.jornada = new Chart(ctx, {
-      type: "bar",
-      data: {
-        labels: sorted.map((t) => t.manager),
-        datasets: [
-          {
-            label: jKey ? `Puntos J${jKey}` : "Puntos",
-            data: sorted.map((t) => (jKey ? (t.puntos_por_jornada?.[jKey] ?? 0) : 0)),
-            backgroundColor: sorted.map((t) => state.colors[t.equipo_id] + "cc"),
-            borderColor: sorted.map((t) => state.colors[t.equipo_id]),
-            borderWidth: 1.5,
-            borderRadius: 8,
-            borderSkipped: false,
-          },
-        ],
-      },
-      options: {
-        indexAxis: "y",
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            backgroundColor: "rgba(19, 21, 26, 0.96)",
-            borderColor: "rgba(255, 255, 255, 0.14)",
-            borderWidth: 1,
-            padding: 10,
-            callbacks: {
-              label: (context) => ` ${fmtInt(context.raw)} pts`,
-            },
-          },
-        },
-        scales: {
-          x: {
-            beginAtZero: true,
-            grid: { color: "rgba(255, 255, 255, 0.06)" },
-            ticks: { color: "#9ca3af" },
-          },
-          y: {
-            grid: { display: false },
-            ticks: { color: "#f8fafc", font: { weight: "600", size: 12 } },
-          },
-        },
-      },
     });
   }
 
@@ -3927,8 +3806,6 @@
       renderTable();
       renderManagerChips();
       renderEvolutionChart();
-      renderValueChart();
-      renderJornadaBarChart();
       initPitchSection();
       initAchievementsSection();
       renderEfficiencyChart();
