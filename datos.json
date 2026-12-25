@@ -2,7 +2,7 @@
   "meta": {
     "liga_id": "017807655",
     "liga_nombre": "los herederos de epstein",
-    "actualizado_en": "2026-12-25T01:28:51+00:00",
+    "actualizado_en": "2026-12-25T09:13:39+00:00",
     "ultima_jornada": 17,
     "total_participantes": 7,
     "proxima_jornada": {
@@ -36,6 +36,186 @@
     17
   ],
   "jugadores_meta": {
+    "184": [
+      "David Soria",
+      1,
+      "https://assets-fantasy.llt-services.com/players/t1450/p184/256x256/p184_t1450_1_001_000.png?v=1793109074102"
+    ],
+    "2300": [
+      "Dela",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t855/p2300/256x256/p2300_t855_1_001_000.png"
+    ],
+    "2604": [
+      "Carreira",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t176/p2604/256x256/p2604_t176_1_001_000.png"
+    ],
+    "2324": [
+      "Giménez",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t180/p2324/256x256/p2324_t180_1_001_000.png?v=1793108044221"
+    ],
+    "2999": [
+      "Mantilla",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t189/p2999/256x256/p2999_t189_1_001_000.png"
+    ],
+    "1730": [
+      "Iker Muñoz",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t450/p1730/256x256/p1730_t450_1_001_000.png"
+    ],
+    "3128": [
+      "Guido Rodríguez",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t191/p3128/256x256/p3128_t191_1_001_000.png?v=1793004354640"
+    ],
+    "2784": [
+      "Marc Bernal",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t178/p2784/256x256/p2784_t178_1_001_000.png"
+    ],
+    "3249": [
+      "Adama Traoré",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t180/p3249/256x256/p3249_t180_1_001_000.png?v=1793038905914"
+    ],
+    "3108": [
+      "Aubameyang",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t180/p3108/256x256/p3108_t180_1_001_000.png"
+    ],
+    "2712": [
+      "Pablo García",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t189/p2712/256x256/p2712_t189_1_001_000.png?v=1793035561043"
+    ],
+    "3109": [
+      "Leo Román",
+      1,
+      "https://assets-fantasy.llt-services.com/players/t180/p3109/256x256/p3109_t180_1_001_000.png"
+    ],
+    "2414": [
+      "Bellerín",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t185/p2414/256x256/p2414_t185_1_001_000.png"
+    ],
+    "2776": [
+      "A. Abqar",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t1450/p2776/256x256/p2776_t1450_1_001_000.png"
+    ],
+    "2661": [
+      "Djene",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t1450/p2661/256x256/p2661_t1450_1_001_000.png"
+    ],
+    "2757": [
+      "Gerard Martín",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t178/p2757/256x256/p2757_t178_1_001_000.png"
+    ],
+    "2530": [
+      "Huijsen",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t186/p2530/256x256/p2530_t186_1_001_000.png?v=1790590540584"
+    ],
+    "2995": [
+      "Mario Soriano",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t180/p2995/256x256/p2995_t180_1_001_000.png"
+    ],
+    "1103": [
+      "Óscar Valentín",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t184/p1103/256x256/p1103_t184_1_001_000.png"
+    ],
+    "2473": [
+      "Gueye",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t449/p2473/256x256/p2473_t449_1_001_000.png"
+    ],
+    "2850": [
+      "H. González",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t176/p2850/256x256/p2850_t176_1_001_000.png"
+    ],
+    "2382": [
+      "Isi",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t184/p2382/256x256/p2382_t184_1_001_000.png?v=1793109776357"
+    ],
+    "2390": [
+      "Starfelt",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t176/p2390/256x256/p2390_t176_1_001_000.png?v=1793008663698"
+    ],
+    "2479": [
+      "Kike Salas",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t179/p2479/256x256/p2479_t179_1_001_000.png"
+    ],
+    "3072": [
+      "Larrubia",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t182/p3072/256x256/p3072_t182_1_001_000.png"
+    ],
+    "2541": [
+      "Á. Valles",
+      1,
+      "https://assets-fantasy.llt-services.com/players/t185/p2541/256x256/p2541_t185_1_001_000.png"
+    ],
+    "2354": [
+      "Eric",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t178/p2354/256x256/p2354_t178_1_001_000.png"
+    ],
+    "121": [
+      "Bartra",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t185/p121/256x256/p121_t185_1_001_000.png"
+    ],
+    "1991": [
+      "Tárrega",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t191/p1991/256x256/p1991_t191_1_001_000.png"
+    ],
+    "2372": [
+      "Herrera",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t188/p2372/256x256/p2372_t188_1_001_000.png"
+    ],
+    "2639": [
+      "M. Román",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t176/p2639/256x256/p2639_t176_1_001_000.png"
+    ],
+    "2622": [
+      "Urko",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t177/p2622/256x256/p2622_t177_1_001_000.png"
+    ],
+    "2342": [
+      "Protesoni",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t173/p2342/256x256/p2342_t173_1_001_000.png"
+    ],
+    "3234": [
+      "Matteo Prati",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t189/p3234/256x256/p3234_t189_1_001_000.png?v=1793035549376"
+    ],
+    "2387": [
+      "Camello",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t184/p2387/256x256/p2387_t184_1_001_000.png"
+    ],
+    "2492": [
+      "Iago Aspas",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t176/p2492/256x256/p2492_t176_1_001_000.png"
+    ],
     "1219": [
       "Agirrezabala",
       1,
@@ -50,11 +230,6 @@
       "Julio Díaz",
       2,
       "https://assets-fantasy.llt-services.com/players/t179/p2912/256x256/p2912_t179_1_001_000.png"
-    ],
-    "2324": [
-      "Giménez",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t180/p2324/256x256/p2324_t180_1_001_000.png?v=1793108044221"
     ],
     "2549": [
       "Navarro",
@@ -81,40 +256,15 @@
       3,
       "https://assets-fantasy.llt-services.com/players/t449/p3086/256x256/p3086_t449_1_001_000.png"
     ],
-    "2387": [
-      "Camello",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t184/p2387/256x256/p2387_t184_1_001_000.png"
-    ],
     "3255": [
       "J. David",
       4,
       "https://assets-fantasy.llt-services.com/players/t175/p3255/256x256/p3255_t175_1_001_000.png?v=1791552742515"
     ],
-    "184": [
-      "David Soria",
-      1,
-      "https://assets-fantasy.llt-services.com/players/t1450/p184/256x256/p184_t1450_1_001_000.png?v=1793109074102"
-    ],
-    "121": [
-      "Bartra",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t185/p121/256x256/p121_t185_1_001_000.png"
-    ],
-    "2300": [
-      "Dela",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t855/p2300/256x256/p2300_t855_1_001_000.png"
-    ],
-    "2604": [
-      "Carreira",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t176/p2604/256x256/p2604_t176_1_001_000.png"
-    ],
-    "3128": [
-      "Guido Rodríguez",
+    "2998": [
+      "Patiño",
       3,
-      "https://assets-fantasy.llt-services.com/players/t191/p3128/256x256/p3128_t191_1_001_000.png?v=1793004354640"
+      "https://assets-fantasy.llt-services.com/players/t180/p2998/256x256/p2998_t180_1_001_000.png"
     ],
     "2862": [
       "Marchal",
@@ -125,86 +275,6 @@
       "Gorrotxa",
       3,
       "https://assets-fantasy.llt-services.com/players/t188/p2621/256x256/p2621_t188_1_001_000.png"
-    ],
-    "3249": [
-      "Adama Traoré",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t180/p3249/256x256/p3249_t180_1_001_000.png?v=1793038905914"
-    ],
-    "3108": [
-      "Aubameyang",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t180/p3108/256x256/p3108_t180_1_001_000.png"
-    ],
-    "2712": [
-      "Pablo García",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t189/p2712/256x256/p2712_t189_1_001_000.png?v=1793035561043"
-    ],
-    "2639": [
-      "M. Román",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t176/p2639/256x256/p2639_t176_1_001_000.png"
-    ],
-    "1730": [
-      "Iker Muñoz",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t450/p1730/256x256/p1730_t450_1_001_000.png"
-    ],
-    "2998": [
-      "Patiño",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t180/p2998/256x256/p2998_t180_1_001_000.png"
-    ],
-    "2492": [
-      "Iago Aspas",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t176/p2492/256x256/p2492_t176_1_001_000.png"
-    ],
-    "2999": [
-      "Mantilla",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t189/p2999/256x256/p2999_t189_1_001_000.png"
-    ],
-    "2784": [
-      "Marc Bernal",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t178/p2784/256x256/p2784_t178_1_001_000.png"
-    ],
-    "2541": [
-      "Á. Valles",
-      1,
-      "https://assets-fantasy.llt-services.com/players/t185/p2541/256x256/p2541_t185_1_001_000.png"
-    ],
-    "2661": [
-      "Djene",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t1450/p2661/256x256/p2661_t1450_1_001_000.png"
-    ],
-    "2757": [
-      "Gerard Martín",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t178/p2757/256x256/p2757_t178_1_001_000.png"
-    ],
-    "2530": [
-      "Huijsen",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t186/p2530/256x256/p2530_t186_1_001_000.png?v=1790590540584"
-    ],
-    "2354": [
-      "Eric",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t178/p2354/256x256/p2354_t178_1_001_000.png"
-    ],
-    "2850": [
-      "H. González",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t176/p2850/256x256/p2850_t176_1_001_000.png"
-    ],
-    "2372": [
-      "Herrera",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t188/p2372/256x256/p2372_t188_1_001_000.png"
     ],
     "3187": [
       "Gijselhart",
@@ -221,170 +291,10 @@
       4,
       "https://assets-fantasy.llt-services.com/players/t855/p2303/256x256/p2303_t855_1_001_000.png"
     ],
-    "3109": [
-      "Leo Román",
-      1,
-      "https://assets-fantasy.llt-services.com/players/t180/p3109/256x256/p3109_t180_1_001_000.png"
-    ],
-    "2414": [
-      "Bellerín",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t185/p2414/256x256/p2414_t185_1_001_000.png"
-    ],
-    "2776": [
-      "A. Abqar",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t1450/p2776/256x256/p2776_t1450_1_001_000.png"
-    ],
-    "2995": [
-      "Mario Soriano",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t180/p2995/256x256/p2995_t180_1_001_000.png"
-    ],
-    "1103": [
-      "Óscar Valentín",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t184/p1103/256x256/p1103_t184_1_001_000.png"
-    ],
-    "2473": [
-      "Gueye",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t449/p2473/256x256/p2473_t449_1_001_000.png"
-    ],
-    "2382": [
-      "Isi",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t184/p2382/256x256/p2382_t184_1_001_000.png?v=1793109776357"
-    ],
-    "1991": [
-      "Tárrega",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t191/p1991/256x256/p1991_t191_1_001_000.png"
-    ],
-    "2622": [
-      "Urko",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t177/p2622/256x256/p2622_t177_1_001_000.png"
-    ],
-    "2342": [
-      "Protesoni",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t173/p2342/256x256/p2342_t173_1_001_000.png"
-    ],
-    "3234": [
-      "Matteo Prati",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t189/p3234/256x256/p3234_t189_1_001_000.png?v=1793035549376"
-    ],
-    "2390": [
-      "Starfelt",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t176/p2390/256x256/p2390_t176_1_001_000.png?v=1793008663698"
-    ],
-    "2479": [
-      "Kike Salas",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t179/p2479/256x256/p2479_t179_1_001_000.png"
-    ],
-    "3072": [
-      "Larrubia",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t182/p3072/256x256/p3072_t182_1_001_000.png"
-    ],
     "2698": [
       "Pau Navarro",
       2,
       "https://assets-fantasy.llt-services.com/players/t449/p2698/256x256/p2698_t449_1_001_000.png"
-    ],
-    "2613": [
-      "M. Dituro",
-      1,
-      "https://assets-fantasy.llt-services.com/players/t954/p2613/256x256/p2613_t954_1_001_000.png"
-    ],
-    "2561": [
-      "Hancko",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t175/p2561/256x256/p2561_t175_1_001_000.png"
-    ],
-    "2206": [
-      "Yoel Lago",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t176/p2206/256x256/p2206_t176_1_001_000.png"
-    ],
-    "2934": [
-      "Freeman",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t449/p2934/256x256/p2934_t449_1_001_000.png"
-    ],
-    "1775": [
-      "Cubarsí",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t178/p1775/256x256/p1775_t178_1_001_000.png"
-    ],
-    "3090": [
-      "Isco",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t185/p3090/256x256/p3090_t185_1_001_000.png"
-    ],
-    "2464": [
-      "Pepelu",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t191/p2464/256x256/p2464_t191_1_001_000.png"
-    ],
-    "3182": [
-      "Lemar",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t175/p3182/256x256/p3182_t175_1_001_000.png"
-    ],
-    "2973": [
-      "Bil Nsongo",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t180/p2973/256x256/p2973_t180_1_001_000.png"
-    ],
-    "3091": [
-      "Oyarzabal",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t188/p3091/256x256/p3091_t188_1_001_000.png"
-    ],
-    "3143": [
-      "Diomande",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t186/p3143/256x256/p3143_t186_1_001_000.png"
-    ],
-    "2565": [
-      "A. Fortuño",
-      1,
-      "https://assets-fantasy.llt-services.com/players/t177/p2565/256x256/p2565_t177_1_001_000.png?v=1793108125130"
-    ],
-    "1033": [
-      "Catena",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t450/p1033/256x256/p1033_t450_1_001_000.png"
-    ],
-    "3106": [
-      "Cucurella",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t186/p3106/256x256/p3106_t186_1_001_000.png"
-    ],
-    "2543": [
-      "Natan",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t185/p2543/256x256/p2543_t185_1_001_000.png"
-    ],
-    "652": [
-      "Rubén García",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t450/p652/256x256/p652_t450_1_001_000.png"
-    ],
-    "2445": [
-      "Olasagasti",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t855/p2445/256x256/p2445_t855_1_001_000.png"
-    ],
-    "3262": [
-      "Félix Correia",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t179/p3262/256x256/p3262_t179_1_001_000.png"
     ],
     "3092": [
       "Olmo",
@@ -411,6 +321,16 @@
       1,
       "https://assets-fantasy.llt-services.com/players/t178/p2634/256x256/p2634_t178_1_001_000.png"
     ],
+    "3106": [
+      "Cucurella",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t186/p3106/256x256/p3106_t186_1_001_000.png"
+    ],
+    "2543": [
+      "Natan",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t185/p2543/256x256/p2543_t185_1_001_000.png"
+    ],
     "1930": [
       "El Hilali",
       2,
@@ -421,15 +341,110 @@
       2,
       "https://assets-fantasy.llt-services.com/players/t450/p1890/256x256/p1890_t450_1_001_000.png"
     ],
-    "3037": [
-      "C. Puga",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t182/p3037/256x256/p3037_t182_1_001_000.png"
+    "652": [
+      "Rubén García",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t450/p652/256x256/p652_t450_1_001_000.png"
+    ],
+    "3090": [
+      "Isco",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t185/p3090/256x256/p3090_t185_1_001_000.png"
     ],
     "2418": [
       "Marc Roca",
       3,
       "https://assets-fantasy.llt-services.com/players/t185/p2418/256x256/p2418_t185_1_001_000.png"
+    ],
+    "3262": [
+      "Félix Correia",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t179/p3262/256x256/p3262_t179_1_001_000.png"
+    ],
+    "3088": [
+      "Julián Alvarez",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t175/p3088/256x256/p3088_t175_1_001_000.png?v=1790589800091"
+    ],
+    "2613": [
+      "M. Dituro",
+      1,
+      "https://assets-fantasy.llt-services.com/players/t954/p2613/256x256/p2613_t954_1_001_000.png"
+    ],
+    "2561": [
+      "Hancko",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t175/p2561/256x256/p2561_t175_1_001_000.png"
+    ],
+    "2206": [
+      "Yoel Lago",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t176/p2206/256x256/p2206_t176_1_001_000.png"
+    ],
+    "2934": [
+      "Freeman",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t449/p2934/256x256/p2934_t449_1_001_000.png"
+    ],
+    "1775": [
+      "Cubarsí",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t178/p1775/256x256/p1775_t178_1_001_000.png"
+    ],
+    "2464": [
+      "Pepelu",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t191/p2464/256x256/p2464_t191_1_001_000.png"
+    ],
+    "3182": [
+      "Lemar",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t175/p3182/256x256/p3182_t175_1_001_000.png"
+    ],
+    "2973": [
+      "Bil Nsongo",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t180/p2973/256x256/p2973_t180_1_001_000.png"
+    ],
+    "3091": [
+      "Oyarzabal",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t188/p3091/256x256/p3091_t188_1_001_000.png"
+    ],
+    "3143": [
+      "Diomande",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t186/p3143/256x256/p3143_t186_1_001_000.png"
+    ],
+    "3238": [
+      "M. Sarr",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t188/p3238/256x256/p3238_t188_1_001_000.png?v=1793108538107"
+    ],
+    "2315": [
+      "Paredes",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t174/p2315/256x256/p2315_t174_1_001_000.png"
+    ],
+    "2384": [
+      "Unai Lopez",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t184/p2384/256x256/p2384_t184_1_001_000.png"
+    ],
+    "3239": [
+      "Mayol",
+      3,
+      "https://assets-fantasy.llt-services.com/players/no-player/no-player-sq_256.png"
+    ],
+    "2504": [
+      "Ayoze",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t449/p2504/256x256/p2504_t449_1_001_000.png"
+    ],
+    "3037": [
+      "C. Puga",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t182/p3037/256x256/p3037_t182_1_001_000.png"
     ],
     "3125": [
       "Canales",
@@ -440,6 +455,21 @@
       "Vini Jr.",
       4,
       "https://assets-fantasy.llt-services.com/players/t186/p3102/256x256/p3102_t186_1_001_000.png?v=1798023387443"
+    ],
+    "2565": [
+      "A. Fortuño",
+      1,
+      "https://assets-fantasy.llt-services.com/players/t177/p2565/256x256/p2565_t177_1_001_000.png?v=1793108125130"
+    ],
+    "1033": [
+      "Catena",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t450/p1033/256x256/p1033_t450_1_001_000.png"
+    ],
+    "2445": [
+      "Olasagasti",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t855/p2445/256x256/p2445_t855_1_001_000.png"
     ],
     "68": [
       "Unai Simón",
@@ -461,20 +491,10 @@
       3,
       "https://assets-fantasy.llt-services.com/players/t175/p2534/256x256/p2534_t175_1_001_000.png"
     ],
-    "3239": [
-      "Mayol",
-      3,
-      "https://assets-fantasy.llt-services.com/players/no-player/no-player-sq_256.png"
-    ],
     "3237": [
       "Bryan",
       4,
       "https://assets-fantasy.llt-services.com/players/t177/p3237/256x256/p3237_t177_1_001_000.png?v=1793108145697"
-    ],
-    "3088": [
-      "Julián Alvarez",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t175/p3088/256x256/p3088_t175_1_001_000.png?v=1790589800091"
     ],
     "2680": [
       "A. Castrín",
@@ -510,26 +530,6 @@
       "Morcillo",
       3,
       "https://assets-fantasy.llt-services.com/players/t175/p2958/256x256/p2958_t175_1_001_000.png"
-    ],
-    "3238": [
-      "M. Sarr",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t188/p3238/256x256/p3238_t188_1_001_000.png?v=1793108538107"
-    ],
-    "2315": [
-      "Paredes",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t174/p2315/256x256/p2315_t174_1_001_000.png"
-    ],
-    "2384": [
-      "Unai Lopez",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t184/p2384/256x256/p2384_t184_1_001_000.png"
-    ],
-    "2504": [
-      "Ayoze",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t449/p2504/256x256/p2504_t449_1_001_000.png"
     ],
     "2614": [
       "C. Romero",
@@ -576,21 +576,6 @@
       4,
       "https://assets-fantasy.llt-services.com/players/t184/p886/256x256/p886_t184_1_001_000.png"
     ],
-    "3195": [
-      "Faye",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t176/p3195/256x256/p3195_t176_1_001_000.png"
-    ],
-    "2430": [
-      "Valverde",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t186/p2430/256x256/p2430_t186_1_001_000.png"
-    ],
-    "856": [
-      "Guridi",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t179/p856/256x256/p856_t179_1_001_000.png"
-    ],
     "2713": [
       "Ionut Radu",
       1,
@@ -605,6 +590,11 @@
       "Arguibide",
       2,
       "https://assets-fantasy.llt-services.com/players/t450/p2846/256x256/p2846_t450_1_001_000.png"
+    ],
+    "856": [
+      "Guridi",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t179/p856/256x256/p856_t179_1_001_000.png"
     ],
     "3164": [
       "Bardeli",
@@ -631,11 +621,6 @@
       2,
       "https://assets-fantasy.llt-services.com/players/t178/p2843/256x256/p2843_t178_1_001_000.png"
     ],
-    "2415": [
-      "Llorente",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t185/p2415/256x256/p2415_t185_1_001_000.png"
-    ],
     "3242": [
       "Saliba",
       3,
@@ -646,11 +631,6 @@
       3,
       "https://assets-fantasy.llt-services.com/players/t184/p2383/256x256/p2383_t184_1_001_000.png?v=1793038463608"
     ],
-    "3002": [
-      "Iñigo Vicente",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t189/p3002/256x256/p3002_t189_1_001_000.png"
-    ],
     "2603": [
       "Ferran Jutglà",
       4,
@@ -660,6 +640,36 @@
       "A. Bonel",
       4,
       "https://assets-fantasy.llt-services.com/players/t450/p3235/256x256/p3235_t450_1_001_000.png"
+    ],
+    "3195": [
+      "Faye",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t176/p3195/256x256/p3195_t176_1_001_000.png"
+    ],
+    "2430": [
+      "Valverde",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t186/p2430/256x256/p2430_t186_1_001_000.png"
+    ],
+    "3258": [
+      "Gabriel Jesus",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t178/p3258/256x256/p3258_t178_1_001_000.png?v=1791552226882"
+    ],
+    "2696": [
+      "Ruben",
+      1,
+      "https://assets-fantasy.llt-services.com/players/t449/p2696/256x256/p2696_t449_1_001_000.png"
+    ],
+    "2005": [
+      "Abel Bretones",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t450/p2005/256x256/p2005_t450_1_001_000.png"
+    ],
+    "3200": [
+      "Francho",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t1450/p3200/256x256/p3200_t1450_1_001_000.png?v=1791553546636"
     ],
     "3040": [
       "A. Herrero",
@@ -706,40 +716,30 @@
       4,
       "https://assets-fantasy.llt-services.com/players/t173/p2768/256x256/p2768_t173_1_001_000.png"
     ],
-    "2696": [
-      "Ruben",
-      1,
-      "https://assets-fantasy.llt-services.com/players/t449/p2696/256x256/p2696_t449_1_001_000.png"
-    ],
-    "2005": [
-      "Abel Bretones",
+    "2415": [
+      "Llorente",
       2,
-      "https://assets-fantasy.llt-services.com/players/t450/p2005/256x256/p2005_t450_1_001_000.png"
+      "https://assets-fantasy.llt-services.com/players/t185/p2415/256x256/p2415_t185_1_001_000.png"
     ],
-    "3200": [
-      "Francho",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t1450/p3200/256x256/p3200_t1450_1_001_000.png?v=1791553546636"
-    ],
-    "3258": [
-      "Gabriel Jesus",
+    "3002": [
+      "Iñigo Vicente",
       4,
-      "https://assets-fantasy.llt-services.com/players/t178/p3258/256x256/p3258_t178_1_001_000.png?v=1791552226882"
+      "https://assets-fantasy.llt-services.com/players/t189/p3002/256x256/p3002_t189_1_001_000.png"
     ],
     "2596": [
       "V. Chust",
       2,
       "https://assets-fantasy.llt-services.com/players/t954/p2596/256x256/p2596_t954_1_001_000.png"
     ],
-    "67": [
-      "Marcos Llorente",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t175/p67/256x256/p67_t175_1_001_000.png"
-    ],
     "1337": [
       "Tenaglia",
       2,
       "https://assets-fantasy.llt-services.com/players/t173/p1337/256x256/p1337_t173_1_001_000.png"
+    ],
+    "2426": [
+      "E. Militão",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t186/p2426/256x256/p2426_t186_1_001_000.png"
     ],
     "3069": [
       "Blanco",
@@ -751,15 +751,15 @@
       4,
       "https://assets-fantasy.llt-services.com/players/t1450/p3137/256x256/p3137_t1450_1_001_000.png"
     ],
-    "2426": [
-      "E. Militão",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t186/p2426/256x256/p2426_t186_1_001_000.png"
-    ],
     "3183": [
       "Dubasin",
       4,
       "https://assets-fantasy.llt-services.com/players/t450/p3183/256x256/p3183_t450_1_001_000.png"
+    ],
+    "67": [
+      "Marcos Llorente",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t175/p67/256x256/p67_t175_1_001_000.png"
     ],
     "204": [
       "Aitor Fdez",
@@ -780,31 +780,6 @@
       "Fer Niño",
       4,
       "https://assets-fantasy.llt-services.com/players/t954/p3147/256x256/p3147_t954_1_001_000.png"
-    ],
-    "2443": [
-      "Aramburu",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t188/p2443/256x256/p2443_t188_1_001_000.png?v=1790589676279"
-    ],
-    "1715": [
-      "Fermín",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t178/p1715/256x256/p1715_t178_1_001_000.png"
-    ],
-    "2444": [
-      "Sucic",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t188/p2444/256x256/p2444_t188_1_001_000.png"
-    ],
-    "2723": [
-      "Mauro",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t450/p2723/256x256/p2723_t450_1_001_000.png"
-    ],
-    "2962": [
-      "Luismi Cruz",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t180/p2962/256x256/p2962_t180_1_001_000.png"
     ],
     "3130": [
       "Gulácsi",
@@ -845,6 +820,31 @@
       "Edu Expósito",
       3,
       "https://assets-fantasy.llt-services.com/players/t177/p3077/256x256/p3077_t177_1_001_000.png?v=1793108168293"
+    ],
+    "2443": [
+      "Aramburu",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t188/p2443/256x256/p2443_t188_1_001_000.png?v=1790589676279"
+    ],
+    "1715": [
+      "Fermín",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t178/p1715/256x256/p1715_t178_1_001_000.png"
+    ],
+    "2444": [
+      "Sucic",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t188/p2444/256x256/p2444_t188_1_001_000.png"
+    ],
+    "2723": [
+      "Mauro",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t450/p2723/256x256/p2723_t450_1_001_000.png"
+    ],
+    "2962": [
+      "Luismi Cruz",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t180/p2962/256x256/p2962_t180_1_001_000.png"
     ],
     "2559": [
       "V. Rosier",
@@ -906,21 +906,6 @@
       4,
       "https://assets-fantasy.llt-services.com/players/t191/p1191/256x256/p1191_t191_1_001_000.png"
     ],
-    "2348": [
-      "M. Aguado",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t954/p2348/256x256/p2348_t954_1_001_000.png"
-    ],
-    "2520": [
-      "Roberto",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t177/p2520/256x256/p2520_t177_1_001_000.png?v=1793108339144"
-    ],
-    "1029": [
-      "Álvaro García",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t184/p1029/256x256/p1029_t184_1_001_000.png?v=1790332572795"
-    ],
     "3174": [
       "Mandi",
       2,
@@ -931,6 +916,16 @@
       2,
       "https://assets-fantasy.llt-services.com/players/t182/p3042/256x256/p3042_t182_1_001_000.png"
     ],
+    "2348": [
+      "M. Aguado",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t954/p2348/256x256/p2348_t954_1_001_000.png"
+    ],
+    "2520": [
+      "Roberto",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t177/p2520/256x256/p2520_t177_1_001_000.png?v=1793108339144"
+    ],
     "2525": [
       "Salinas",
       2,
@@ -940,6 +935,11 @@
       "Gudelj",
       2,
       "https://assets-fantasy.llt-services.com/players/t1450/p2452/256x256/p2452_t1450_1_001_000.png?v=1791553536929"
+    ],
+    "1029": [
+      "Álvaro García",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t184/p1029/256x256/p1029_t184_1_001_000.png?v=1790332572795"
     ],
     "274": [
       "Remiro",
@@ -991,15 +991,10 @@
       4,
       "https://assets-fantasy.llt-services.com/players/t185/p2217/256x256/p2217_t185_1_001_000.png"
     ],
-    "3149": [
-      "Bright Ede",
+    "77": [
+      "Yeray",
       2,
-      "https://assets-fantasy.llt-services.com/players/t180/p3149/256x256/p3149_t180_1_001_000.png"
-    ],
-    "2511": [
-      "R. Terrats",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t1450/p2511/256x256/p2511_t1450_1_001_000.png"
+      "https://assets-fantasy.llt-services.com/players/t174/p77/256x256/p77_t174_1_001_000.png"
     ],
     "3185": [
       "Gerenabarrena",
@@ -1011,15 +1006,20 @@
       4,
       "https://assets-fantasy.llt-services.com/players/t185/p3089/256x256/p3089_t185_1_001_000.png"
     ],
+    "3149": [
+      "Bright Ede",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t180/p3149/256x256/p3149_t180_1_001_000.png"
+    ],
+    "2511": [
+      "R. Terrats",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t1450/p2511/256x256/p2511_t1450_1_001_000.png"
+    ],
     "2332": [
       "Sorloth",
       4,
       "https://assets-fantasy.llt-services.com/players/t175/p2332/256x256/p2332_t175_1_001_000.png"
-    ],
-    "77": [
-      "Yeray",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t174/p77/256x256/p77_t174_1_001_000.png"
     ],
     "2759": [
       "Vlachodimos",
@@ -1051,11 +1051,6 @@
       1,
       "https://assets-fantasy.llt-services.com/players/t176/p3196/256x256/p3196_t176_1_001_000.png"
     ],
-    "3087": [
-      "Pepe",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t449/p3087/256x256/p3087_t449_1_001_000.png"
-    ],
     "3107": [
       "Konaté",
       2,
@@ -1075,6 +1070,11 @@
       "Bernardo Silva",
       3,
       "https://assets-fantasy.llt-services.com/players/t186/p3116/256x256/p3116_t186_1_001_000.png?v=1790590380826"
+    ],
+    "3087": [
+      "Pepe",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t449/p3087/256x256/p3087_t449_1_001_000.png"
     ],
     "2366": [
       "Diego Rico",
@@ -1101,25 +1101,45 @@
       3,
       "https://assets-fantasy.llt-services.com/players/t954/p2703/256x256/p2703_t954_1_001_000.png"
     ],
-    "2457": [
-      "Dimitrievski",
+    "2975": [
+      "A. Ferllo",
       1,
-      "https://assets-fantasy.llt-services.com/players/t191/p2457/256x256/p2457_t191_1_001_000.png"
+      "https://assets-fantasy.llt-services.com/players/t180/p2975/256x256/p2975_t180_1_001_000.png"
     ],
     "265": [
       "Zubeldia",
       2,
       "https://assets-fantasy.llt-services.com/players/t188/p265/256x256/p265_t188_1_001_000.png"
     ],
-    "3150": [
-      "Mojica",
+    "2545": [
+      "Adama",
       2,
-      "https://assets-fantasy.llt-services.com/players/t1450/p3150/256x256/p3150_t1450_1_001_000.png?v=1791553646167"
+      "https://assets-fantasy.llt-services.com/players/t174/p2545/256x256/p2545_t174_1_001_000.png"
+    ],
+    "2431": [
+      "Brahim",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t186/p2431/256x256/p2431_t186_1_001_000.png"
     ],
     "3028": [
       "G. Puerta",
       3,
       "https://assets-fantasy.llt-services.com/players/t189/p3028/256x256/p3028_t189_1_001_000.png"
+    ],
+    "2700": [
+      "Etta Eyong",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t855/p2700/256x256/p2700_t855_1_001_000.png?v=1793109663878"
+    ],
+    "2457": [
+      "Dimitrievski",
+      1,
+      "https://assets-fantasy.llt-services.com/players/t191/p2457/256x256/p2457_t191_1_001_000.png"
+    ],
+    "3150": [
+      "Mojica",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t1450/p3150/256x256/p3150_t1450_1_001_000.png?v=1791553646167"
     ],
     "2569": [
       "Ibañez",
@@ -1131,45 +1151,15 @@
       4,
       "https://assets-fantasy.llt-services.com/players/t178/p3209/256x256/p3209_t178_1_001_000.png?v=1790590743277"
     ],
-    "2975": [
-      "A. Ferllo",
-      1,
-      "https://assets-fantasy.llt-services.com/players/t180/p2975/256x256/p2975_t180_1_001_000.png"
-    ],
     "3127": [
       "Moscardo",
       3,
       "https://assets-fantasy.llt-services.com/players/t177/p3127/256x256/p3127_t177_1_001_000.png?v=1793108181345"
     ],
-    "2431": [
-      "Brahim",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t186/p2431/256x256/p2431_t186_1_001_000.png"
-    ],
-    "2700": [
-      "Etta Eyong",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t855/p2700/256x256/p2700_t855_1_001_000.png?v=1793109663878"
-    ],
-    "2545": [
-      "Adama",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t174/p2545/256x256/p2545_t174_1_001_000.png"
-    ],
     "873": [
       "Torró",
       3,
       "https://assets-fantasy.llt-services.com/players/t450/p873/256x256/p873_t450_1_001_000.png?v=1790332941515"
-    ],
-    "2335": [
-      "Areso",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t174/p2335/256x256/p2335_t174_1_001_000.png"
-    ],
-    "3250": [
-      "Harvey Elliott",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t191/p3250/256x256/p3250_t191_1_001_000.png"
     ],
     "2552": [
       "Jonny Otto",
@@ -1181,6 +1171,11 @@
       2,
       "https://assets-fantasy.llt-services.com/players/t174/p3213/256x256/p3213_t174_1_001_000.png"
     ],
+    "3250": [
+      "Harvey Elliott",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t191/p3250/256x256/p3250_t191_1_001_000.png"
+    ],
     "3121": [
       "Dieng",
       3,
@@ -1190,6 +1185,11 @@
       "Ejuke",
       4,
       "https://assets-fantasy.llt-services.com/players/t179/p2454/256x256/p2454_t179_1_001_000.png"
+    ],
+    "2335": [
+      "Areso",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t174/p2335/256x256/p2335_t174_1_001_000.png"
     ],
     "3054": [
       "Recio",
@@ -1246,6 +1246,11 @@
       4,
       "https://assets-fantasy.llt-services.com/players/t175/p3079/256x256/p3079_t175_1_001_000.png"
     ],
+    "2358": [
+      "F. De Jong",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t178/p2358/256x256/p2358_t178_1_001_000.png"
+    ],
     "74": [
       "Yuri",
       2,
@@ -1255,11 +1260,6 @@
       "Mariano",
       4,
       "https://assets-fantasy.llt-services.com/players/t173/p2600/256x256/p2600_t173_1_001_000.png"
-    ],
-    "2358": [
-      "F. De Jong",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t178/p2358/256x256/p2358_t178_1_001_000.png"
     ],
     "3178": [
       "Lozano",
@@ -1301,20 +1301,15 @@
       3,
       "https://assets-fantasy.llt-services.com/players/t176/p2394/256x256/p2394_t176_1_001_000.png?v=1790332812845"
     ],
-    "3114": [
-      "Hjulmand",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t175/p3114/256x256/p3114_t175_1_001_000.png"
-    ],
     "2923": [
       "Raúl Moro",
       4,
       "https://assets-fantasy.llt-services.com/players/t450/p2923/256x256/p2923_t450_1_001_000.png"
     ],
-    "2924": [
-      "Zaid Romero",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t1450/p2924/256x256/p2924_t1450_1_001_000.png"
+    "3114": [
+      "Hjulmand",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t175/p3114/256x256/p3114_t175_1_001_000.png"
     ],
     "3266": [
       "Stassin",
@@ -1331,45 +1326,15 @@
       3,
       "https://assets-fantasy.llt-services.com/players/t954/p3151/256x256/p3151_t954_1_001_000.png"
     ],
-    "3251": [
-      "Livakovic",
-      1,
-      "https://assets-fantasy.llt-services.com/players/t178/p3251/256x256/p3251_t178_1_001_000.png?v=1791552197596"
-    ],
-    "2888": [
-      "Cestero",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t186/p2888/256x256/p2888_t186_1_001_000.png"
-    ],
-    "2480": [
-      "Johnny",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t175/p2480/256x256/p2480_t175_1_001_000.png"
-    ],
-    "3231": [
-      "Parrott",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t185/p3231/256x256/p3231_t185_1_001_000.png?v=1792766914377"
-    ],
-    "2477": [
-      "I. Akhomach",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t449/p2477/256x256/p2477_t449_1_001_000.png"
-    ],
-    "1210": [
-      "Giuliano",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t175/p1210/256x256/p1210_t175_1_001_000.png"
-    ],
-    "2656": [
-      "Jon Martin",
+    "2924": [
+      "Zaid Romero",
       2,
-      "https://assets-fantasy.llt-services.com/players/t188/p2656/256x256/p2656_t188_1_001_000.png"
+      "https://assets-fantasy.llt-services.com/players/t1450/p2924/256x256/p2924_t1450_1_001_000.png"
     ],
-    "3162": [
-      "Hinojo",
+    "2876": [
+      "Iker Muñoz",
       2,
-      "https://assets-fantasy.llt-services.com/players/t177/p3162/256x256/p3162_t177_1_001_000.png"
+      "https://assets-fantasy.llt-services.com/players/t179/p2876/256x256/p2876_t179_1_001_000.png"
     ],
     "2965": [
       "M. Loureiro",
@@ -1381,20 +1346,55 @@
       3,
       "https://assets-fantasy.llt-services.com/players/t449/p1031/256x256/p1031_t449_1_001_000.png"
     ],
+    "2888": [
+      "Cestero",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t186/p2888/256x256/p2888_t186_1_001_000.png"
+    ],
     "2434": [
       "Rodrygo",
       4,
       "https://assets-fantasy.llt-services.com/players/t186/p2434/256x256/p2434_t186_1_001_000.png"
     ],
-    "2876": [
-      "Iker Muñoz",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t179/p2876/256x256/p2876_t179_1_001_000.png"
-    ],
     "3103": [
       "Mbappé",
       4,
       "https://assets-fantasy.llt-services.com/players/t186/p3103/256x256/p3103_t186_1_001_000.png"
+    ],
+    "2656": [
+      "Jon Martin",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t188/p2656/256x256/p2656_t188_1_001_000.png"
+    ],
+    "3162": [
+      "Hinojo",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t177/p3162/256x256/p3162_t177_1_001_000.png"
+    ],
+    "2477": [
+      "I. Akhomach",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t449/p2477/256x256/p2477_t449_1_001_000.png"
+    ],
+    "3251": [
+      "Livakovic",
+      1,
+      "https://assets-fantasy.llt-services.com/players/t178/p3251/256x256/p3251_t178_1_001_000.png?v=1791552197596"
+    ],
+    "2480": [
+      "Johnny",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t175/p2480/256x256/p2480_t175_1_001_000.png"
+    ],
+    "3231": [
+      "Parrott",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t185/p3231/256x256/p3231_t185_1_001_000.png?v=1792766914377"
+    ],
+    "1210": [
+      "Giuliano",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t175/p1210/256x256/p1210_t175_1_001_000.png"
     ],
     "1674": [
       "Arda Güler",
@@ -1405,11 +1405,6 @@
       "Mouriño",
       2,
       "https://assets-fantasy.llt-services.com/players/t449/p1959/256x256/p1959_t449_1_001_000.png"
-    ],
-    "3154": [
-      "Enes Ünal",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t1450/p3154/256x256/p3154_t1450_1_001_000.png?v=1791555326470"
     ],
     "3224": [
       "Brian Fariñas",
@@ -1426,6 +1421,11 @@
       3,
       "https://assets-fantasy.llt-services.com/players/t179/p2453/256x256/p2453_t179_1_001_000.png"
     ],
+    "3154": [
+      "Enes Ünal",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t1450/p3154/256x256/p3154_t1450_1_001_000.png?v=1791555326470"
+    ],
     "2040": [
       "Jauregizar",
       3,
@@ -1436,15 +1436,15 @@
       3,
       "https://assets-fantasy.llt-services.com/players/t185/p2548/256x256/p2548_t185_1_001_000.png"
     ],
-    "3022": [
-      "Villalibre",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t189/p3022/256x256/p3022_t189_1_001_000.png"
-    ],
     "3129": [
       "Carlos Espí",
       4,
       "https://assets-fantasy.llt-services.com/players/t186/p3129/256x256/p3129_t186_1_001_000.png"
+    ],
+    "3022": [
+      "Villalibre",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t189/p3022/256x256/p3022_t189_1_001_000.png"
     ],
     "2353": [
       "Christensen",
@@ -1486,16 +1486,6 @@
       3,
       "https://assets-fantasy.llt-services.com/players/t177/p1938/256x256/p1938_t177_1_001_000.png"
     ],
-    "2556": [
-      "Buchanan",
-      3,
-      "https://assets-fantasy.llt-services.com/players/t449/p2556/256x256/p2556_t449_1_001_000.png"
-    ],
-    "3073": [
-      "Andrés Martín",
-      4,
-      "https://assets-fantasy.llt-services.com/players/t189/p3073/256x256/p3073_t189_1_001_000.png"
-    ],
     "2771": [
       "Mikautadze",
       4,
@@ -1506,10 +1496,25 @@
       4,
       "https://assets-fantasy.llt-services.com/players/t191/p2588/256x256/p2588_t191_1_001_000.png"
     ],
+    "2556": [
+      "Buchanan",
+      3,
+      "https://assets-fantasy.llt-services.com/players/t449/p2556/256x256/p2556_t449_1_001_000.png"
+    ],
+    "3073": [
+      "Andrés Martín",
+      4,
+      "https://assets-fantasy.llt-services.com/players/t189/p3073/256x256/p3073_t189_1_001_000.png"
+    ],
     "2883": [
       "Purić",
       2,
       "https://assets-fantasy.llt-services.com/players/t175/p2883/256x256/p2883_t175_1_001_000.png"
+    ],
+    "2873": [
+      "Santos",
+      2,
+      "https://assets-fantasy.llt-services.com/players/t450/p2873/256x256/p2873_t450_1_001_000.png"
     ],
     "2887": [
       "Mañas",
@@ -1530,11 +1535,6 @@
       "R. Mendoza",
       3,
       "https://assets-fantasy.llt-services.com/players/t175/p2717/256x256/p2717_t175_1_001_000.png"
-    ],
-    "2873": [
-      "Santos",
-      2,
-      "https://assets-fantasy.llt-services.com/players/t450/p2873/256x256/p2873_t450_1_001_000.png"
     ]
   },
   "clubes": {
@@ -2725,7 +2725,7 @@
       "manager": "Miiikkee",
       "avatar": "https://ll1prglcdn.azureedge.net/global-avatar/default.png",
       "puntos_totales": 800,
-      "valor_plantilla": 194692039,
+      "valor_plantilla": 195357575,
       "valor_medio_xi": 250858810,
       "eficiencia_xi": 1.88,
       "puntos_ultima_jornada": 67,
@@ -5761,7 +5761,7 @@
       "manager": "More_665",
       "avatar": "https://ll1prglcdn.azureedge.net/global-avatar/default.png",
       "puntos_totales": 608,
-      "valor_plantilla": 254667382,
+      "valor_plantilla": 253059038,
       "valor_medio_xi": 198945127,
       "eficiencia_xi": 1.8,
       "puntos_ultima_jornada": 66,
@@ -9036,6 +9036,18 @@
       {
         "tipo": "fichaje",
         "fecha": "2026-12-18T22:38:28+01:00",
+        "comprador": "lukoso",
+        "comprador_id": "37291297",
+        "vendedor": "Mercado",
+        "vendedor_id": "",
+        "jugador": "Cubarsí",
+        "posicion": "DEF",
+        "jugador_imagen": "https://assets-fantasy.llt-services.com/players/t178/p1775/256x256/p1775_t178_1_001_000.png",
+        "importe": 61888888
+      },
+      {
+        "tipo": "fichaje",
+        "fecha": "2026-12-18T22:38:28+01:00",
         "comprador": "Miiikkee",
         "comprador_id": "37291022",
         "vendedor": "Mercado",
@@ -9056,18 +9068,6 @@
         "posicion": "DEF",
         "jugador_imagen": "https://assets-fantasy.llt-services.com/players/t185/p2414/256x256/p2414_t185_1_001_000.png",
         "importe": 13698532
-      },
-      {
-        "tipo": "fichaje",
-        "fecha": "2026-12-18T22:38:28+01:00",
-        "comprador": "lukoso",
-        "comprador_id": "37291297",
-        "vendedor": "Mercado",
-        "vendedor_id": "",
-        "jugador": "Cubarsí",
-        "posicion": "DEF",
-        "jugador_imagen": "https://assets-fantasy.llt-services.com/players/t178/p1775/256x256/p1775_t178_1_001_000.png",
-        "importe": 61888888
       },
       {
         "tipo": "venta",
@@ -9172,10 +9172,10 @@
         "comprador_id": "37291280",
         "vendedor": "Mercado",
         "vendedor_id": "",
-        "jugador": "Unai Simón",
-        "posicion": "POR",
-        "jugador_imagen": "https://assets-fantasy.llt-services.com/players/t174/p68/256x256/p68_t174_1_001_000.png",
-        "importe": 32145973
+        "jugador": "Marcos Alonso",
+        "posicion": "DEF",
+        "jugador_imagen": "https://assets-fantasy.llt-services.com/players/t176/p3123/256x256/p3123_t176_1_001_000.png",
+        "importe": 16111111
       },
       {
         "tipo": "fichaje",
@@ -9184,10 +9184,10 @@
         "comprador_id": "37291280",
         "vendedor": "Mercado",
         "vendedor_id": "",
-        "jugador": "Marcos Alonso",
-        "posicion": "DEF",
-        "jugador_imagen": "https://assets-fantasy.llt-services.com/players/t176/p3123/256x256/p3123_t176_1_001_000.png",
-        "importe": 16111111
+        "jugador": "Unai Simón",
+        "posicion": "POR",
+        "jugador_imagen": "https://assets-fantasy.llt-services.com/players/t174/p68/256x256/p68_t174_1_001_000.png",
+        "importe": 32145973
       },
       {
         "tipo": "clausulazo",
